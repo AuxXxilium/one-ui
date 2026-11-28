@@ -45,6 +45,33 @@ import { Icon } from '../icons';
 // coming out of the box rather than stuck on beside it.
 // With no room beside the box - a phone, a narrow window of the desktop -
 // the tabs become a Segmented row above it.
+// The outline of a box with its open tab on the right, in px from the box's
+// top left: the box's rounded rectangle (corners of 16, rounded-2xl), the
+// tab out to x beyond it (outer corners of 12, rounded-xl), and curves of 8
+// where the two meet - none above a tab level with a title bar (flat).
+const R = 16;
+const TR = 12;
+const F = 8;
+const shapePath = ({ W, H, t, h, x, flat }) => {
+  const e = W + x;
+  return [
+    `M${R} 0H${W - R}A${R} ${R} 0 0 1 ${W} ${R}`,
+    flat ? `V${t}` : `V${t - F}A${F} ${F} 0 0 0 ${W + F} ${t}`,
+    `H${e - TR}A${TR} ${TR} 0 0 1 ${e} ${t + TR}V${t + h - TR}A${TR} ${TR} 0 0 1 ${e - TR} ${t + h}`,
+    `H${W + F}A${F} ${F} 0 0 0 ${W} ${t + h + F}`,
+    `V${H - R}A${R} ${R} 0 0 1 ${W - R} ${H}H${R}A${R} ${R} 0 0 1 0 ${H - R}V${R}A${R} ${R} 0 0 1 ${R} 0Z`,
+  ].join('');
+};
+
+// That outline as an SVG for CSS: the fill for a mask, or a stroke for the
+// edge line. A box with its tabs on the left is the same outline mirrored.
+const shapeUrl = (s, right, paint) => {
+  const w = s.W + s.x;
+  const mirror = right ? '' : ` transform="translate(${w} 0) scale(-1 1)"`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${s.H}" viewBox="0 0 ${w} ${s.H}"><path${mirror} d="${shapePath(s)}" ${paint}/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
+
 const SideTabs = ({
   tabs = [], value, onChange, side = 'right', size = 'sm', title, subtitle, icon, actions, header = true,
   glass = false, bodyClass, className = '', label = 'Views', children,
@@ -71,6 +98,42 @@ const SideTabs = ({
     return () => ro.disconnect();
   }, [titled, value]);
 
+  // Under glass the box and its open tab are one shape: the box's own glass
+  // layer reaches out over the tab and is cut to the box, the tab and the
+  // curves between them, and its faint edge is drawn round that shape.
+  // Two panes of glass side by side - box and tab - each blur only what is
+  // behind them, so they never quite matched, and the box's edge line ran
+  // straight past the tab. Measured here, and again as the box changes size
+  // or another tab opens.
+  const [shape, setShape] = useState(null);
+  const isFirst = open && tabs[0] && open.id === tabs[0].id;
+  useLayoutEffect(() => {
+    const card = box.current && box.current.querySelector('[role="tabpanel"]');
+    if (!card || !rail.current) return undefined;
+    const measure = () => {
+      const tab = rail.current.querySelector('[aria-selected="true"]');
+      // The rail is display: none on a phone: no tabs beside the box.
+      if (!tab || !rail.current.offsetParent) { setShape(null); return; }
+      const c = card.getBoundingClientRect();
+      const r = tab.getBoundingClientRect();
+      setShape({
+        W: Math.round(c.width),
+        H: Math.round(c.height),
+        t: Math.round(r.top - c.top),
+        h: Math.round(r.height),
+        // The open tab's full width less the 2px it lies over the box.
+        x: (large ? 44 : 36) - 2,
+        flat: titled && isFirst,
+      });
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(card);
+    ro.observe(rail.current);
+    return () => ro.disconnect();
+  }, [value, large, titled, tabs.length]);
+
   // Up and Down move between the tabs and open the one reached, as a
   // vertical tab list does; Home and End go to the ends.
   const onKey = (e) => {
@@ -89,8 +152,8 @@ const SideTabs = ({
   };
 
   const tabList = (
-    // The column beside the box. No z-index of its own, so a tab's label
-    // (z-30) paints over the box (z-10). Its top is the title bar's height,
+    // The column beside the box, over it, so a tab's label paints over the
+    // box's edge too. Its top is the title bar's height,
     // or 1.5rem without one; its bottom padding keeps the last tab and its
     // curve clear of the box's rounded bottom corner.
     <div
@@ -99,7 +162,11 @@ const SideTabs = ({
       aria-label={label}
       aria-orientation="vertical"
       onKeyDown={onKey}
-      className={`hidden sm:flex flex-col gap-2.5 ${large ? 'w-11' : 'w-9'} pb-6 ${titled ? '' : 'pt-6'} ${right ? 'items-start order-2' : 'items-end order-1'}`}
+      // z-20, over the box (z-10): the box's shadow, strong under dark glass,
+      // fell across the tabs and made the open one darker than the box. Two
+      // pixels over the box's edge, so the open tab covers the edge line the
+      // box draws under glass where the two meet.
+      className={`relative z-20 hidden sm:flex flex-col gap-2.5 ${large ? 'w-11' : 'w-9'} pb-6 ${titled ? '' : 'pt-6'} ${right ? '-ml-0.5 items-start order-2' : '-mr-0.5 items-end order-1'}`}
       style={titled ? { paddingTop: `${top == null ? 60 : top}px` } : undefined}
     >
       {tabs.map((t) => {
@@ -180,12 +247,23 @@ const SideTabs = ({
       )}
       {/* isolate: the box's z-10 and the labels' z-30 count only among
           themselves, not against the rest of the page. */}
-      <div ref={box} className="relative isolate flex items-stretch">
+      <div ref={box} className={`relative isolate flex items-stretch ${shape ? 'oui-has-shape' : ''}`}>
         {tabList}
+        {/* overflow visible: under glass its glass layer reaches out over
+            the open tab, and hidden would cut it off at the box's edge. The
+            outline goes in as CSS variables; one-ui.css uses them only
+            under glass. */}
         <Card
           role="tabpanel"
           aria-label={open?.label}
-          className={`relative z-10 flex-1 min-w-0 ${right ? 'order-1' : 'order-2'}`}
+          overflow="visible"
+          className={`relative z-10 flex-1 min-w-0 ${right ? 'order-1' : 'order-2'} ${shape ? `oui-tabbed ${right ? 'oui-tabbed-r' : 'oui-tabbed-l'}` : ''}`}
+          style={shape ? {
+            '--oui-x': `${shape.x}px`,
+            '--oui-shape': shapeUrl(shape, right, 'fill="#000"'),
+            '--oui-edge-light': shapeUrl(shape, right, 'fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"'),
+            '--oui-edge-dark': shapeUrl(shape, right, 'fill="none" stroke="#fff" stroke-opacity="0.07" stroke-width="2"'),
+          } : undefined}
           glass={glass}
           bodyClass={bodyClass}
           title={header ? (title !== undefined ? title : open?.label) : undefined}

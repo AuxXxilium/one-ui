@@ -22,7 +22,11 @@ const Credits = ({ compact = false, extra = [], className = '' }) => {
   if (compact) {
     return (
       <p className={`text-xs text-gray-500 dark:text-gray-400 ${className}`}>
-        One UI by <Link {...ONE_UI_CREDITS[0]} /> &middot; design by <Link {...ONE_UI_CREDITS[1]} />
+        {/* Two halves that each stay on one line, so a narrow place breaks
+            the line between them, never inside a name. */}
+        <span className="whitespace-nowrap">One UI by <Link {...ONE_UI_CREDITS[0]} /></span>
+        {' '}&middot;{' '}
+        <span className="whitespace-nowrap">design by <Link {...ONE_UI_CREDITS[1]} /></span>
       </p>
     );
   }

@@ -180,7 +180,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
           );
         })}
       </nav>
-      {open && footer && <div className="px-6 py-3">{footer}</div>}
+      {open && footer && <div className="oui-sidebar-foot px-6 py-3 text-center">{footer}</div>}
     </aside>
   );
 };

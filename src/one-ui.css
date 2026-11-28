@@ -374,6 +374,13 @@ main select { max-width: 100%; }
     margin: 1.25rem 0.375rem 1.25rem 0.75rem;
   }
 
+  /* The foot under the menu (the credit) inside the same ground, as far in
+     from its edges as the menu's entries, rather than on the ground's edge. */
+  .has-wallpaper aside > .oui-sidebar-foot {
+    margin: -0.5rem 0.375rem 0.75rem 0.75rem;
+    padding: 0 1rem 1rem 1.25rem;
+  }
+
   .has-wallpaper .oui-page-header {
     padding: 0.625rem 0.875rem;
     border-radius: 1rem;
@@ -472,28 +479,67 @@ main select { max-width: 100%; }
     display: none;
   }
 
-  /* SideTabs: the open tab's curves into the box's edge, above and below it
-     - small squares in the box's colour with a quarter circle cut out, so
-     the tab flows out of the box instead of meeting it at a hard corner.
-     --oui-tab is the box's fill in each mode; under glass the see-through
-     fill of a panel, without its blur, which a curve this small does not
-     show. */
+  /* SideTabs, solid: the open tab is the box's colour, and small squares of
+     that colour with a quarter circle masked out curve it into the box's
+     edge above and below, so it flows out of the box instead of meeting it
+     at a hard corner. */
   .oui-sidetab-on { --oui-tab: #fff; }
   .dark .oui-sidetab-on { --oui-tab: #27272a; }
-  .glass .oui-sidetab-on { --oui-tab: rgb(255 255 255 / 0.5); }
-  .dark.glass .oui-sidetab-on { --oui-tab: rgb(39 39 42 / 0.45); }
 
   .oui-sidetab-curve {
     position: absolute;
     width: 0.5rem;
     height: 0.5rem;
     pointer-events: none;
+    background: var(--oui-tab);
   }
 
-  .oui-curve-tl { left: 0; top: -0.5rem; background: radial-gradient(circle at 100% 0, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
-  .oui-curve-bl { left: 0; bottom: -0.5rem; background: radial-gradient(circle at 100% 100%, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
-  .oui-curve-tr { right: 0; top: -0.5rem; background: radial-gradient(circle at 0 0, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
-  .oui-curve-br { right: 0; bottom: -0.5rem; background: radial-gradient(circle at 0 100%, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
+  .oui-curve-tl { left: 0; top: -0.5rem; -webkit-mask: radial-gradient(circle at 100% 0, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); mask: radial-gradient(circle at 100% 0, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); }
+  .oui-curve-bl { left: 0; bottom: -0.5rem; -webkit-mask: radial-gradient(circle at 100% 100%, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); mask: radial-gradient(circle at 100% 100%, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); }
+  .oui-curve-tr { right: 0; top: -0.5rem; -webkit-mask: radial-gradient(circle at 0 0, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); mask: radial-gradient(circle at 0 0, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); }
+  .oui-curve-br { right: 0; bottom: -0.5rem; -webkit-mask: radial-gradient(circle at 0 100%, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); mask: radial-gradient(circle at 0 100%, transparent 0.5rem, #000 calc(0.5rem + 0.5px)); }
+
+  /* SideTabs, glass: the box and its open tab are one shape. Two panes of
+     glass side by side never matched - each blurs only what is behind it,
+     the box's shadow showed through the tab, and the box's edge line ran
+     straight past it. So the box's own glass layer (its ::before) reaches
+     out over the open tab and is cut to the outline SideTabs measures and
+     draws (--oui-shape): the box, the tab and the curves between them. Its
+     ::after draws the faint edge round that same outline, masked to it so
+     only the inner half of the line shows, as a panel's inset edge does.
+     The open tab itself then draws nothing of its own, only its icon. The
+     box drops its rectangular shadow, which would show through the tab. */
+  .glass .panel.oui-tabbed { box-shadow: none; }
+
+  .glass .panel.oui-tabbed::before {
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-mask: var(--oui-shape) 0 0 / 100% 100% no-repeat;
+    mask: var(--oui-shape) 0 0 / 100% 100% no-repeat;
+  }
+
+  .glass .panel.oui-tabbed::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--oui-edge-light) 0 0 / 100% 100% no-repeat;
+    -webkit-mask: var(--oui-shape) 0 0 / 100% 100% no-repeat;
+    mask: var(--oui-shape) 0 0 / 100% 100% no-repeat;
+  }
+
+  .dark.glass .panel.oui-tabbed::after { background-image: var(--oui-edge-dark); }
+
+  .glass .panel.oui-tabbed-r::before { inset: 0 calc(-1 * var(--oui-x)) 0 0; }
+  .glass .panel.oui-tabbed-r::after { left: 0; right: calc(-1 * var(--oui-x)); }
+  .glass .panel.oui-tabbed-l::before { inset: 0 0 0 calc(-1 * var(--oui-x)); }
+  .glass .panel.oui-tabbed-l::after { left: calc(-1 * var(--oui-x)); right: 0; }
+
+  .glass .oui-has-shape .panel.oui-sidetab-on { background: transparent; box-shadow: none; }
+  .glass .oui-has-shape .panel.oui-sidetab-on::before,
+  .glass .oui-has-shape .oui-sidetab-curve { display: none; }
 
   /* Text laid straight on a dark wallpaper: a desktop icon's name. */
   .oui-on-dark {
