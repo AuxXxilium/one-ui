@@ -472,6 +472,29 @@ main select { max-width: 100%; }
     display: none;
   }
 
+  /* SideTabs: the open tab's curves into the box's edge, above and below it
+     - small squares in the box's colour with a quarter circle cut out, so
+     the tab flows out of the box instead of meeting it at a hard corner.
+     --oui-tab is the box's fill in each mode; under glass the see-through
+     fill of a panel, without its blur, which a curve this small does not
+     show. */
+  .oui-sidetab-on { --oui-tab: #fff; }
+  .dark .oui-sidetab-on { --oui-tab: #27272a; }
+  .glass .oui-sidetab-on { --oui-tab: rgb(255 255 255 / 0.5); }
+  .dark.glass .oui-sidetab-on { --oui-tab: rgb(39 39 42 / 0.45); }
+
+  .oui-sidetab-curve {
+    position: absolute;
+    width: 0.5rem;
+    height: 0.5rem;
+    pointer-events: none;
+  }
+
+  .oui-curve-tl { left: 0; top: -0.5rem; background: radial-gradient(circle at 100% 0, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
+  .oui-curve-bl { left: 0; bottom: -0.5rem; background: radial-gradient(circle at 100% 100%, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
+  .oui-curve-tr { right: 0; top: -0.5rem; background: radial-gradient(circle at 0 0, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
+  .oui-curve-br { right: 0; bottom: -0.5rem; background: radial-gradient(circle at 0 100%, transparent 0.5rem, var(--oui-tab) calc(0.5rem + 0.5px)); }
+
   /* Text laid straight on a dark wallpaper: a desktop icon's name. */
   .oui-on-dark {
     color: #fff;

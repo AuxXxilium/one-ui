@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useRef, useState, useLayoutEffect } from 'preact/hooks';
 import Card from './Card';
 import Segmented from './Segmented';
 import { Icon } from '../icons';
@@ -32,10 +32,17 @@ import { Icon } from '../icons';
 // section, the side tabs the view inside it.
 //
 // Everything stays inside its own footprint. The tabs have a column of
-// their own beside the box, 2.25rem wide (2.75rem large), and the box is at least as tall as
-// its tabs, so none hangs below it. A tucked tab sits partly behind the box;
-// the pointer slides it out to the column's edge and a small label names it,
-// over the box's own edge; the open one stays out, in the box's colour.
+// their own beside the box, 2.25rem wide (2.75rem large), and the box is at
+// least as tall as its tabs, so none hangs below it. The first tab starts
+// where the box's content does: level with the bottom of its title bar,
+// measured, since a wrapping subtitle makes the bar taller; without a title
+// bar, clear of the box's rounded corner. Every tab starts at the
+// box's edge, never behind it: under glass the box is see-through, and a
+// tab tucked behind it showed through as a ghost. A tucked tab is a little
+// narrower; the pointer pulls it out to the column's edge and a small label
+// names it, over the box's own edge. The open one is the box's colour, full
+// width, and curves into the box's edge above and below, so it reads as
+// coming out of the box rather than stuck on beside it.
 // With no room beside the box - a phone, a narrow window of the desktop -
 // the tabs become a Segmented row above it.
 const SideTabs = ({
@@ -43,9 +50,26 @@ const SideTabs = ({
   glass = false, bodyClass, className = '', label = 'Views', children,
 }) => {
   const rail = useRef(null);
+  const box = useRef(null);
   const right = side !== 'left';
   const large = size === 'lg';
   const open = tabs.find((t) => t.id === value) || tabs[0];
+  const titled = header && (title !== undefined ? !!(title || actions) : !!(open && open.label));
+
+  // The title bar's height: where the box's content starts. Followed as it
+  // changes, as a subtitle wraps or a view with a longer one opens.
+  const [top, setTop] = useState(null);
+  useLayoutEffect(() => {
+    const card = box.current && box.current.querySelector('[role="tabpanel"]');
+    const bar = titled && card ? card.firstElementChild : null;
+    if (!bar) { setTop(null); return undefined; }
+    const measure = () => setTop(bar.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, [titled, value]);
 
   // Up and Down move between the tabs and open the one reached, as a
   // vertical tab list does; Home and End go to the ends.
@@ -65,16 +89,18 @@ const SideTabs = ({
   };
 
   const tabList = (
-    // 3rem wide, pulled 0.75rem under the box, so 2.25rem of it shows. No
-    // z-index of its own: the tabs paint under the box (z-10), and a tab's
-    // label (z-30) over it.
+    // The column beside the box. No z-index of its own, so a tab's label
+    // (z-30) paints over the box (z-10). Its top is the title bar's height,
+    // or 1.5rem without one; its bottom padding keeps the last tab and its
+    // curve clear of the box's rounded bottom corner.
     <div
       ref={rail}
       role="tablist"
       aria-label={label}
       aria-orientation="vertical"
       onKeyDown={onKey}
-      className={`hidden sm:flex flex-col gap-1.5 ${large ? 'w-14' : 'w-12'} pb-3 ${header ? 'pt-[4.25rem]' : 'pt-3'} ${right ? '-ml-3 order-2' : '-mr-3 order-1'}`}
+      className={`hidden sm:flex flex-col gap-2.5 ${large ? 'w-11' : 'w-9'} pb-6 ${titled ? '' : 'pt-6'} ${right ? 'items-start order-2' : 'items-end order-1'}`}
+      style={titled ? { paddingTop: `${top == null ? 60 : top}px` } : undefined}
     >
       {tabs.map((t) => {
         const on = t.id === open?.id;
@@ -90,21 +116,30 @@ const SideTabs = ({
             tabIndex={on ? 0 : -1}
             disabled={t.disabled}
             onClick={() => onChange(t.id)}
-            // Slid by `left`, not a transform: a transform would make the tab
-            // a stacking context and trap its label under the box.
-            // Large: 0.75rem behind the box, the rest a column with the icon
-            // over the name, written down the tab; as tall as its name.
-            className={`group/tab relative shrink-0 flex transition-[left,background-color,color] duration-200 ease-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-40 disabled:cursor-not-allowed ${
-              large
-                ? `w-14 flex-col items-center gap-2 py-3 ${right ? 'rounded-r-xl pl-3' : 'rounded-l-xl pr-3'}`
-                : `w-12 h-9 items-center ${right ? 'rounded-r-xl pl-[1.375rem] justify-start' : 'rounded-l-xl pr-[1.375rem] justify-end'}`
+            // Pulled out by its width, not a transform: a transform would make
+            // the tab a stacking context and trap its label under the box.
+            // Square on the box's side, rounded on the outer one. Large: a
+            // column with the icon over the name, as tall as its name.
+            className={`group/tab relative shrink-0 flex transition-[width,background-color,color] duration-200 ease-out focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-40 disabled:cursor-not-allowed ${
+              right ? 'rounded-r-xl' : 'rounded-l-xl'
+            } ${
+              large ? `${right ? 'flex-col' : 'flex-col-reverse'} items-center gap-2 py-3` : 'h-9 items-center justify-center'
             } ${
               on
-                ? 'panel left-0 text-blue-600 dark:text-blue-400'
-                : `${right ? '-left-1.5' : 'left-1.5'} enabled:hover:left-0 focus-visible:left-0 bg-black/[0.06] dark:bg-white/[0.07] text-gray-500 dark:text-gray-400 enabled:hover:bg-black/10 dark:enabled:hover:bg-white/[0.12] enabled:hover:text-gray-800 dark:enabled:hover:text-gray-100`
+                ? `panel oui-sidetab-on ${large ? 'w-11' : 'w-9'} text-blue-600 dark:text-blue-400`
+                : `${large ? 'w-[2.375rem] enabled:hover:w-11 focus-visible:w-11' : 'w-[1.875rem] enabled:hover:w-9 focus-visible:w-9'} bg-black/[0.06] dark:bg-white/[0.07] text-gray-500 dark:text-gray-400 enabled:hover:bg-black/10 dark:enabled:hover:bg-white/[0.12] enabled:hover:text-gray-800 dark:enabled:hover:text-gray-100`
             }`}
           >
-            <Icon icon={t.icon || 'layers'} size={16} className="shrink-0" />
+            {/* The open tab's curves into the box's edge, above and below.
+                None above the first tab under a title bar: the edge there is
+                the bar's, in another colour. */}
+            {on && !(titled && t.id === tabs[0].id) && <span aria-hidden="true" className={`oui-sidetab-curve ${right ? 'oui-curve-tl' : 'oui-curve-tr'}`} />}
+            {on && <span aria-hidden="true" className={`oui-sidetab-curve ${right ? 'oui-curve-bl' : 'oui-curve-br'}`} />}
+            {/* Large: the icon turns with the name, a quarter clockwise on
+                the right and anticlockwise on the left, and leads it - at
+                the top on the right, at the bottom on the left (flex-col-
+                reverse), as a sideways label reads. */}
+            <Icon icon={t.icon || 'layers'} size={16} className={`shrink-0 ${large ? (right ? 'rotate-90' : '-rotate-90') : ''}`} />
             {/* Down the tab, read from the top on the right and from the
                 bottom on the left, as a book's spine faces each way. */}
             {large && (
@@ -145,7 +180,7 @@ const SideTabs = ({
       )}
       {/* isolate: the box's z-10 and the labels' z-30 count only among
           themselves, not against the rest of the page. */}
-      <div className="relative isolate flex items-stretch">
+      <div ref={box} className="relative isolate flex items-stretch">
         {tabList}
         <Card
           role="tabpanel"

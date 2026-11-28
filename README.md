@@ -504,12 +504,12 @@ const [view, setView] = useState('status');
 | Option | Meaning |
 |---|---|
 | `side` | `'right'` *(default)* or `'left'`. |
-| `size` | `'sm'` *(default)*: small tabs with only the icon. `'lg'`: larger tabs with the icon above the name, written down the tab. |
+| `size` | `'sm'` *(default)*: small tabs with only the icon. `'lg'`: larger tabs with the icon and the name turned on their side, written down the tab: top to bottom on the right, bottom to top on the left. |
 | `tabs` | `{ id, label, icon, subtitle, count, tone, disabled }`. `count` is a bubble on the tab, red with `tone: 'danger'`. |
 | `title`, `subtitle`, `icon`, `actions` | The box's title bar. Left out, it shows the open tab's label, subtitle and icon. `header={false}` for none. |
 | `glass`, `bodyClass`, `className` | As on Card. |
 
-The tabs have their own narrow column beside the box, and the box is always at least as tall as its tabs, so nothing reaches past it or over the boxes around it. Up and Down switch tabs from the keyboard. On a phone, or in a narrow desktop window, there is no room beside the box, so the tabs become a row above it.
+The tabs have their own narrow column beside the box. The first one starts where the box's content starts, just under its title bar, and the box is always at least as tall as its tabs, so nothing reaches past it or over the boxes around it. The open tab curves into the box's edge, so it reads as part of the box. Up and Down switch tabs from the keyboard. On a phone, or in a narrow desktop window, there is no room beside the box, so the tabs become a row above it.
 
 **As subtabs:** put SideTabs under PageTabs. The page tab picks the section, the side tabs pick the view inside it. The demo's **Buttons & badges** page shows all three uses.
 
