@@ -483,7 +483,37 @@ Values are shown in a typewriter font, which suits codes and numbers. Use `mono=
 ]} />
 ```
 
-> **Segmented, PageTabs or TabbedCard?** PageTabs switch the **whole page**. TabbedCard switches **one card**. Segmented filters or sorts **what is inside** a card.
+### SideTabs
+
+**A box whose view is switched by small tabs on its side**, like the index tabs on the side of a binder. Each tab shows its icon; hovering one slides it out and a small label names it. The open one stays out in the box's colour, and the box's title bar names it.
+
+![Side tabs, glass, dark](docs/renders/side-tabs-dark.png)
+
+```jsx
+const [view, setView] = useState('status');
+
+<SideTabs side="left" value={view} onChange={setView} tabs={[
+  { id: 'status',  label: 'Status',  icon: 'activity',  subtitle: 'Running for 12 days' },
+  { id: 'storage', label: 'Storage', icon: 'hardDrive', subtitle: '3 volumes' },
+  { id: 'alerts',  label: 'Alerts',  icon: 'warning',   count: 2, tone: 'danger' },
+]}>
+  {view === 'status' ? <Status /> : view === 'storage' ? <Storage /> : <Alerts />}
+</SideTabs>
+```
+
+| Option | Meaning |
+|---|---|
+| `side` | `'right'` *(default)* or `'left'`. |
+| `size` | `'sm'` *(default)*: small tabs with only the icon. `'lg'`: larger tabs with the icon above the name, written down the tab. |
+| `tabs` | `{ id, label, icon, subtitle, count, tone, disabled }`. `count` is a bubble on the tab, red with `tone: 'danger'`. |
+| `title`, `subtitle`, `icon`, `actions` | The box's title bar. Left out, it shows the open tab's label, subtitle and icon. `header={false}` for none. |
+| `glass`, `bodyClass`, `className` | As on Card. |
+
+The tabs have their own narrow column beside the box, and the box is always at least as tall as its tabs, so nothing reaches past it or over the boxes around it. Up and Down switch tabs from the keyboard. On a phone, or in a narrow desktop window, there is no room beside the box, so the tabs become a row above it.
+
+**As subtabs:** put SideTabs under PageTabs. The page tab picks the section, the side tabs pick the view inside it. The demo's **Buttons & badges** page shows all three uses.
+
+> **Segmented, PageTabs, SideTabs or TabbedCard?** PageTabs switch the **whole page**. SideTabs switch **one box**, with room for more views, or serve as a page tab's **subtabs**. TabbedCard switches **one card** between two or three views named in its title bar. Segmented filters or sorts **what is inside** a card.
 
 ### ToggleSwitch
 
@@ -928,7 +958,7 @@ src/                  The preset (Preact + Tailwind)
   media.js              openMedia(): what the lightbox and the player show
   styles.js             inputClass, labelClass, hintClass
   icons.jsx             the icons, Icon, IconTile, IconLabel
-  components/           AppShell, Sidebar, AppearanceMenu, PageHeader, PageTabs, Card,
+  components/           AppShell, Sidebar, AppearanceMenu, PageHeader, PageTabs, SideTabs, Card,
                         TabbedCard, Button, StatusBadge, Chips, Ring, ToggleSwitch,
                         AutoRefresh, Segmented, Modal, Toaster, CopyField, TimePicker,
                         Feedback (Loading, Empty, Notice, ProgressBar), ContextMenu

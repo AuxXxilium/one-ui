@@ -46,6 +46,7 @@ const SHOTS = [
   ['overview-glass-light', 'index.html', 'page=overview&dark=0&accent=blue&glass=1&widget=0'],
   ['overview-glass-dark', 'index.html', 'page=overview&dark=1&accent=amber&glass=1&widget=0'],
   ['components-amber', 'index.html', 'page=components&dark=0&accent=amber&glass=0&widget=0'],
+  ['side-tabs-dark', 'index.html', 'page=components&dark=1&accent=blue&glass=1&widget=0'],
   ['forms-dark-green', 'index.html', 'page=forms&dark=1&accent=green&glass=0&widget=0'],
   ['time-picker', 'index.html', 'page=forms&dark=0&accent=blue&glass=1&widget=0&open=time', { tall: false }],
   ['time-picker-phone', 'index.html', 'page=forms&dark=1&accent=amber&glass=0&widget=0&open=time', { width: 390, height: 844, scale: 2, tall: false }],

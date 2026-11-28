@@ -11,6 +11,7 @@ export { default as Sidebar, NavBadges, badgesOf } from './components/Sidebar';
 export { default as AppearanceMenu, AppearancePanel } from './components/AppearanceMenu';
 export { default as PageHeader } from './components/PageHeader';
 export { default as PageTabs } from './components/PageTabs';
+export { default as SideTabs } from './components/SideTabs';
 export { default as Card, TILE, InfoTile } from './components/Card';
 export { default as TabbedCard } from './components/TabbedCard';
 export { default as Button } from './components/Button';

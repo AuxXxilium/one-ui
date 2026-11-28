@@ -5,7 +5,7 @@ import {
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
   Chips, Ring, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
-  RestartScreen, useWallpaper, useLayout,
+  RestartScreen, useWallpaper, useLayout, SideTabs,
   inputClass, labelClass, hintClass, useTheme, storeValue,
 } from '../../src/index';
 import * as R from './random';
@@ -191,9 +191,194 @@ const Example = ({ title, subtitle, icon, children }) => (
   <Card title={title} subtitle={subtitle} icon={icon}>{children}</Card>
 );
 
+// SideTabs: a box whose view is switched by tabs on its side.
+const TabRow = ({ children }) => <div className={`${TILE} px-3 py-2 flex items-center justify-between gap-3 text-sm`}>{children}</div>;
+
+const ServerTabs = () => {
+  const [view, setView] = useState('status');
+  const [s] = useState(() => R.hostStats());
+  return (
+    <SideTabs
+      side="left"
+      value={view}
+      onChange={setView}
+      label="Server views"
+      actions={<Button size="xs" variant="secondary" icon="refresh" iconOnly>Refresh</Button>}
+      tabs={[
+        { id: 'status', label: 'Status', icon: 'activity', subtitle: `Running for ${R.int(2, 40)} days` },
+        { id: 'storage', label: 'Storage', icon: 'hardDrive', subtitle: `${s.volumes.length} volumes` },
+        { id: 'network', label: 'Network', icon: 'network', subtitle: '2 adapters' },
+        { id: 'alerts', label: 'Alerts', icon: 'warning', subtitle: '2 need a look', count: 2, tone: 'danger' },
+      ]}
+    >
+      {view === 'status' && (
+        <div className="flex flex-wrap justify-around gap-4 py-2">
+          <Ring label="CPU" pct={s.cpu} />
+          <Ring label="Memory" pct={s.memory} />
+          <Ring label="Storage" pct={s.storage} />
+        </div>
+      )}
+      {view === 'storage' && (
+        <div className="space-y-3">
+          {s.volumes.map((v) => (
+            <div key={v.name}>
+              <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1"><span>{v.name}</span><span>{v.pct}%</span></div>
+              <ProgressBar value={v.pct / 100} tone={v.pct >= 90 ? 'bg-red-500' : v.pct >= 70 ? 'bg-amber-500' : 'bg-green-500'} />
+            </div>
+          ))}
+        </div>
+      )}
+      {view === 'network' && (
+        <div className="space-y-2">
+          <TabRow><span className="font-medium text-gray-900 dark:text-white">eth0</span><Chips joined items={[{ label: '1 Gb/s', status: 'success' }, { label: `192.168.1.${R.int(10, 99)}`, mono: true }]} /></TabRow>
+          <TabRow><span className="font-medium text-gray-900 dark:text-white">eth1</span><Chips items={[{ label: 'No cable' }]} /></TabRow>
+        </div>
+      )}
+      {view === 'alerts' && (
+        <div className="space-y-2">
+          <TabRow><span className="text-gray-900 dark:text-white">A volume is nearly full</span><StatusBadge status="error" label="Storage" /></TabRow>
+          <TabRow><span className="text-gray-900 dark:text-white">eth1 has no cable</span><StatusBadge status="warning" label="Network" /></TabRow>
+        </div>
+      )}
+    </SideTabs>
+  );
+};
+
+const ProjectSettings = () => {
+  const [a, setA] = useState(true);
+  const [b, setB] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <ToggleSwitch checked={a} onChange={setA}>Email me when a task is done</ToggleSwitch>
+      <ToggleSwitch checked={b} onChange={setB}>Show finished tasks</ToggleSwitch>
+    </div>
+  );
+};
+
+const ProjectTabs = () => {
+  const [view, setView] = useState('overview');
+  const [ws] = useState(R.workspace);
+  const [todo] = useState(() => R.tasks(4));
+  const [people] = useState(() => R.team(3));
+  const open = todo.filter((t) => !t.done).length;
+  return (
+    <SideTabs
+      side="right"
+      size="lg"
+      value={view}
+      onChange={setView}
+      label="Project views"
+      tabs={[
+        { id: 'overview', label: 'Overview', icon: 'main', subtitle: ws.name },
+        { id: 'tasks', label: 'Tasks', icon: 'check', subtitle: `${todo.length - open} of ${todo.length} done`, count: open },
+        { id: 'people', label: 'People', icon: 'user', subtitle: `${people.length} members` },
+        { id: 'settings', label: 'Settings', icon: 'settings', subtitle: 'For this project only' },
+      ]}
+    >
+      {view === 'overview' && (
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <InfoTile label="Owner" value={ws.owner} mono={false} />
+            <InfoTile label="Project ID" value={ws.id} />
+            <InfoTile label="Office" value={ws.city} mono={false} />
+            <InfoTile label="Started" value={ws.created} mono={false} />
+          </div>
+          <div>
+            <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1"><span>Progress</span><span>{Math.round(ws.progress * 100)}%</span></div>
+            <ProgressBar value={ws.progress} />
+          </div>
+        </div>
+      )}
+      {view === 'tasks' && (
+        <div className="space-y-2">
+          {todo.map((t) => (
+            <TabRow key={t.title}>
+              <div className="min-w-0"><div className="font-medium text-gray-900 dark:text-white truncate">{t.title}</div><div className="text-xs text-gray-500 dark:text-gray-400">{t.owner}</div></div>
+              <StatusBadge status={t.status} label={t.statusLabel} />
+            </TabRow>
+          ))}
+        </div>
+      )}
+      {view === 'people' && (
+        <div className="space-y-2">
+          {people.map((p) => (
+            <TabRow key={p.name}>
+              <div><div className="font-medium text-gray-900 dark:text-white">{p.name}</div><div className="text-xs text-gray-500 dark:text-gray-400">{p.role}</div></div>
+              <StatusBadge status={p.status} label={p.statusLabel} />
+            </TabRow>
+          ))}
+        </div>
+      )}
+      {view === 'settings' && <ProjectSettings />}
+    </SideTabs>
+  );
+};
+
+// The subtab case: the page tab picks the section, the side tabs the view in
+// it, and each section keeps its own.
+const SUBTABS = {
+  summary: [
+    { id: 'today', label: 'Today', icon: 'clock', subtitle: 'Since midnight' },
+    { id: 'week', label: 'This week', icon: 'calendar', subtitle: 'Since Monday' },
+  ],
+  activity: [
+    { id: 'all', label: 'Everything', icon: 'list', subtitle: 'Every change, newest first' },
+    { id: 'mine', label: 'Mine', icon: 'user', subtitle: 'What you changed' },
+    { id: 'comments', label: 'Comments', icon: 'edit', subtitle: 'Notes left on tasks', count: 4 },
+  ],
+  files: [
+    { id: 'recent', label: 'Recent', icon: 'history', subtitle: 'Opened this month' },
+    { id: 'shared', label: 'Shared', icon: 'link', subtitle: 'Shared outside the team' },
+  ],
+  settings: [
+    { id: 'general', label: 'General', icon: 'settings', subtitle: 'Name, owner and dates' },
+    { id: 'members', label: 'Members', icon: 'user', subtitle: 'Who can see and change it' },
+    { id: 'archive', label: 'Archive', icon: 'package', subtitle: 'Put the project away' },
+  ],
+};
+
+const PageAndSubtabs = () => {
+  const [tab, setTab] = useState('activity');
+  const [sub, setSub] = useState({ summary: 'today', activity: 'all', files: 'recent', settings: 'general' });
+  const [log] = useState(() => R.events(4));
+  const [files] = useState(() => R.int(3, 30));
+  const tabs = SUBTABS[tab];
+  const open = tabs.find((t) => t.id === sub[tab]) || tabs[0];
+  return (
+    <div className="space-y-4">
+      <PageTabs
+        value={tab}
+        onChange={setTab}
+        items={[
+          { id: 'summary', label: 'Summary', icon: 'main' },
+          { id: 'activity', label: 'Activity', icon: 'activity' },
+          { id: 'files', label: 'Files', icon: 'file', count: files },
+          { id: 'settings', label: 'Settings', icon: 'settings' },
+        ]}
+      />
+      <SideTabs side="left" value={open.id} onChange={(id) => setSub({ ...sub, [tab]: id })} tabs={tabs} label="Subtabs">
+        <ul className="space-y-3">
+          {log.map((e, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span className="mt-1.5 w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-sm text-gray-900 dark:text-white">{e.who} {e.text}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{e.ago} · {open.label}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </SideTabs>
+    </div>
+  );
+};
+
+const Label = ({ children }) => (
+  <div className="text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">{children}</div>
+);
+
 const Components = () => {
   const [seg, setSeg] = useState('all');
-  const [tab, setTab] = useState('summary');
   return (
     <div className="space-y-6">
       <PageHeader icon="addons" title="Buttons & badges" subtitle="The small pieces every page is built from" />
@@ -295,18 +480,21 @@ const Components = () => {
         </Example>
       </div>
 
-      <Card title="PageTabs" subtitle="The views of one page, across the top" icon="layers">
-        <PageTabs
-          value={tab}
-          onChange={setTab}
-          items={[
-            { id: 'summary', label: 'Summary', icon: 'main' },
-            { id: 'activity', label: 'Activity', icon: 'activity' },
-            { id: 'files', label: 'Files', icon: 'file', count: R.int(3, 30) },
-            { id: 'settings', label: 'Settings', icon: 'settings' },
-          ]}
-        />
-      </Card>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className="space-y-2">
+          <Label>SideTabs on the left, with a count</Label>
+          <ServerTabs />
+        </div>
+        <div className="space-y-2">
+          <Label>Large SideTabs on the right, the names down the tabs</Label>
+          <ProjectTabs />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label>PageTabs, with SideTabs as their subtabs</Label>
+        <PageAndSubtabs />
+      </div>
     </div>
   );
 };
