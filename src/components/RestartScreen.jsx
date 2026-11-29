@@ -102,7 +102,7 @@ const RestartScreen = ({
     <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="alertdialog" aria-live="assertive" aria-label={headline}>
       {/* Solid whatever the surface: glass over the dark backdrop came out
           a muddy grey. */}
-      <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-2xl ring-1 ring-black/5 dark:ring-white/10 w-full max-w-md p-8 text-center">
+      <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-2xl ring-1 ring-black/5 dark:ring-transparent w-full max-w-md p-8 text-center">
         <div className={`mx-auto mb-5 w-16 h-16 rounded-full flex items-center justify-center ${
           state === 'done'
             ? (shutdown ? 'bg-gray-500/15 text-gray-500' : 'bg-green-500/15 text-green-600 dark:text-green-400')

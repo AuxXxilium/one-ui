@@ -77,7 +77,7 @@ const PageMenu = ({ nav, active, onSelect, onClose, panelRef }) => {
       ref={panelRef}
       role="menu"
       aria-label="Pages"
-      className="fixed z-40 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl panel panel-menu shadow-2xl ring-1 ring-black/5 dark:ring-white/10 p-2 origin-bottom-right"
+      className="fixed z-40 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl panel panel-menu shadow-2xl ring-1 ring-black/5 dark:ring-transparent p-2 origin-bottom-right"
     >
       {loose.map(item)}
       {sections.map((s) => (

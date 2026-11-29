@@ -162,7 +162,7 @@ export const Icon = ({ icon, size = 16, className }) => (
 // picked, unless the caller passes a tone - red for failed, green for done -
 // and spin is for a job still running.
 export const IconTile = ({ icon, tone = 'text-gray-800 dark:text-gray-300', spin = false, className = '' }) => (
-  <span className={`w-9 h-9 shrink-0 rounded-xl bg-white dark:bg-gray-700/70 shadow-xs ring-1 ring-black/5 dark:ring-white/5 flex items-center justify-center ${tone} ${className}`}>
+  <span className={`w-9 h-9 shrink-0 rounded-xl bg-white dark:bg-gray-700/70 shadow-xs ring-1 ring-black/5 dark:ring-transparent flex items-center justify-center ${tone} ${className}`}>
     <Icon icon={icon} size={18} className={spin ? 'animate-spin' : undefined} />
   </span>
 );

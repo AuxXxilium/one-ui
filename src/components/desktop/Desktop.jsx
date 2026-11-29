@@ -549,7 +549,7 @@ const Desktop = ({
               It holds no menus, so the blur can sit on the box. Bottom middle:
               the corners are where a widget or the music player sit. */}
           {footer && (
-            <div className="absolute left-1/2 -translate-x-1/2 bottom-3 whitespace-nowrap px-2.5 py-1 rounded-lg bg-white/85 dark:bg-zinc-900/80 backdrop-blur-md shadow-sm ring-1 ring-black/5 dark:ring-white/10 text-xs text-gray-600 dark:text-gray-300">
+            <div className="absolute left-1/2 -translate-x-1/2 bottom-3 whitespace-nowrap px-2.5 py-1 rounded-lg bg-white/85 dark:bg-zinc-900/80 backdrop-blur-md shadow-sm ring-1 ring-black/5 dark:ring-transparent text-xs text-gray-600 dark:text-gray-300">
               {footer}
             </div>
           )}
@@ -575,7 +575,7 @@ const Desktop = ({
                   title={app.subtitle || app.label}
                   className={`group w-full h-full flex flex-col items-center justify-center ${size.gap} p-2 rounded-xl text-center hover:bg-white/40 dark:hover:bg-white/10 focus:bg-blue-500/15 focus:outline-hidden transition-colors`}
                 >
-                  <span className={`${size.tile} shrink-0 rounded-2xl bg-linear-to-br from-blue-400 to-blue-600 text-on-accent shadow-md shadow-black/15 ring-1 ring-white/20 flex items-center justify-center transition-transform group-hover:scale-105`}>
+                  <span className={`${size.tile} shrink-0 rounded-2xl bg-linear-to-br from-blue-400 to-blue-600 text-on-accent shadow-md shadow-black/15 flex items-center justify-center transition-transform group-hover:scale-105`}>
                     <Icon icon={app.icon} size={size.glyph} />
                   </span>
                   {renaming === app.id ? (

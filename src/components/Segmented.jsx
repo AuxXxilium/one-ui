@@ -13,7 +13,7 @@ import { h } from 'preact';
 const Segmented = ({ items, value, onChange, className = '', size = 'sm' }) => (
   <div
     role="tablist"
-    className={`flex w-fit max-w-full flex-wrap items-center gap-0.5 p-1 rounded-xl bg-gray-200/60 dark:bg-gray-800/80 ring-1 ring-inset ring-black/5 dark:ring-white/5 ${className}`}
+    className={`flex w-fit max-w-full flex-wrap items-center gap-0.5 p-1 rounded-xl bg-gray-200/60 dark:bg-gray-800/80 ring-1 ring-inset ring-black/5 dark:ring-transparent ${className}`}
   >
     {items.map((item) => {
       const on = item.id === value;

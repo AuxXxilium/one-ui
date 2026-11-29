@@ -195,7 +195,7 @@ const AppearanceMenu = (theme) => {
 
       {open && (
         <div
-          className={`absolute right-0 mt-2 min-w-[200px] ${theme.wallpaper ? 'w-64' : ''} max-w-[calc(100vw-2rem)] grid gap-1.5 rounded-xl panel panel-menu shadow-xl ring-1 ring-black/5 dark:ring-white/10 p-2 z-50`}
+          className={`absolute right-0 mt-2 min-w-[200px] ${theme.wallpaper ? 'w-64' : ''} max-w-[calc(100vw-2rem)] grid gap-1.5 rounded-xl panel panel-menu shadow-xl ring-1 ring-black/5 dark:ring-transparent p-2 z-50`}
           role="dialog"
           aria-label="Appearance"
         >

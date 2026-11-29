@@ -66,7 +66,7 @@ const Modal = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="relative panel rounded-2xl shadow-2xl ring-1 ring-black/5 dark:ring-white/10 max-w-sm w-full p-5 text-center"
+          className="relative panel rounded-2xl shadow-2xl ring-1 ring-black/5 dark:ring-transparent max-w-sm w-full p-5 text-center"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400">
@@ -97,7 +97,7 @@ const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
-        className={`relative panel rounded-2xl shadow-2xl ring-1 ring-black/5 dark:ring-white/10 ${SIZES[size] || SIZES.md} w-full`}
+        className={`relative panel rounded-2xl shadow-2xl ring-1 ring-black/5 dark:ring-transparent ${SIZES[size] || SIZES.md} w-full`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* The same scale as a Card header, so a dialog does not arrive

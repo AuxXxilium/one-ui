@@ -136,7 +136,7 @@ const StatsWidget = ({
   const peaks = useRef({});
   useEffect(() => { if (!open) peaks.current = {}; }, [open]);
 
-  const surface = `panel ${glass ? 'panel-glass' : ''} ring-1 ring-black/5 dark:ring-white/10`;
+  const surface = `panel ${glass ? 'panel-glass' : ''} ring-1 ring-black/5 dark:ring-transparent`;
 
   if (!open) {
     // The hover marks the glyph rather than the box: under glass the box's

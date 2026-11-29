@@ -261,8 +261,6 @@ const SideTabs = ({
           style={shape ? {
             '--oui-x': `${shape.x}px`,
             '--oui-shape': shapeUrl(shape, right, 'fill="#000"'),
-            '--oui-edge-light': shapeUrl(shape, right, 'fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="2"'),
-            '--oui-edge-dark': shapeUrl(shape, right, 'fill="none" stroke="#fff" stroke-opacity="0.07" stroke-width="2"'),
           } : undefined}
           glass={glass}
           bodyClass={bodyClass}

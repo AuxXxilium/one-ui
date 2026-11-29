@@ -204,8 +204,9 @@ main select { max-width: 100%; }
     background-color: #27272a;
   }
 
-  /* Glass: the same boxes, a little see-through, with a soft blur behind and a
-     faint edge so they still read as boxes. All of them, with the .glass class
+  /* Glass: the same boxes, a little see-through, with a soft blur behind. No
+     light edge or ring round them: it looked odd, so the fill and the blur
+     alone set them apart (Ignis and the Arc apps dropped it first). All of them, with the .glass class
      on <html> (applyGlass, or Surface: Glass in the appearance menu), or one
      at a time with .panel-glass (<Card glass>).
 
@@ -220,9 +221,9 @@ main select { max-width: 100%; }
      its own - utilities are a later layer - so an absolute menu stays where
      it was put.
 
-     The layer paints over everything the box itself draws, so the faint edge
-     is on the layer too, and a box that marks itself with an inset shadow
-     draws it on an ::after instead (the sidebar's current page). */
+     The layer paints over everything the box itself draws, so a box that
+     marks itself with an inset shadow draws it on an ::after instead (the
+     sidebar's current page). */
   .glass .panel,
   .panel.panel-glass {
     position: relative;
@@ -240,7 +241,7 @@ main select { max-width: 100%; }
     border-radius: inherit;
     pointer-events: none;
     background-color: rgb(255 255 255 / 0.5);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+    box-shadow: none;
     -webkit-backdrop-filter: blur(16px) saturate(1.5);
     backdrop-filter: blur(16px) saturate(1.5);
   }
@@ -253,7 +254,7 @@ main select { max-width: 100%; }
   .dark.glass .panel::before,
   .dark .panel.panel-glass::before {
     background-color: rgb(39 39 42 / 0.45);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    box-shadow: none;
   }
 
   /* A menu floats over the page rather than sitting on it, so under glass it
@@ -345,7 +346,7 @@ main select { max-width: 100%; }
   .glass .has-wallpaper aside::before,
   .glass .has-wallpaper .oui-page-header::before {
     background-color: rgb(255 255 255 / 0.5);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+    box-shadow: none;
     -webkit-backdrop-filter: blur(16px) saturate(1.5);
     backdrop-filter: blur(16px) saturate(1.5);
   }
@@ -354,12 +355,9 @@ main select { max-width: 100%; }
   .dark.glass .has-wallpaper aside::before,
   .dark.glass .has-wallpaper .oui-page-header::before {
     background-color: rgb(39 39 42 / 0.45);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+    box-shadow: none;
   }
 
-  /* The bar spans the window: a line under it, not a ring round it. */
-  .glass .has-wallpaper > header::before { box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.5); }
-  .dark.glass .has-wallpaper > header::before { box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.07); }
 
   /* The sidebar's ground on the aside, which does not scroll (its nav does,
      and a layer in it would scroll away), inset from every edge but the
@@ -413,14 +411,14 @@ main select { max-width: 100%; }
     border-radius: inherit;
     pointer-events: none;
     background-color: rgb(245 245 247 / 0.62);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+    box-shadow: none;
     -webkit-backdrop-filter: blur(28px) saturate(1.6);
     backdrop-filter: blur(28px) saturate(1.6);
   }
 
   .dark.glass .oui-win::before {
     background-color: rgb(24 24 27 / 0.62);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    box-shadow: none;
   }
 
   /* The page inside a window: the container sm: md: lg: xl: measure. */
@@ -501,12 +499,10 @@ main select { max-width: 100%; }
 
   /* SideTabs, glass: the box and its open tab are one shape. Two panes of
      glass side by side never matched - each blurs only what is behind it,
-     the box's shadow showed through the tab, and the box's edge line ran
-     straight past it. So the box's own glass layer (its ::before) reaches
-     out over the open tab and is cut to the outline SideTabs measures and
-     draws (--oui-shape): the box, the tab and the curves between them. Its
-     ::after draws the faint edge round that same outline, masked to it so
-     only the inner half of the line shows, as a panel's inset edge does.
+     and the box's shadow showed through the tab. So the box's own glass
+     layer (its ::before) reaches out over the open tab and is cut to the
+     outline SideTabs measures and draws (--oui-shape): the box, the tab and
+     the curves between them. No edge line round it, like every other box.
      The open tab itself then draws nothing of its own, only its icon. The
      box drops its rectangular shadow, which would show through the tab. */
   .glass .panel.oui-tabbed { box-shadow: none; }
@@ -518,24 +514,8 @@ main select { max-width: 100%; }
     mask: var(--oui-shape) 0 0 / 100% 100% no-repeat;
   }
 
-  .glass .panel.oui-tabbed::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--oui-edge-light) 0 0 / 100% 100% no-repeat;
-    -webkit-mask: var(--oui-shape) 0 0 / 100% 100% no-repeat;
-    mask: var(--oui-shape) 0 0 / 100% 100% no-repeat;
-  }
-
-  .dark.glass .panel.oui-tabbed::after { background-image: var(--oui-edge-dark); }
-
   .glass .panel.oui-tabbed-r::before { inset: 0 calc(-1 * var(--oui-x)) 0 0; }
-  .glass .panel.oui-tabbed-r::after { left: 0; right: calc(-1 * var(--oui-x)); }
   .glass .panel.oui-tabbed-l::before { inset: 0 0 0 calc(-1 * var(--oui-x)); }
-  .glass .panel.oui-tabbed-l::after { left: calc(-1 * var(--oui-x)); right: 0; }
 
   .glass .oui-has-shape .panel.oui-sidetab-on { background: transparent; box-shadow: none; }
   .glass .oui-has-shape .panel.oui-sidetab-on::before,

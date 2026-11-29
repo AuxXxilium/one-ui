@@ -75,7 +75,7 @@ const Popover = ({ anchor, open, onClose, children, width = 288 }) => {
       <div
         ref={ref}
         role="dialog"
-        className={`panel panel-menu fixed z-[70] shadow-xl ring-1 ring-black/5 dark:ring-white/10 text-gray-900 dark:text-gray-100 ${
+        className={`panel panel-menu fixed z-[70] shadow-xl ring-1 ring-black/5 dark:ring-transparent text-gray-900 dark:text-gray-100 ${
           sheet ? 'left-0 right-0 bottom-0 rounded-t-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))]' : 'rounded-2xl p-3'
         }`}
         style={sheet ? {} : { top: pos ? pos.top : -9999, left: pos ? pos.left : -9999, width }}
