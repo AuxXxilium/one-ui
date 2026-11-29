@@ -383,29 +383,29 @@ const Components = () => {
     <div className="space-y-6">
       <PageHeader icon="addons" title="Buttons & badges" subtitle="The small pieces every page is built from" />
       <div className="grid gap-6 xl:grid-cols-2">
-        <Example title="Button" subtitle="Seven looks, four sizes, with or without an icon" icon="zap">
+        <Example title="Button" subtitle="Seven looks, four sizes, an icon beside the word or alone" icon="zap">
           <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
-              <Button>Primary</Button>
-              <Button variant="secondary">Secondary</Button>
-              <Button variant="outline">Outline</Button>
-              <Button variant="ghost">Ghost</Button>
-              <Button variant="success">Success</Button>
-              <Button variant="warning">Warning</Button>
-              <Button variant="danger">Danger</Button>
+              <Button icon="check">Primary</Button>
+              <Button variant="secondary" icon="edit">Secondary</Button>
+              <Button variant="outline" icon="plus">Outline</Button>
+              <Button variant="ghost" icon="more">Ghost</Button>
+              <Button variant="success" icon="success">Success</Button>
+              <Button variant="warning" icon="warning">Warning</Button>
+              <Button variant="danger" icon="trash">Danger</Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="xs">Extra small</Button>
-              <Button size="sm">Small</Button>
-              <Button size="md">Medium</Button>
-              <Button size="lg">Large</Button>
+              <Button size="xs" icon="plus">Extra small</Button>
+              <Button size="sm" icon="plus">Small</Button>
+              <Button size="md" icon="plus">Medium</Button>
+              <Button size="lg" icon="plus">Large</Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button icon="download">Download</Button>
               <Button variant="outline" icon="refresh" spin>Refreshing</Button>
               <Button variant="secondary" icon="gear" iconOnly>Settings</Button>
               <Button variant="danger" icon="trash" iconOnly>Delete</Button>
-              <Button disabled>Disabled</Button>
+              <Button disabled icon="ban">Disabled</Button>
             </div>
           </div>
         </Example>
@@ -539,9 +539,9 @@ const Forms = () => {
             </label>
             {error && <Notice tone="error">{error.text}</Notice>}
             <div className="flex justify-end gap-2 pt-1">
-              <Button variant="secondary" onClick={() => setNotice('')}>Cancel</Button>
+              <Button variant="secondary" icon="close" onClick={() => setNotice('')}>Cancel</Button>
               {/* A confirmation is a toast; an error stays on the page. */}
-              <Button onClick={() => setNotice(name.trim() ? 'Saved.' : { ok: false, text: 'A display name is needed.' })}>Save</Button>
+              <Button icon="check" onClick={() => setNotice(name.trim() ? 'Saved.' : { ok: false, text: 'A display name is needed.' })}>Save</Button>
             </div>
           </div>
         </Card>
@@ -921,16 +921,16 @@ const Dialogs = ({ initial }) => {
       <PageHeader icon="notifications" title="Dialogs & messages" subtitle="Things that ask, confirm or tell" />
       <Card title="Modal" subtitle="A dialog over the page" icon="monitor">
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setOpen('info')}>Open a dialog</Button>
-          <Button variant="danger" onClick={() => setOpen('confirm')}>Ask to confirm</Button>
-          <Button variant="success" onClick={() => setOpen('success')}>Show success</Button>
-          <Button variant="secondary" onClick={() => setOpen('list')}>A dialog with a list</Button>
+          <Button variant="secondary" icon="expand" onClick={() => setOpen('info')}>Open a dialog</Button>
+          <Button variant="danger" icon="trash" onClick={() => setOpen('confirm')}>Ask to confirm</Button>
+          <Button variant="success" icon="success" onClick={() => setOpen('success')}>Show success</Button>
+          <Button variant="secondary" icon="list" onClick={() => setOpen('list')}>A dialog with a list</Button>
         </div>
       </Card>
       <Card title="Toast" subtitle="A short confirmation at the bottom middle, for three seconds" icon="check">
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => toast('Saved.')}>Save</Button>
-          <Button variant="secondary" onClick={() => toast(`${R.int(2, 9)} files synced.`, 'info')}>A neutral note</Button>
+          <Button icon="check" onClick={() => toast('Saved.')}>Save</Button>
+          <Button variant="secondary" icon="info" onClick={() => toast(`${R.int(2, 9)} files synced.`, 'info')}>A neutral note</Button>
         </div>
       </Card>
       <Card title="RestartScreen" subtitle="What the page shows while the server restarts or shuts down" icon="power">
@@ -944,7 +944,7 @@ const Dialogs = ({ initial }) => {
           {notes.map((t) => (
             <Notice key={t} tone={t} onClose={() => setNotes(notes.filter((n) => n !== t))}>{texts[t]}</Notice>
           ))}
-          {!notes.length && <Button variant="secondary" size="xs" onClick={() => setNotes(['info', 'success', 'warning', 'error'])}>Show them again</Button>}
+          {!notes.length && <Button variant="secondary" size="xs" icon="refresh" onClick={() => setNotes(['info', 'success', 'warning', 'error'])}>Show them again</Button>}
         </div>
       </Card>
 
@@ -962,6 +962,7 @@ const Dialogs = ({ initial }) => {
         onConfirm={() => setOpen('success')}
         confirmLabel="Delete"
         confirmVariant="danger"
+        confirmIcon="trash"
         message={`${file} will be removed from ${proj} for good. Copies other people downloaded are not touched.`}
       />
       {/* The list scrolls by itself, so the dialog's body grows to fit it
@@ -972,6 +973,7 @@ const Dialogs = ({ initial }) => {
         title="Pick a file"
         onConfirm={() => { setOpen(null); toast('File attached.'); }}
         confirmLabel="Attach"
+        confirmIcon="link"
       >
         <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Files in {proj}:</p>
         <div className="max-h-64 overflow-y-auto space-y-1 pr-1">
@@ -989,6 +991,7 @@ const Dialogs = ({ initial }) => {
         size="sm"
         onConfirm={() => { setDown(open); setOpen(null); }}
         confirmLabel={open === 'shutdown' ? 'Shut down' : 'Restart'}
+        confirmIcon={open === 'shutdown' ? 'power' : 'refresh'}
         confirmVariant={open === 'shutdown' ? 'danger' : 'primary'}
         message="Everyone using it is signed out, and running jobs stop."
       />

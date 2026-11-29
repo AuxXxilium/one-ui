@@ -357,6 +357,9 @@
 /* ---------------------------------------------------------------- buttons
    No button has a border: each is a fill that steps darker on hover. */
 
+/* An icon beside the word, as every button has one; 14 px like Button's. */
+.oui-btn svg { width: 0.875rem; height: 0.875rem; flex: none; }
+
 .oui-btn {
     display: inline-flex;
     align-items: center;

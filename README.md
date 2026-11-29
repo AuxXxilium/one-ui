@@ -609,7 +609,7 @@ const [start, setStart] = useState('08:30');
 // To ask before doing something (gives Cancel + your button):
 <Modal isOpen={open} onClose={close} title="Delete this file?" size="sm"
        message="It will be removed for good."
-       onConfirm={remove} confirmLabel="Delete" confirmVariant="danger" />
+       onConfirm={remove} confirmLabel="Delete" confirmVariant="danger" confirmIcon="trash" />
 
 // To say it worked (small, closes itself after 2 seconds):
 <Modal isOpen={open} onClose={close} type="success" title="Done" message="Saved." />
@@ -619,7 +619,7 @@ const [start, setStart] = useState('08:30');
 |---|---|
 | `size` | `sm`, `md` *(default)*, `lg`, `xl`. |
 | `footer` | Your own buttons for the bottom bar, or `false` for no bottom bar. By default it shows a Close button. |
-| `onConfirm`, `confirmLabel`, `confirmVariant` | Turns the bottom bar into Cancel + a confirm button. |
+| `onConfirm`, `confirmLabel`, `confirmVariant`, `confirmIcon` | Turns the bottom bar into Cancel + a confirm button. Both carry an icon beside their word: Cancel an x, the confirm button `confirmIcon` (a check unless you give the action's own, e.g. `trash` for Delete). |
 
 A long dialog scrolls inside. When it holds a list that scrolls by itself (`overflow-y-auto`), such as files to pick from, the dialog grows to fit and only the list scrolls, so there is never one scrollbar beside another.
 
@@ -659,7 +659,7 @@ setNotice({ ok: false, text: 'A display name is needed.' }); // kept in error
 const [restarting, setRestarting] = useState(null);
 
 <Modal isOpen={ask} onClose={…} title="Restart the server?" size="sm"
-       onConfirm={() => { api.restart(); setRestarting('restart'); }} confirmLabel="Restart" />
+       onConfirm={() => { api.restart(); setRestarting('restart'); }} confirmLabel="Restart" confirmIcon="refresh" />
 {restarting && <RestartScreen kind={restarting} name="The server" />}
 ```
 

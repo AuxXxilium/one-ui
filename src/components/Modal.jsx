@@ -28,14 +28,17 @@ const Backdrop = ({ onClose, children }) => (
 //
 //   footer      what sits in the bottom bar: your own buttons, or false for
 //               none. Left out, it is a Close button - or Cancel and a
-//               confirm button when onConfirm is given.
+//               confirm button when onConfirm is given. Every one of them
+//               has an icon beside its word: Cancel and Close an x, the
+//               confirm button confirmIcon - a check unless you name the
+//               action's own (trash for Delete, power for Shut down...).
 //   type        "success" is a small self-closing confirmation instead.
 //
 // Escape and a click on the backdrop close it; the page behind stops
 // scrolling while it is open.
 const Modal = ({
   isOpen, onClose, title, children, message, size = 'md',
-  footer, showFooter = true, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', type,
+  footer, showFooter = true, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check', type,
 }) => {
   const isSuccess = type === 'success';
 
@@ -83,11 +86,11 @@ const Modal = ({
 
   const defaultFooter = onConfirm ? (
     <Fragment>
-      <Button onClick={onClose} variant="secondary">Cancel</Button>
-      <Button onClick={onConfirm} variant={confirmVariant}>{confirmLabel}</Button>
+      <Button onClick={onClose} variant="secondary" icon="close">Cancel</Button>
+      <Button onClick={onConfirm} variant={confirmVariant} icon={confirmIcon}>{confirmLabel}</Button>
     </Fragment>
   ) : (
-    <Button onClick={onClose} variant="secondary">Close</Button>
+    <Button onClick={onClose} variant="secondary" icon="close">Close</Button>
   );
   const footerContent = footer === false || !showFooter ? null : footer || defaultFooter;
 
