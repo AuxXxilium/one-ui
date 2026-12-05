@@ -220,13 +220,47 @@
     box-shadow: none;
 }
 
-:where(label) {
+:where(label),
+.oui-label {
     display: block;
     margin-bottom: 0.125rem;
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--oui-text-2);
 }
+
+/* The line under a field that explains it. */
+.oui-hint { margin: 0.125rem 0 0; font-size: 0.75rem; color: var(--oui-muted); }
+
+/* A checkbox or radio with its words beside it, at the size of body text:
+   <label class="oui-check"><input type="checkbox"> Card</label>. */
+.oui-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--oui-text);
+    cursor: pointer;
+}
+/* Several of them under one label. */
+.oui-choices { display: flex; flex-direction: column; gap: 0.375rem; margin-top: 0.25rem; }
+
+/* A setting: its name (and a hint under it) on the left, an oui-switch on the
+   right. A label, so the name flips the switch too. */
+.oui-setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--oui-text);
+    cursor: pointer;
+}
+.oui-setting .oui-hint { display: block; font-weight: 400; }
 
 /* ---------------------------------------------------------------- layout */
 
@@ -408,6 +442,21 @@
 .oui-btn-danger:hover,
 .dark .oui-btn-danger:hover { background: #b91c1c; }
 
+.oui-btn-warning,
+.dark .oui-btn-warning { color: #fff; background: #ca8a04; }
+.oui-btn-warning:hover,
+.dark .oui-btn-warning:hover { background: #a16207; }
+
+/* No fill until hovered, for a row of quiet actions. */
+.oui-btn-ghost { color: var(--oui-text-2); background: transparent; }
+.dark .oui-btn-ghost { background: transparent; }
+.oui-btn-ghost:hover { background: rgb(228 228 231 / 0.6); }
+.dark .oui-btn-ghost:hover { background: rgb(255 255 255 / 0.1); }
+
+/* An icon on its own: square, the word in title and aria-label. */
+.oui-btn-icon { padding: 0.375rem; }
+.oui-btn-icon svg { width: 1rem; height: 1rem; }
+
 /* ---------------------------------------------------------------- choosers */
 
 /* A row of views, the chosen one lifted out as a white pill. Buttons inside,
@@ -574,6 +623,12 @@
 }
 .oui-table tr:last-child td { border-bottom: 0; }
 .oui-table tbody tr:hover td { background: var(--oui-surface-2); }
+/* A column of figures, right-aligned so the digits line up. */
+.oui-table .oui-num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Around a table, so a wide one scrolls sideways on a phone rather than
+   widening the page. */
+.oui-table-wrap { overflow-x: auto; }
+.oui-table-wrap .oui-table { white-space: nowrap; }
 
 /* ---------------------------------------------------------------- toasts
    OneUI.toast('Saved.') shows a short confirmation at the bottom middle for
@@ -629,6 +684,194 @@
 @keyframes oui-rise-in {
     from { opacity: 0; transform: translateY(0.5rem); }
     to { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------- menus
+   A drop-down from a <details>, so it opens with no script:
+   <details class="oui-menu"><summary class="oui-btn">…</summary>
+   <div class="oui-menu-panel">…</div></details>. A menu floats over the
+   page, so under glass it is clearer than the cards. */
+
+.oui-menu { position: relative; }
+.oui-menu > summary { list-style: none; }
+.oui-menu > summary::-webkit-details-marker { display: none; }
+.oui-menu-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 50;
+    min-width: 15rem;
+    padding: 0.75rem;
+    border-radius: 1rem;
+    color: var(--oui-text);
+    background: var(--oui-surface);
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(0 0 0 / 0.05);
+    animation: oui-rise-in 120ms ease-out;
+}
+.oui-menu-panel > * + * { margin-top: 0.75rem; }
+.glass .oui-menu-panel {
+    background: rgb(255 255 255 / 0.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.8);
+}
+.dark.glass .oui-menu-panel { background: rgb(39 39 42 / 0.3); }
+
+/* A colour to pick, as the appearance menu's dots. aria-pressed="true" on
+   the one picked. */
+.oui-swatch {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    cursor: pointer;
+}
+.oui-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--oui-surface), 0 0 0 4px currentColor; }
+.oui-swatch:focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- app
+   A whole app on one page, laid out as AppShell lays it out: the title bar
+   across the top, the page list down the left and the page beside it, which
+   scrolls in its own column. On a phone the page list is a row of pills
+   under the title bar and the whole page scrolls as one.
+
+   <body class="oui-app">
+       <header class="oui-titlebar">
+           <div class="oui-brand"><span class="oui-logo">A</span><div><h2>App</h2><p>…</p></div></div>
+           …buttons, an oui-menu…
+       </header>
+       <aside class="oui-sidebar">
+           <nav class="oui-nav"><a href="#home" aria-current="page"><svg>…</svg>Home</a>…</nav>
+           <p class="oui-credits">…</p>
+       </aside>
+       <main class="oui-main">…the page…<p class="oui-credits oui-main-credits">…</p></main>
+   </body>
+
+   With no page list, oui-app-single: the page takes the width and the credit
+   moves to its foot. */
+
+.oui-app {
+    padding: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "bar bar" "nav main";
+}
+.oui-app.oui-app-single {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bar" "main";
+}
+
+.oui-titlebar {
+    grid-area: bar;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1.5rem;
+    padding-top: max(0.625rem, env(safe-area-inset-top));
+}
+.oui-brand { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.oui-brand h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.oui-brand p { margin: 0; font-size: 0.875rem; color: var(--oui-muted); }
+.oui-brand h2,
+.oui-brand p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oui-logo {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: rgb(var(--accent-on));
+    background: linear-gradient(to bottom right, rgb(var(--accent-400)), rgb(var(--accent-600)));
+}
+
+.oui-sidebar {
+    grid-area: nav;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1rem 0.75rem;
+}
+.oui-nav { flex: 1; display: flex; flex-direction: column; gap: 0.125rem; }
+.oui-nav-section {
+    padding: 0.75rem 0.75rem 0.375rem;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #a1a1aa;
+}
+.dark .oui-nav-section { color: #71717a; }
+/* Everything but the current page is transparent until hovered, so the
+   page list reads as part of the ground; the current one is a card-coloured
+   pill with the accent bar down its left edge. */
+.oui-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #3f3f46;
+    text-decoration: none;
+    transition: background-color 150ms;
+}
+.dark .oui-nav a { color: #e4e4e7; }
+.oui-nav a svg { flex: none; width: 1.25rem; height: 1.25rem; color: #71717a; }
+.dark .oui-nav a svg { color: #a1a1aa; }
+.oui-nav a:hover { background: rgb(255 255 255 / 0.6); text-decoration: none; }
+.dark .oui-nav a:hover { background: rgb(255 255 255 / 0.05); }
+.oui-nav a[aria-current="page"] {
+    font-weight: 600;
+    color: rgb(var(--accent-700));
+    background: var(--oui-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), inset 4px 0 0 rgb(var(--accent-500) / 0.65);
+    -webkit-backdrop-filter: var(--oui-blur);
+    backdrop-filter: var(--oui-blur);
+}
+.dark .oui-nav a[aria-current="page"] {
+    color: rgb(var(--accent-300));
+    box-shadow: inset 4px 0 0 rgb(var(--accent-400) / 0.65);
+}
+.oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-600)); }
+.dark .oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-400)); }
+.oui-sidebar > .oui-credits { margin: 0; padding: 0.75rem 0.75rem 0; text-align: center; }
+
+.oui-main {
+    grid-area: main;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 1.5rem;
+    padding-left: 0.75rem;
+}
+.oui-app-single .oui-main { padding-left: 1.5rem; }
+.oui-main-credits { display: none; margin: 1.5rem 0 0; text-align: center; }
+.oui-app-single .oui-main-credits { display: block; }
+
+@media (max-width: 767px) {
+    .oui-app { display: block; height: auto; overflow: visible; }
+    .oui-titlebar { padding-left: 1rem; padding-right: 1rem; }
+    .oui-sidebar { padding: 0 1rem 0.5rem; overflow-x: auto; }
+    .oui-nav { flex-direction: row; gap: 0.25rem; }
+    .oui-nav-section,
+    .oui-sidebar > .oui-credits { display: none; }
+    .oui-nav a { white-space: nowrap; padding: 0.375rem 0.75rem; font-size: 0.875rem; gap: 0.5rem; }
+    .oui-nav a svg { width: 1rem; height: 1rem; }
+    .oui-nav a[aria-current="page"],
+    .dark .oui-nav a[aria-current="page"] { box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+    .oui-main,
+    .oui-app-single .oui-main { padding: 0.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); overflow: visible; }
+    .oui-main-credits { display: block; }
 }
 
 /* ---------------------------------------------------------------- text */

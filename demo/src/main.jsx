@@ -10,6 +10,7 @@ import {
 } from '../../src/index';
 import * as R from './random';
 import { mediaFolder } from './media';
+import Builder from './builder/Builder';
 
 // A gallery of every One UI element, filled with made-up sample content: a
 // team workspace with projects, tasks, files and people.
@@ -26,6 +27,7 @@ import { mediaFolder } from './media';
 // menu's "Move to" submenu; &toast=1 shows a toast, &help=1 the Overview's
 // help; &media=image opens the lightbox and &media=audio the music player
 // (on the Tables page, Pictures & music), and &rowmenu=1 a file's "..." menu.
+// &page=builder is the page builder (demo/src/builder).
 
 const params = new URLSearchParams(location.search);
 if (params.has('dark')) storeValue('darkMode', params.get('dark') === '1');
@@ -47,6 +49,7 @@ const NAV = [
   { id: 'menus', label: 'Menus', icon: 'menu', section: 'Elements' },
   { id: 'dialogs', label: 'Dialogs & messages', icon: 'notifications', section: 'Elements', badge: { n: 3, tone: 'danger', title: '3 unread messages' } },
   { id: 'icons', label: 'Icons', icon: 'layers', section: 'Elements' },
+  { id: 'builder', label: 'Page builder', icon: 'hammer', section: 'Build' },
   { id: 'about', label: 'About', icon: 'about', section: 'Help' },
   { id: 'plain', label: 'Plain HTML version', icon: 'file', section: 'Help', href: 'plain.html' },
   { id: 'docs', label: 'Documentation', icon: 'docs', section: 'Help', href: 'https://github.com/AuxXxilium/one-ui#readme' },
@@ -1071,7 +1074,21 @@ const ACCOUNT = {
   ],
 };
 
-const PAGES = { overview: Overview, components: Components, forms: Forms, tables: Tables, menus: Menus, dialogs: Dialogs, icons: Icons, about: About };
+// The page builder fills the whole window rather than a page of the app.
+// On the desktop its window says so and opens it: the desktop reports the
+// window in front each time it changes, and opening the builder for that
+// would bring it back every time the desktop is shown again.
+let openBuilder = () => {};
+const BuilderWindow = () => (
+  <Card>
+    <Empty icon="hammer">
+      <span>The page builder fills the whole window.</span>
+      <Button icon="maximize" onClick={() => openBuilder()}>Open the page builder</Button>
+    </Empty>
+  </Card>
+);
+
+const PAGES = { overview: Overview, components: Components, forms: Forms, tables: Tables, menus: Menus, dialogs: Dialogs, icons: Icons, builder: BuilderWindow, about: About };
 
 const LOGO = <span className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-400 to-blue-600 text-on-accent flex items-center justify-center font-bold">1</span>;
 const SMALL_LOGO = <span className="w-7 h-7 rounded-lg bg-linear-to-br from-blue-400 to-blue-600 text-on-accent flex items-center justify-center text-sm font-bold">1</span>;
@@ -1100,7 +1117,9 @@ const App = () => {
   // The demo has right-click menus of its own (on the Menus page), so the
   // browser's is turned off everywhere else, text fields aside.
   useNoBrowserMenu();
-  const [page, setPage] = useState(PAGES[params.get('page')] ? params.get('page') : 'overview');
+  const [building, setBuilding] = useState(params.get('page') === 'builder');
+  openBuilder = () => setBuilding(true);
+  const [page, setPage] = useState(PAGES[params.get('page')] && params.get('page') !== 'builder' ? params.get('page') : 'overview');
   const Page = PAGES[page];
   // For the renders: open the account menu or the phone's page menu.
   useEffect(() => {
@@ -1119,6 +1138,7 @@ const App = () => {
     }, 50);
     return () => clearTimeout(t);
   }, []);
+  if (building) return <Builder theme={theme} onExit={() => setBuilding(false)} />;
   return (
     <AppShell
       logo={LOGO}
@@ -1132,7 +1152,10 @@ const App = () => {
       account={params.get('account') === '0' ? undefined : ACCOUNT}
       nav={NAV}
       active={page}
-      onSelect={(id) => { if (PAGES[id]) setPage(id); }}
+      onSelect={(id) => {
+        if (id === 'builder' && layout.current !== 'desktop') setBuilding(true);
+        else if (PAGES[id]) setPage(id);
+      }}
     >
       <Page initial={params.get('modal')} />
       {params.get('widget') !== '0' && <HostWidget />}

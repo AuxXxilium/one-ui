@@ -10,6 +10,10 @@ One UI gives every app the same cards, buttons, colours and dark mode, so moving
 
 The demo shows every element filled with made-up sample content. Use the sun/moon button in the top right to try light and dark, the five colours and the glass look. There is also a [plain HTML version](https://auxxxilium.github.io/one-ui/demo/plain.html).
 
+### ▶ [Build your own app](https://auxxxilium.github.io/one-ui/demo/?page=builder)
+
+The [page builder](#page-builder): drag elements onto your pages, then copy the code or download one HTML file - a whole working frontend that only needs the address of your backend.
+
 ![The overview page of the demo](docs/renders/overview-light.png)
 
 ---
@@ -37,6 +41,7 @@ You don't have to write the credit yourself:
 - [App icons](#app-icons)
 - [The elements](#the-elements)
 - [Plain HTML (no build step)](#plain-html-no-build-step)
+- [Page builder](#page-builder)
 - [What is in this folder](#what-is-in-this-folder)
 - [Changing the demo and the pictures](#changing-the-demo-and-the-pictures)
 
@@ -880,7 +885,7 @@ The names are shown in the picture above and on the demo's **Icons** page. Every
 
 ```jsx
 <Credits />                       // the full block for an About page
-<Credits compact />               // one short line, for a footer
+<Credits compact />               // two short lines, for a footer
 <Credits extra={[{ label: 'Made for', name: 'Sample Shop', href: 'https://example.com' }]} />
 ```
 
@@ -910,15 +915,19 @@ Headings, paragraphs, links, `code`, form fields, checkboxes and radio buttons a
 | `oui-card` › `oui-card-header`, `oui-card-body` | A card with a title bar. Add `oui-glass` for a see-through card. |
 | `oui-tile` › `oui-tile-label`, `oui-tile-value` | One fact in a grey box. |
 | `oui-stat` › `oui-stat-label`, `oui-stat-value` | A big number in a grey box. |
-| `oui-btn` + `oui-btn-primary` / `-outline` / `-success` / `-danger` | Buttons. A plain `oui-btn` is the grey one. |
+| `oui-btn` + `oui-btn-primary` / `-outline` / `-success` / `-warning` / `-danger` / `-ghost` | Buttons. A plain `oui-btn` is the grey one, `-ghost` has no fill until hovered. Add `oui-btn-icon` for a square button with only an icon. |
 | `oui-badge` + `oui-badge-success` / `-warning` / `-error` / `-info` | Status words. |
 | `oui-chips` | Badges inside it join into one pill, for the figures of one thing. |
 | `oui-dot` + `oui-dot-success` / `-warning` / `-error` | A small status dot. |
 | `oui-notice` + `oui-notice-success` / `-warning` / `-error` | Message boxes. |
 | `oui-segmented` | A row of `<button>`s; give the chosen one `aria-selected="true"`. |
 | `oui-switch` | Turns a checkbox into an on/off switch. |
+| `oui-setting` | A `<label>` with a setting's name (and an `oui-hint` under it) on the left and an `oui-switch` on the right. |
+| `oui-check` · `oui-choices` | A checkbox or radio with its words beside it; several of them under one label. |
+| `oui-label` · `oui-hint` | A field's label on something that is not a `<label>`; the line under a field that explains it. |
 | `oui-progress` | A progress bar: `<div class="oui-progress"><span style="width:40%"></span></div>` |
-| `oui-table` | A table with the One UI look. |
+| `oui-table` | A table with the One UI look. Put it in an `oui-table-wrap` so a wide one scrolls sideways on a phone; `oui-num` right-aligns a column of figures. |
+| `oui-menu` › `oui-menu-panel` | A drop-down that needs no script: a `<details>` with the button as its `<summary>`. `oui-swatch` is a round colour to pick in it. |
 | `oui-stack` · `oui-grid` · `oui-row` | Spacing: cards stacked, cards in columns, items in a row. |
 | `oui-muted` · `oui-small` · `oui-mono` | Grey text, small text, typewriter text. |
 | `oui-credits` | The credit line. **Required**, see [Credits](#credits-required). |
@@ -940,6 +949,52 @@ If the app next to it stores its settings under other names, tell the script:
 ```
 
 The full example is [demo/plain.html](demo/plain.html).
+
+### A whole app on one page
+
+`oui-app` on the `<body>` lays a page out as `AppShell` does: the title bar across the top, the page list down the left and the page beside it, scrolling in its own column. On a phone the page list becomes a row of pills under the title bar.
+
+```html
+<body class="oui-app">
+    <header class="oui-titlebar">
+        <div class="oui-brand"><span class="oui-logo">S</span><div><h2>Sample Shop</h2><p>Made with One UI</p></div></div>
+    </header>
+    <aside class="oui-sidebar">
+        <nav class="oui-nav">
+            <a href="#dashboard" aria-current="page"><svg>…</svg>Dashboard</a>
+            <div class="oui-nav-section">Admin</div>
+            <a href="#settings"><svg>…</svg>Settings</a>
+        </nav>
+        <p class="oui-credits">…</p>
+    </aside>
+    <main class="oui-main">
+        …the page…
+        <p class="oui-credits oui-main-credits">…</p>
+    </main>
+</body>
+```
+
+The credit is there twice: at the foot of the page list, and at the foot of the page on a phone, where the page list has no foot. With no page list, `oui-app oui-app-single` gives the page the whole width. The [page builder](#page-builder) writes all of this for you.
+
+---
+
+## Page builder
+
+### ▶ [Open the page builder](https://auxxxilium.github.io/one-ui/demo/?page=builder)
+
+A drag-and-drop designer for One UI, in the demo. Make your pages from One UI's elements, then take the result away as **one HTML file**: a whole working frontend in the plain version, with nothing to install or build. All that is left is to tell it where your backend is.
+
+![The page builder](docs/renders/builder.png)
+
+- **Build:** drag elements from the left onto the page (or click one to add it after what is picked), drag them around, and set them up on the right. Right-click anything on the page for its menu: add, cut, copy, paste, duplicate, move or delete. Pages come from templates (dashboard, settings, list) and get a page list down the left. Undo with Ctrl+Z, and see the page at desktop, tablet or phone width.
+- **Take it away:** **Download** saves the app as one file with One UI written into it, so it works wherever it is opened. **Code** shows the same file to copy, or only one page's markup to paste into a page of your own; **Preview** opens it in a new tab. The builder keeps your project in the browser, and **Open** loads a file it made back in.
+- **Link your backend:** set the server's address once (it is `API_BASE` in the file), then pick what reads from it or sends to it. A table, a figure or a progress bar reads JSON from its address when its page is shown, and again every few seconds if you ask; a form sends its fields as JSON and can fill them first; a button can call the server. Each address is an ordinary `data-` attribute on its element, and the file's script says what it does, so changing it later by hand is easy too. The **?** in the builder explains it with examples.
+
+| The file it makes | On a phone |
+|---|---|
+| ![The app the builder made, dark, glass, amber](docs/renders/builder-app-dark-glass.png) | <img src="docs/renders/builder-app-phone.png" alt="The same app on a phone" width="260"> |
+
+The file carries the One UI credit at the foot of its page list, as the [NOTICE](NOTICE) asks.
 
 ---
 
@@ -973,6 +1028,7 @@ icons/                App icons
   app-icon.py           a flat icon to frosted, frosted 3D or glyph 3D
 demo/                 The live demo: index.html and plain.html, built demo.js and demo.css
   src/                  the demo's sources, with its sample data
+  src/builder/          the page builder: its elements, the canvas, and the file it writes
 docs/renders/         The pictures in this README
 NOTICE                The credit requirement
 ```
@@ -987,7 +1043,7 @@ npm run build     # builds demo/demo.js and demo.css; open demo/index.html
 npm run render    # builds, then takes new pictures for docs/renders (needs Chrome or Edge)
 ```
 
-The demo's content is made up and different on every load. Add `?seed=7` to the address to get the same content every time; the pictures use seed 42. The address can also choose what is shown, e.g. `index.html?page=forms&dark=1&accent=green&glass=1`. On the Menus page `&menu=1` opens a card's "…" menu (`&sub=1` its second menu too) and `&ctx=1` a right-click menu; `&widget=1` opens the host widget and `&widget=0` leaves it out. `&toast=1` shows a toast on the Dialogs page, `&help=1` the Overview's help, and on the Tables page `&rowmenu=1` opens a row's menu, `&media=image` the lightbox and `&media=audio` the music player. `&wallpaper=mountains` picks a wallpaper, `&layout=desktop` shows the desktop, `&windows=tables,overview` opens those windows on a fresh desktop and `&open=launcher` the launcher. `&restart=restart` (or `shutdown`) on the Dialogs page shows the restart screen.
+The demo's content is made up and different on every load. Add `?seed=7` to the address to get the same content every time; the pictures use seed 42. The address can also choose what is shown, e.g. `index.html?page=forms&dark=1&accent=green&glass=1`. On the Menus page `&menu=1` opens a card's "…" menu (`&sub=1` its second menu too) and `&ctx=1` a right-click menu; `&widget=1` opens the host widget and `&widget=0` leaves it out. `&toast=1` shows a toast on the Dialogs page, `&help=1` the Overview's help, and on the Tables page `&rowmenu=1` opens a row's menu, `&media=image` the lightbox and `&media=audio` the music player. `&wallpaper=mountains` picks a wallpaper, `&layout=desktop` shows the desktop, `&windows=tables,overview` opens those windows on a fresh desktop and `&open=launcher` the launcher. `&restart=restart` (or `shutdown`) on the Dialogs page shows the restart screen. `?page=builder` opens the page builder.
 
 **The live demo** at https://auxxxilium.github.io/one-ui/demo/ is the `demo/` folder exactly as it is in the repository: GitHub Pages serves the `main` branch, with this README as the start page. So after changing anything in `src/`, `plain/` or `demo/src/`, run `npm run build` and commit the rebuilt `demo/demo.js`, `demo/demo.css` and `plain/one-ui-plain.js` with your change.
 

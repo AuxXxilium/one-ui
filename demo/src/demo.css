@@ -2,4 +2,5 @@
 @import 'tailwindcss' source(none);
 @source './main.jsx';
 @source './random.js';
+@source './builder/*.jsx';
 @import '../../src/one-ui.css';

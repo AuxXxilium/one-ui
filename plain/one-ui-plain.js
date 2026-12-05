@@ -195,14 +195,21 @@
   var DARK_KEY = opts.darkKey || "darkMode";
   var GLASS_KEY = opts.glassKey || "surfaceGlass";
   var DEFAULT = opts.defaultAccent || "blue";
+  var picked = {};
+  var dark = () => "dark" in picked ? picked.dark : readStoredDark(DARK_KEY);
+  var accent = () => "accent" in picked ? picked.accent : readStoredAccent(ACCENT_KEY, DEFAULT);
+  var glass = () => "glass" in picked ? picked.glass : readStoredGlass(GLASS_KEY);
   function applyAll() {
-    applyDark(readStoredDark(DARK_KEY));
-    applyAccent(readStoredAccent(ACCENT_KEY, DEFAULT), DEFAULT);
-    applyGlass(readStoredGlass(GLASS_KEY));
+    applyDark(dark());
+    applyAccent(accent(), DEFAULT);
+    applyGlass(glass());
   }
   applyAll();
   window.addEventListener("storage", (e) => {
-    if (e.key === null || e.key === DARK_KEY || e.key === ACCENT_KEY || e.key === GLASS_KEY) applyAll();
+    if (e.key === null || e.key === DARK_KEY || e.key === ACCENT_KEY || e.key === GLASS_KEY) {
+      picked = {};
+      applyAll();
+    }
   });
   var toastBox = null;
   var drawToasts = (list2) => {
@@ -229,25 +236,28 @@
     // OneUI.toast('Saved.') or OneUI.toast('Synced', 'info').
     toast,
     setDark(on) {
+      picked.dark = !!on;
       storeValue(DARK_KEY, !!on);
       applyAll();
     },
     setAccent(id) {
+      picked.accent = ACCENT_PRESETS.some((p) => p.id === id) ? id : DEFAULT;
       storeValue(ACCENT_KEY, id);
       applyAll();
     },
     setGlass(on) {
+      picked.glass = !!on;
       storeValue(GLASS_KEY, !!on);
       applyAll();
     },
     get dark() {
-      return readStoredDark(DARK_KEY);
+      return dark();
     },
     get accent() {
-      return readStoredAccent(ACCENT_KEY, DEFAULT);
+      return accent();
     },
     get glass() {
-      return readStoredGlass(GLASS_KEY);
+      return glass();
     }
   };
 })();

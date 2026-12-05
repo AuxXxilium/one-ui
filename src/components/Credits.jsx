@@ -4,7 +4,8 @@ import { h } from 'preact';
 // Fulcrum designed it. Both names are required wherever One UI is used (see
 // NOTICE), so this is the one-line way to show them.
 //
-// compact: one quiet line, for a sidebar foot or a page footer. Otherwise the
+// compact: two quiet lines, one for each, for a sidebar foot or a page
+// footer. Otherwise the
 // label/value rows of an About page, with any `extra` rows of the app's
 // own ([{ label, name, href }]) listed first.
 export const ONE_UI_CREDITS = [
@@ -22,11 +23,10 @@ const Credits = ({ compact = false, extra = [], className = '' }) => {
   if (compact) {
     return (
       <p className={`text-xs text-gray-500 dark:text-gray-400 ${className}`}>
-        {/* Two halves that each stay on one line, so a narrow place breaks
-            the line between them, never inside a name. */}
-        <span className="whitespace-nowrap">One UI by <Link {...ONE_UI_CREDITS[0]} /></span>
-        {' '}&middot;{' '}
-        <span className="whitespace-nowrap">design by <Link {...ONE_UI_CREDITS[1]} /></span>
+        {/* Each credit on a line of its own, so a narrow place never breaks
+            one in the middle. */}
+        <span className="block whitespace-nowrap">One UI by <Link {...ONE_UI_CREDITS[0]} /></span>
+        <span className="block whitespace-nowrap">Designed by <Link {...ONE_UI_CREDITS[1]} /></span>
       </p>
     );
   }

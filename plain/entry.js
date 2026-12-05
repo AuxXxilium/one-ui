@@ -23,10 +23,18 @@ const DARK_KEY = opts.darkKey || 'darkMode';
 const GLASS_KEY = opts.glassKey || 'surfaceGlass';
 const DEFAULT = opts.defaultAccent || 'blue';
 
+// What the page itself picked through OneUI, over what is stored: where
+// storage is blocked (a file opened from disk, some private windows) the
+// choice still applies for as long as the page is open.
+let picked = {};
+const dark = () => ('dark' in picked ? picked.dark : readStoredDark(DARK_KEY));
+const accent = () => ('accent' in picked ? picked.accent : readStoredAccent(ACCENT_KEY, DEFAULT));
+const glass = () => ('glass' in picked ? picked.glass : readStoredGlass(GLASS_KEY));
+
 function applyAll() {
-  applyDark(readStoredDark(DARK_KEY));
-  applyAccent(readStoredAccent(ACCENT_KEY, DEFAULT), DEFAULT);
-  applyGlass(readStoredGlass(GLASS_KEY));
+  applyDark(dark());
+  applyAccent(accent(), DEFAULT);
+  applyGlass(glass());
 }
 
 applyAll();
@@ -35,7 +43,10 @@ applyAll();
 // window on the origin when a key changes, so switching the look in the main
 // app repaints a page that is already open beside it.
 window.addEventListener('storage', (e) => {
-  if (e.key === null || e.key === DARK_KEY || e.key === ACCENT_KEY || e.key === GLASS_KEY) applyAll();
+  if (e.key === null || e.key === DARK_KEY || e.key === ACCENT_KEY || e.key === GLASS_KEY) {
+    picked = {};
+    applyAll();
+  }
 });
 
 // The toasts, drawn into one .oui-toasts box at the end of the body: the same
@@ -67,10 +78,10 @@ window.OneUI = {
   presets: ACCENT_PRESETS,
   // OneUI.toast('Saved.') or OneUI.toast('Synced', 'info').
   toast,
-  setDark(on) { storeValue(DARK_KEY, !!on); applyAll(); },
-  setAccent(id) { storeValue(ACCENT_KEY, id); applyAll(); },
-  setGlass(on) { storeValue(GLASS_KEY, !!on); applyAll(); },
-  get dark() { return readStoredDark(DARK_KEY); },
-  get accent() { return readStoredAccent(ACCENT_KEY, DEFAULT); },
-  get glass() { return readStoredGlass(GLASS_KEY); },
+  setDark(on) { picked.dark = !!on; storeValue(DARK_KEY, !!on); applyAll(); },
+  setAccent(id) { picked.accent = ACCENT_PRESETS.some((p) => p.id === id) ? id : DEFAULT; storeValue(ACCENT_KEY, id); applyAll(); },
+  setGlass(on) { picked.glass = !!on; storeValue(GLASS_KEY, !!on); applyAll(); },
+  get dark() { return dark(); },
+  get accent() { return accent(); },
+  get glass() { return glass(); },
 };

@@ -85,6 +85,11 @@ const SHOTS = [
   ['phone', 'index.html', 'page=overview&dark=0&accent=blue&glass=0&widget=0', { width: 390, height: 844, scale: 2, tall: true }],
   ['phone-menu', 'index.html', 'page=overview&dark=1&accent=blue&glass=1&widget=0&open=pages', { width: 390, height: 844, scale: 2, tall: false }],
   ['plain-light', 'plain.html', 'x=1', { plain: { dark: false, glass: false, accent: 'blue' } }],
+  // The page builder, and the file it makes, opened with its Preview button
+  // and seen at the size and in the look given.
+  ['builder', 'index.html', 'page=builder&dark=0&accent=blue&glass=0', { tall: false, wait: 300 }],
+  ['builder-app-dark-glass', 'index.html', 'page=builder&dark=0&accent=blue&glass=0', { app: { dark: true, glass: true, accent: 'amber' } }],
+  ['builder-app-phone', 'index.html', 'page=builder&dark=0&accent=blue&glass=0', { app: { dark: false, glass: false, accent: 'blue', width: 390, height: 844, scale: 2 } }],
   ['plain-dark-glass', 'plain.html', 'x=1', { plain: { dark: true, glass: true, accent: 'amber' } }],
 ];
 
@@ -107,6 +112,22 @@ for (const [name, file, query, opt = {}] of SHOTS) {
     await page.goto(url(file, query));
   }
   await new Promise((r) => setTimeout(r, 400 + (opt.wait || 0)));
+
+  if (opt.app) {
+    const [made] = await Promise.all([
+      new Promise((resolve) => browser.once('targetcreated', (t) => resolve(t.page()))),
+      page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Preview').click()),
+    ]);
+    made.on('pageerror', (e) => errors.push(e.message));
+    await made.setViewport({ width: opt.app.width || 1440, height: opt.app.height || 900, deviceScaleFactor: opt.app.scale || 1 });
+    await new Promise((r) => setTimeout(r, 400));
+    await made.evaluate((p) => { OneUI.setDark(p.dark); OneUI.setGlass(p.glass); OneUI.setAccent(p.accent); }, opt.app);
+    await new Promise((r) => setTimeout(r, 300));
+    await made.screenshot({ path: `${OUT}/${name}.png` });
+    await made.close();
+    console.log(`${OUT}/${name}.png`);
+    continue;
+  }
 
   if (opt.menu) {
     await page.click('button[aria-label="Appearance"]');

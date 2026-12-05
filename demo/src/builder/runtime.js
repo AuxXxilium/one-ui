@@ -1,0 +1,346 @@
+// The app's own script, written by the One UI page builder: it shows one page
+// at a time, does what the buttons say, sends the forms and fills the page
+// with what the server answers. Plain JavaScript with no build step: change
+// anything you like.
+(() => {
+    // ------------------------------------------------------------ the server
+
+    // Where the server is. Every address in the page that starts with "/" is
+    // read from here: '' for the server this page itself comes from, or a full
+    // address such as 'https://api.example.com'.
+    const API_BASE = '';
+
+    // Sent with every request, say a token: { Authorization: 'Bearer …' }.
+    const API_HEADERS = {};
+
+    // Every request goes through here, so this is the one place to change how
+    // the app talks to its server. It answers with the parsed JSON, or throws
+    // with the server's own message when the answer is not a 2xx.
+    async function api(path, method = 'GET', body) {
+        let url = /^[a-z]+:/i.test(path) ? path : API_BASE + path;
+        const init = { method, headers: { Accept: 'application/json', ...API_HEADERS } };
+        if (body !== undefined && method === 'GET') {
+            url += (url.includes('?') ? '&' : '?') + new URLSearchParams(body);
+        } else if (body !== undefined) {
+            init.headers['Content-Type'] = 'application/json';
+            init.body = JSON.stringify(body);
+        }
+        const res = await fetch(url, init);
+        const type = res.headers.get('content-type') || '';
+        const data = type.includes('json') ? await res.json() : await res.text();
+        if (!res.ok) {
+            // The server's own words: a JSON { message } or a short text. An
+            // error page in HTML is not shown; its status is.
+            const text = typeof data === 'string' && !/^\s*</.test(data) && data.trim().slice(0, 200);
+            const why = (data && (data.message || data.error)) || text || '';
+            throw new Error(why || `${res.status} ${res.statusText}`);
+        }
+        return data;
+    }
+
+    // What the page reads and sends is written on it, in data- attributes:
+    //
+    //   data-source="/api/stats"   read this address when the page is shown…
+    //   data-field="orders.today"  …and show this field of the answer
+    //   data-refresh="30"          …and read it again every 30 seconds
+    //
+    //   a table      takes a list of objects; each <th data-key="…"> is a field
+    //   a form       data-source fills its fields by name; data-action="/api/…"
+    //                with data-method sends them as JSON when it is submitted
+    //   a button     data-action calls the address, data-goto="page" opens a
+    //                page, data-toast says something, data-reload reads the
+    //                page's data again, data-confirm asks first
+
+    // ------------------------------------------------------------ helpers
+
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const pick = (data, path) => (path ? path.split('.').reduce((v, k) => (v == null ? v : v[k]), data) : data);
+    const shown = (v) => (v == null ? '—' : typeof v === 'number' ? v.toLocaleString() : String(v));
+    const make = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+    };
+
+    // The colour of a status word in a badge column: green for done, amber
+    // for waiting, red for failed. Add the words your server uses.
+    const TONES = {
+        success: ['active', 'approved', 'complete', 'completed', 'delivered', 'done', 'enabled', 'ok', 'online', 'paid', 'ready', 'running', 'success', 'yes'],
+        warning: ['away', 'busy', 'draft', 'due', 'open', 'pending', 'processing', 'waiting', 'warning'],
+        error: ['blocked', 'cancelled', 'canceled', 'declined', 'disabled', 'error', 'failed', 'no', 'offline', 'overdue', 'refunded', 'stopped'],
+        info: ['info', 'new', 'shipped', 'updated'],
+    };
+    const toneOf = (word) => Object.keys(TONES).find((t) => TONES[t].includes(String(word).trim().toLowerCase()));
+
+    // A message at the top of the page that is shown, for what went wrong.
+    // A confirmation is a toast; an error stays until it is dealt with.
+    function pageError(text) {
+        const page = current();
+        let box = page.querySelector(':scope > [data-page-error]');
+        if (!text) { if (box) box.remove(); return; }
+        if (!box) {
+            box = make('div', 'oui-notice oui-notice-error');
+            box.setAttribute('role', 'alert');
+            box.dataset.pageError = '';
+            page.prepend(box);
+        }
+        box.textContent = text;
+    }
+
+    // ------------------------------------------------------------ reading
+
+    function fillTable(table, rows) {
+        if (!Array.isArray(rows)) throw new Error('the answer is not a list (set the field the list is in)');
+        const cols = $$('thead th', table).map((th) => ({ key: th.dataset.key, kind: th.dataset.kind || 'text' }));
+        const body = table.tBodies[0] || table.createTBody();
+        if (!rows.length) {
+            const td = make('td', 'oui-muted', table.dataset.empty || 'Nothing here yet.');
+            td.colSpan = cols.length;
+            body.replaceChildren(make('tr'));
+            body.rows[0].append(td);
+            return;
+        }
+        body.replaceChildren(...rows.map((row) => {
+            const tr = make('tr');
+            for (const col of cols) {
+                const v = pick(row, col.key);
+                const td = tr.insertCell();
+                if (col.kind === 'badge') {
+                    const tone = toneOf(v);
+                    if (v != null && v !== '') td.append(make('span', tone ? `oui-badge oui-badge-${tone}` : 'oui-badge', shown(v)));
+                } else if (col.kind === 'bold') {
+                    td.append(make('b', '', shown(v)));
+                } else {
+                    td.textContent = shown(v);
+                    if (col.kind === 'mono') td.className = 'oui-mono';
+                    if (col.kind === 'number') td.className = 'oui-num';
+                }
+            }
+            return tr;
+        }));
+    }
+
+    function fillForm(form, data) {
+        if (!data || typeof data !== 'object') return;
+        for (const f of form.elements) {
+            if (!f.name || !(f.name in data)) continue;
+            const v = data[f.name];
+            if (f.type === 'checkbox') f.checked = !!v;
+            else if (f.type === 'radio') f.checked = f.value === String(v);
+            else f.value = v == null ? '' : v;
+        }
+        for (const seg of $$('.oui-segmented[data-name]', form)) {
+            if (seg.dataset.name in data) select(seg, String(data[seg.dataset.name]));
+        }
+    }
+
+    // A number from 0 to 1 is a share, anything larger a percent.
+    function fillProgress(box, v) {
+        const n = Number(v) || 0;
+        const pct = Math.max(0, Math.min(100, Math.round(n > 0 && n <= 1 ? n * 100 : n)));
+        box.querySelector('.oui-progress > span').style.width = `${pct}%`;
+        const label = box.querySelector('[data-percent]');
+        if (label) label.textContent = `${pct}%`;
+    }
+
+    function fill(el, data) {
+        const v = pick(data, el.dataset.field);
+        if (el.matches('table')) fillTable(el, v);
+        else if (el.matches('form')) fillForm(el, v);
+        else if (el.matches('[data-progress]')) fillProgress(el, v);
+        else if (el.matches('.oui-stat')) el.querySelector('.oui-stat-value').textContent = shown(v);
+        else if (el.matches('.oui-tile')) el.querySelector('.oui-tile-value').textContent = shown(v);
+        else el.textContent = shown(v);
+    }
+
+    async function load(el) {
+        el.setAttribute('aria-busy', 'true');
+        try {
+            fill(el, await api(el.dataset.source));
+            return true;
+        } catch (e) {
+            console.warn(`Could not read ${el.dataset.source}:`, e);
+            pageError(`Could not read ${el.dataset.source}: ${e.message}`);
+            return false;
+        } finally {
+            el.removeAttribute('aria-busy');
+        }
+    }
+
+    // Everything the page that is shown reads, and the timers that read it
+    // again. Only the page that is shown is read, and nothing while the
+    // window is hidden.
+    let timers = [];
+    async function loadPage(page) {
+        timers.forEach(clearInterval);
+        timers = [];
+        const sources = $$('[data-source]', page);
+        const ok = await Promise.all(sources.map(load));
+        if (ok.every(Boolean)) pageError('');
+        for (const el of sources) {
+            const every = Number(el.dataset.refresh);
+            if (every > 0) timers.push(setInterval(() => { if (!document.hidden) load(el); }, every * 1000));
+        }
+    }
+
+    // ------------------------------------------------------------ pages
+
+    // Each page is a <section data-page="name">, shown when the address ends
+    // in #name; the first page when it ends in nothing.
+    const pages = $$('[data-page]');
+    const current = () => pages.find((p) => `#${p.dataset.page}` === location.hash) || pages[0];
+    const appName = document.title;
+
+    function route() {
+        const page = current();
+        for (const p of pages) p.hidden = p !== page;
+        for (const a of $$('.oui-nav a')) {
+            if (a.getAttribute('href') === `#${page.dataset.page}`) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+        }
+        const title = page.querySelector('h1');
+        document.title = title && pages.length > 1 ? `${title.textContent} · ${appName}` : appName;
+        const main = document.querySelector('.oui-main');
+        if (main) main.scrollTop = 0;
+        loadPage(page);
+    }
+    window.addEventListener('hashchange', route);
+
+    // ------------------------------------------------------------ buttons
+
+    function select(seg, value) {
+        for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-selected', String((b.value || b.textContent) === value));
+    }
+
+    document.addEventListener('click', async (e) => {
+        // A view switcher: mark the one picked and tell whoever listens, as
+        // seg.addEventListener('change', (e) => e.detail).
+        const tab = e.target.closest('.oui-segmented > button');
+        if (tab) {
+            const value = tab.value || tab.textContent;
+            select(tab.parentNode, value);
+            tab.parentNode.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: value }));
+            return;
+        }
+
+        const b = e.target.closest('button[data-goto], button[data-toast], button[data-reload], button[data-action]');
+        if (!b) return;
+        if (b.dataset.confirm && !window.confirm(b.dataset.confirm)) return;
+        if (b.dataset.goto) location.hash = b.dataset.goto;
+        if (b.dataset.toast) OneUI.toast(b.dataset.toast);
+        if ('reload' in b.dataset) {
+            b.disabled = true;
+            await loadPage(current());
+            b.disabled = false;
+        }
+        if (b.dataset.action) {
+            b.disabled = true;
+            try {
+                await api(b.dataset.action, b.dataset.method || 'POST');
+                OneUI.toast(b.dataset.success || 'Done.');
+                pageError('');
+                await loadPage(current());
+            } catch (err) {
+                pageError(err.message);
+            } finally {
+                b.disabled = false;
+            }
+        }
+    });
+
+    // ------------------------------------------------------------ forms
+
+    // The form's fields by name: a checkbox as true or false, a number as a
+    // number, the picked radio's value and a view switcher's with data-name.
+    function valuesOf(form) {
+        const out = {};
+        for (const f of form.elements) {
+            if (!f.name || f.disabled || f.type === 'submit' || f.type === 'button') continue;
+            if (f.type === 'checkbox') out[f.name] = f.checked;
+            else if (f.type === 'radio') { if (f.checked) out[f.name] = f.value; }
+            else if (f.type === 'number' || f.type === 'range') out[f.name] = f.value === '' ? null : Number(f.value);
+            else out[f.name] = f.value;
+        }
+        for (const seg of $$('.oui-segmented[data-name]', form)) {
+            const on = seg.querySelector('[aria-selected="true"]');
+            out[seg.dataset.name] = on ? on.value || on.textContent : null;
+        }
+        return out;
+    }
+
+    // A form that cannot be sent says why inside itself, above its button.
+    function formError(form, text) {
+        let box = form.querySelector('[data-form-error]');
+        if (!text) { if (box) box.remove(); return; }
+        if (!box) {
+            box = make('div', 'oui-notice oui-notice-error');
+            box.setAttribute('role', 'alert');
+            box.dataset.formError = '';
+            box.style.marginTop = '1rem';
+            form.lastElementChild.before(box);
+        }
+        box.textContent = text;
+    }
+
+    document.addEventListener('submit', async (e) => {
+        const form = e.target;
+        e.preventDefault();
+        const data = valuesOf(form);
+        formError(form, '');
+        if (!form.dataset.action) {
+            // Nowhere to send it yet: say it was saved, and show what would
+            // have gone in the browser's console.
+            console.info('Form (no data-action yet):', data);
+            OneUI.toast(form.dataset.success || 'Saved.');
+            return;
+        }
+        const buttons = $$('button[type="submit"]', form);
+        buttons.forEach((b) => { b.disabled = true; });
+        try {
+            await api(form.dataset.action, form.dataset.method || 'POST', data);
+            OneUI.toast(form.dataset.success || 'Saved.');
+        } catch (err) {
+            formError(form, err.message);
+        } finally {
+            buttons.forEach((b) => { b.disabled = false; });
+        }
+    });
+
+    // ------------------------------------------------------------ appearance
+
+    // The menu top right: light or dark, solid or glass, and the colour.
+    // one-ui-plain.js remembers the choice.
+    const look = document.querySelector('[data-look]');
+    if (look) {
+        const dark = look.querySelector('[data-look-dark]');
+        const glass = look.querySelector('[data-look-glass]');
+        const colours = look.querySelector('[data-look-colours]');
+        const sync = () => {
+            dark.checked = OneUI.dark;
+            glass.checked = OneUI.glass;
+            for (const b of colours.children) b.setAttribute('aria-pressed', String(b.dataset.accent === OneUI.accent));
+        };
+        for (const p of OneUI.presets) {
+            const b = make('button', 'oui-swatch');
+            b.type = 'button';
+            b.title = p.label;
+            b.setAttribute('aria-label', p.label);
+            b.dataset.accent = p.id;
+            b.style.background = b.style.color = `rgb(${p.shades[p.swatch || 600]})`;
+            b.addEventListener('click', () => { OneUI.setAccent(p.id); sync(); });
+            colours.append(b);
+        }
+        dark.addEventListener('change', () => OneUI.setDark(dark.checked));
+        glass.addEventListener('change', () => OneUI.setGlass(glass.checked));
+        look.addEventListener('toggle', sync);
+        sync();
+    }
+
+    // A menu closes on a click anywhere else and on Escape.
+    const closeMenus = (except) => $$('details.oui-menu[open]').forEach((d) => { if (!d.contains(except)) d.open = false; });
+    document.addEventListener('click', (e) => closeMenus(e.target));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(null); });
+
+    route();
+})();

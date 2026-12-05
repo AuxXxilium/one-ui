@@ -11,6 +11,7 @@ import * as esbuild from 'esbuild';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 // The plain theme script stays readable: pages outside this repository load
 // it as it is, and someone will open it to see what it does.
@@ -24,6 +25,18 @@ await esbuild.build({
   logLevel: 'info',
 });
 
+// `import css from './file.css?raw'` brings a file in as a string: the page
+// builder puts the plain stylesheet and script, and the script its pages
+// run, into the files it makes. Read when the demo is built, so the plain
+// files above are the ones just built.
+const raw = {
+  name: 'raw',
+  setup(build) {
+    build.onResolve({ filter: /\?raw$/ }, (args) => ({ path: resolve(args.resolveDir, args.path.slice(0, -4)), namespace: 'raw' }));
+    build.onLoad({ filter: /.*/, namespace: 'raw' }, (args) => ({ contents: readFileSync(args.path, 'utf8'), loader: 'text', watchFiles: [args.path] }));
+  },
+};
+
 // Classic JSX with h. An app on the automatic runtime reads the same files,
 // since each imports h and Fragment.
 const demo = esbuild.build({
@@ -36,6 +49,7 @@ const demo = esbuild.build({
   jsxFragment: 'Fragment',
   minify: true,
   target: ['es2020'],
+  plugins: [raw],
   logLevel: 'info',
 });
 

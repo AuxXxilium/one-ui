@@ -1,0 +1,477 @@
+import { el, raw } from './html';
+
+// The elements the page builder offers, each with what it starts as, the
+// fields the inspector shows for it and the plain One UI markup it is drawn
+// as. The canvas and the file people download draw from the same render(),
+// so what is on the canvas is what is in the file.
+//
+// A block is { id, type, props, slots? }. A container has named slots, each a
+// list of blocks: a card's body, a header's buttons. render(props, c) gets:
+//
+//   c.attrs(attrs)            the block's own element's attributes (the
+//                             canvas adds what it needs to find the block)
+//   c.slot(name, tag, attrs)  a slot's element with its blocks inside; null
+//                             for an optional slot with nothing in it
+//   c.container(name, tag, attrs)  the block's element is the slot itself
+//   c.icon(name)              an icon's SVG
+//   c.fieldId(name)           an id for a field, unique in the file
+//   c.pageSlug(id)            the address of another page: #slug
+//
+// Fields: { key, label, type, options?, hint?, placeholder?, show?(props),
+// group? }. group 'backend' gathers a field under "Backend".
+
+const text = (key, label, extra) => ({ key, label, type: 'text', ...extra });
+const area = (key, label, extra) => ({ key, label, type: 'textarea', ...extra });
+const choose = (key, label, options, extra) => ({ key, label, type: 'select', options, ...extra });
+const toggle = (key, label, extra) => ({ key, label, type: 'toggle', ...extra });
+const icon = (key = 'icon', label = 'Icon', extra) => ({ key, label, type: 'icon', ...extra });
+
+export const lines = (s) => String(s || '').split('\n').map((l) => l.trim()).filter(Boolean);
+
+// "value | Label" or just "Label" (the value is the label then).
+export const options = (s) => lines(s).map((l) => {
+  const [value, label] = l.split('|').map((x) => x.trim());
+  return { value, label: label || value };
+});
+
+// A table's columns: "Header | key | kind", key and kind optional.
+export const KINDS = ['text', 'bold', 'mono', 'number', 'badge'];
+export const columns = (s) => lines(s).map((l) => {
+  const [header, key, kind] = l.split('|').map((x) => x.trim());
+  return {
+    header,
+    key: key || header.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+    kind: KINDS.includes(kind) ? kind : 'text',
+  };
+});
+
+// The colour of a status word in a table's badge column. The same list is in
+// the script of the file (runtime.js), which colours what the server sends.
+const TONE_WORDS = {
+  success: ['active', 'approved', 'complete', 'completed', 'delivered', 'done', 'enabled', 'ok', 'online', 'paid', 'ready', 'running', 'success', 'yes'],
+  warning: ['away', 'busy', 'draft', 'due', 'open', 'pending', 'processing', 'waiting', 'warning'],
+  error: ['blocked', 'cancelled', 'canceled', 'declined', 'disabled', 'error', 'failed', 'no', 'offline', 'overdue', 'refunded', 'stopped'],
+  info: ['info', 'new', 'shipped', 'updated'],
+};
+export const toneOf = (word) => {
+  const w = String(word).trim().toLowerCase();
+  return Object.keys(TONE_WORDS).find((t) => TONE_WORDS[t].includes(w)) || '';
+};
+const badgeClass = (tone) => (tone && tone !== 'none' ? `oui-badge oui-badge-${tone}` : 'oui-badge');
+
+// What a block reads from the server, for figures, text and tables.
+const readFields = (fieldHint, fieldPlaceholder, sourcePlaceholder = '/api/stats') => [
+  text('source', 'Read from', {
+    group: 'backend',
+    placeholder: sourcePlaceholder,
+    hint: 'An address that answers with JSON, read each time the page is shown. Leave it empty to keep the text above.',
+  }),
+  text('field', 'Field of the answer', { group: 'backend', placeholder: fieldPlaceholder, hint: fieldHint, show: (p) => p.source }),
+  choose('refresh', 'Read it again', [
+    ['', 'No, once per visit'], ['5', 'Every 5 seconds'], ['30', 'Every 30 seconds'], ['60', 'Every minute'], ['300', 'Every 5 minutes'],
+  ], { group: 'backend', show: (p) => p.source }),
+];
+const readAttrs = (p) => ({
+  'data-source': p.source || null,
+  'data-field': (p.source && p.field) || null,
+  'data-refresh': (p.source && p.refresh) || null,
+});
+
+const TONES = [['info', 'Accent (information)'], ['success', 'Green (done, fine)'], ['warning', 'Amber (needs a look)'], ['error', 'Red (failed)']];
+
+const ROW_SLOTS = ['button', 'badge', 'segmented'];
+
+// A grey picture with a mountain, for an image block with no address yet.
+const PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'><rect width='640' height='360' fill='#d4d4d8'/><path d='M0 300l170-150 120 100 90-70 260 120v60H0z' fill='#a1a1aa'/><circle cx='470' cy='110' r='40' fill='#e4e4e7'/></svg>",
+)}`;
+
+export const BLOCKS = {
+  // ------------------------------------------------------------ layout
+  header: {
+    label: 'Page header', icon: 'main', group: 'Layout',
+    hint: 'The page’s icon, title and its buttons',
+    props: { icon: 'main', title: 'Page title', subtitle: 'What this page is for' },
+    slots: { actions: { optional: true, accepts: ROW_SLOTS, empty: 'Buttons' } },
+    fields: [text('title', 'Title'), text('subtitle', 'Line under it'), icon()],
+    render: (p, c) => el('header', c.attrs({ class: 'oui-header' }),
+      el('div', { class: 'oui-header-title' },
+        p.icon && el('span', { class: 'oui-icon-tile' }, c.icon(p.icon)),
+        el('div', null, el('h1', null, p.title), p.subtitle && el('p', null, p.subtitle))),
+      c.slot('actions', 'div', { class: 'oui-header-actions' })),
+  },
+  card: {
+    label: 'Card', icon: 'maximize', group: 'Layout',
+    hint: 'A box with a title band, for anything',
+    props: { title: 'Card title', subtitle: '', glass: false },
+    slots: { body: { empty: 'Drop elements in the card' }, actions: { optional: true, accepts: ROW_SLOTS, empty: 'Buttons' } },
+    fields: [text('title', 'Title'), text('subtitle', 'Line under it'), toggle('glass', 'Always glass', { hint: 'See-through even when the app is solid.' })],
+    render: (p, c) => {
+      const actions = c.slot('actions', 'div', { class: 'oui-row' });
+      const head = (p.title || p.subtitle || actions) && el('div', { class: 'oui-card-header' },
+        el('div', null, p.title && el('h3', null, p.title), p.subtitle && el('p', null, p.subtitle)),
+        actions);
+      return el('section', c.attrs({ class: p.glass ? 'oui-card oui-glass' : 'oui-card' }),
+        head,
+        c.slot('body', 'div', { class: 'oui-card-body oui-stack' }));
+    },
+  },
+  columns: {
+    label: 'Columns', icon: 'addons', group: 'Layout',
+    hint: 'Side by side, one under another on a phone',
+    props: { min: 'md' },
+    slots: { body: { empty: 'Drop elements side by side' } },
+    fields: [choose('min', 'Narrowest column', [['sm', 'Small (10rem): many columns'], ['md', 'Medium (14rem)'], ['lg', 'Large (20rem): few columns']])],
+    render: (p, c) => c.container('body', 'div', {
+      class: 'oui-grid',
+      style: p.min === 'sm' ? 'grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))'
+        : p.min === 'lg' ? 'grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr))' : null,
+    }),
+  },
+  row: {
+    label: 'Row', icon: 'more', group: 'Layout',
+    hint: 'Buttons or badges in a line',
+    props: { justify: 'start' },
+    slots: { body: { empty: 'Drop buttons or badges' } },
+    fields: [choose('justify', 'Line up', [['start', 'On the left'], ['between', 'Spread across'], ['end', 'On the right']])],
+    render: (p, c) => c.container('body', 'div', {
+      class: 'oui-row',
+      style: p.justify === 'between' ? 'justify-content: space-between' : p.justify === 'end' ? 'justify-content: flex-end' : null,
+    }),
+  },
+  divider: {
+    label: 'Divider', icon: 'minus', group: 'Layout',
+    hint: 'A thin line between parts',
+    props: {},
+    fields: [],
+    render: (p, c) => el('hr', c.attrs({})),
+  },
+
+  // ------------------------------------------------------------ content
+  heading: {
+    label: 'Heading', icon: 'docs', group: 'Content',
+    props: { level: 'h2', text: 'A heading' },
+    fields: [text('text', 'Text'), choose('level', 'Size', [['h1', 'Large'], ['h2', 'Medium'], ['h3', 'Small']]), ...readFields('Which field to show, a.b for one inside another.', 'title')],
+    render: (p, c) => el(p.level || 'h2', c.attrs(readAttrs(p)), p.text),
+  },
+  text: {
+    label: 'Text', icon: 'file', group: 'Content',
+    props: { text: 'Some text. Click it, then change what it says on the right.', tone: '', size: '' },
+    fields: [
+      area('text', 'Text', { hint: 'A new line starts a new line.' }),
+      choose('tone', 'Colour', [['', 'Normal'], ['muted', 'Quiet grey']]),
+      choose('size', 'Size', [['', 'Normal'], ['small', 'Small']]),
+      ...readFields('Which field to show, a.b for one inside another.', 'message'),
+    ],
+    render: (p, c) => el('p', c.attrs({
+      class: [p.tone === 'muted' && 'oui-muted', p.size === 'small' && 'oui-small'].filter(Boolean).join(' ') || null,
+      ...readAttrs(p),
+    }), String(p.text || '').split('\n').flatMap((l, i) => (i ? [el('br'), l] : [l]))),
+  },
+  notice: {
+    label: 'Notice', icon: 'info', group: 'Content',
+    hint: 'A message in a tinted box',
+    props: { tone: 'info', text: 'Something worth knowing about this page.' },
+    fields: [area('text', 'Text'), choose('tone', 'Colour', TONES)],
+    render: (p, c) => el('div', c.attrs({
+      class: p.tone && p.tone !== 'info' ? `oui-notice oui-notice-${p.tone}` : 'oui-notice',
+      role: p.tone === 'error' ? 'alert' : null,
+    }), p.text),
+  },
+  badge: {
+    label: 'Badge', icon: 'tag', group: 'Content',
+    hint: 'A word that says how something is',
+    props: { tone: 'success', text: 'Active', dot: false },
+    fields: [text('text', 'Text'), choose('tone', 'Colour', [['none', 'Grey'], ...TONES]), toggle('dot', 'A dot before the word')],
+    render: (p, c) => el('span', c.attrs({ class: badgeClass(p.tone) }),
+      p.dot && el('span', { class: ['success', 'warning', 'error'].includes(p.tone) ? `oui-dot oui-dot-${p.tone}` : 'oui-dot' }),
+      p.text),
+  },
+  image: {
+    label: 'Picture', icon: 'image', group: 'Content',
+    props: { src: '', alt: '', height: '' },
+    fields: [
+      text('src', 'Address of the picture', { placeholder: 'https://… or images/photo.jpg' }),
+      text('alt', 'What it shows', { hint: 'Read out to people who cannot see it.' }),
+      choose('height', 'Height', [['', 'As the picture is'], ['120', 'Low (120 px)'], ['200', 'Medium (200 px)'], ['320', 'Tall (320 px)']]),
+    ],
+    render: (p, c) => el('img', c.attrs({
+      src: p.src || PLACEHOLDER,
+      alt: p.alt || '',
+      style: `display: block; width: 100%; border-radius: 0.75rem${p.height ? `; height: ${p.height}px; object-fit: cover` : ''}`,
+    })),
+  },
+  code: {
+    label: 'Code', icon: 'terminal', group: 'Content',
+    props: { text: 'npm install one-ui' },
+    fields: [area('text', 'Code')],
+    render: (p, c) => el('pre', c.attrs({}), el('code', null, p.text)),
+  },
+  html: {
+    label: 'Your own HTML', icon: 'prompt', group: 'Content',
+    hint: 'Markup of your own, as it is',
+    props: { html: '<p>Your own <b>HTML</b>.</p>' },
+    fields: [area('html', 'HTML', { rows: 8, mono: true, hint: 'Put in as it is. Scripts run in the file, not here.' })],
+    render: (p, c) => el('div', c.attrs({}), raw(p.html || '')),
+  },
+
+  // ------------------------------------------------------------ data
+  stat: {
+    label: 'Figure', icon: 'trend', group: 'Data',
+    hint: 'A headline number in a box',
+    props: { label: 'Orders today', value: '128' },
+    fields: [text('label', 'Label'), text('value', 'Value'), ...readFields('Which field holds the figure, a.b for one inside another.', 'orders.today')],
+    render: (p, c) => el('div', c.attrs({ class: 'oui-stat', ...readAttrs(p) }),
+      el('div', { class: 'oui-stat-label' }, p.label),
+      el('div', { class: 'oui-stat-value' }, p.value)),
+  },
+  tile: {
+    label: 'Fact', icon: 'package', group: 'Data',
+    hint: 'One value with a small label',
+    props: { label: 'Order', value: 'ORD-10442' },
+    fields: [text('label', 'Label'), text('value', 'Value'), ...readFields('Which field holds the value, a.b for one inside another.', 'id')],
+    render: (p, c) => el('div', c.attrs({ class: 'oui-tile', ...readAttrs(p) }),
+      el('div', { class: 'oui-tile-label' }, p.label),
+      el('div', { class: 'oui-tile-value' }, p.value)),
+  },
+  progress: {
+    label: 'Progress bar', icon: 'gauge', group: 'Data',
+    props: { label: 'Monthly goal', value: '64' },
+    fields: [
+      text('label', 'Label'),
+      text('value', 'Percent', { placeholder: '0–100' }),
+      ...readFields('Which field holds it: 0 to 1, or a percent from 0 to 100.', 'goal'),
+    ],
+    render: (p, c) => {
+      const pct = Math.max(0, Math.min(100, Number(p.value) || 0));
+      return el('div', c.attrs({ 'data-progress': true, ...readAttrs(p) }),
+        el('div', { class: 'oui-row', style: 'justify-content: space-between' },
+          el('span', { class: 'oui-small' }, p.label),
+          el('span', { class: 'oui-small oui-muted', 'data-percent': true }, `${pct}%`)),
+        el('div', { class: 'oui-progress' }, el('span', { style: `width: ${pct}%` })));
+    },
+  },
+  table: {
+    label: 'Table', icon: 'list', group: 'Data',
+    hint: 'Rows of things, filled from the server',
+    props: {
+      columns: 'Order | id | mono\nCustomer | customer | bold\nCity | city\nTotal | total | number\nStatus | status | badge',
+      rows: 'ORD-10442 | Mira Holt | Lisbon | €120.50 | Paid\nORD-10443 | Jonas Weber | Oslo | €48.00 | Pending\nORD-10444 | Aiko Tanaka | Kyoto | €312.90 | Paid\nORD-10445 | Leo Duarte | Toronto | €19.99 | Refunded',
+      empty: 'Nothing here yet.',
+      source: '', field: '', refresh: '',
+    },
+    fields: [
+      area('columns', 'Columns', { rows: 5, mono: true, hint: 'One a line: Header | field | kind. kind is text, bold, mono, number or badge; a badge is coloured by its word (Paid green, Pending amber, Failed red).' }),
+      area('rows', 'Sample rows', { rows: 5, mono: true, hint: 'One a line, the cells split by |. Shown until the server answers.' }),
+      text('empty', 'When the list is empty'),
+      ...readFields('Where the list is in the answer, if the answer is not the list itself: items, data.rows.', 'items', '/api/orders'),
+    ],
+    render: (p, c) => {
+      const cols = columns(p.columns);
+      const cell = (col, v) => {
+        if (col.kind === 'badge') return el('td', null, v && el('span', { class: badgeClass(toneOf(v)) }, v));
+        if (col.kind === 'bold') return el('td', null, el('b', null, v));
+        return el('td', { class: col.kind === 'mono' ? 'oui-mono' : col.kind === 'number' ? 'oui-num' : null }, v);
+      };
+      return el('div', c.attrs({ class: 'oui-table-wrap' }),
+        el('table', { class: 'oui-table', ...readAttrs(p), 'data-empty': p.empty || null },
+          el('thead', null, el('tr', null, cols.map((col) => el('th', {
+            'data-key': col.key,
+            'data-kind': col.kind !== 'text' ? col.kind : null,
+            class: col.kind === 'number' ? 'oui-num' : null,
+          }, col.header)))),
+          el('tbody', null, lines(p.rows).map((r) => {
+            const cells = r.split('|').map((x) => x.trim());
+            return el('tr', null, cols.map((col, i) => cell(col, cells[i] || '')));
+          }))));
+    },
+  },
+
+  // ------------------------------------------------------------ forms
+  form: {
+    label: 'Form', icon: 'edit', group: 'Forms',
+    hint: 'Fields with a button that sends them',
+    props: { submit: 'Save', icon: 'check', message: 'Saved.', url: '', method: 'POST', source: '' },
+    slots: { body: { empty: 'Drop fields in the form' } },
+    fields: [
+      text('submit', 'Button'),
+      icon('icon', 'Button icon'),
+      text('message', 'Says when sent', { hint: 'In a toast at the foot of the screen.' }),
+      text('url', 'Send to', { group: 'backend', placeholder: '/api/settings', hint: 'The fields go there as JSON, by their names. Empty: nothing is sent, the form only says it was.' }),
+      choose('method', 'As', [['POST', 'POST (new)'], ['PUT', 'PUT (replace)'], ['PATCH', 'PATCH (change)']], { group: 'backend', show: (p) => p.url }),
+      text('source', 'Fill from', { group: 'backend', placeholder: '/api/settings', hint: 'Read when the page is shown; each field takes the value of the same name.' }),
+    ],
+    render: (p, c) => el('form', c.attrs({
+      'data-action': p.url || null,
+      'data-method': p.url ? p.method : null,
+      'data-success': p.message || null,
+      'data-source': p.source || null,
+    }),
+    c.slot('body', 'div', { class: 'oui-stack' }),
+    el('div', { class: 'oui-row', style: 'justify-content: flex-end; margin-top: 1rem' },
+      el('button', { type: 'submit', class: 'oui-btn oui-btn-primary' }, p.icon && c.icon(p.icon), p.submit || 'Send'))),
+  },
+  input: {
+    label: 'Text field', icon: 'edit', group: 'Forms',
+    props: { label: 'Name', name: 'name', type: 'text', placeholder: '', value: '', hint: '', required: false },
+    fields: [
+      text('label', 'Label'),
+      text('name', 'Name', { hint: 'What the server gets it as.' }),
+      choose('type', 'Kind', [['text', 'Text'], ['email', 'Email address'], ['password', 'Password'], ['number', 'Number'], ['tel', 'Phone number'], ['url', 'Web address'], ['date', 'Date'], ['time', 'Time'], ['search', 'Search']]),
+      text('placeholder', 'Grey example inside'),
+      text('value', 'Starts with'),
+      text('hint', 'Hint under it'),
+      toggle('required', 'Must be filled in'),
+    ],
+    render: (p, c) => {
+      const id = c.fieldId(p.name);
+      return el('div', c.attrs({}),
+        el('label', { for: id }, p.label),
+        el('input', {
+          id, name: p.name || null, type: p.type && p.type !== 'text' ? p.type : null, placeholder: p.placeholder || null, value: p.value || null, required: !!p.required,
+        }),
+        p.hint && el('p', { class: 'oui-hint' }, p.hint));
+    },
+  },
+  textarea: {
+    label: 'Text box', icon: 'docs', group: 'Forms',
+    hint: 'Several lines of text',
+    props: { label: 'Notes', name: 'notes', placeholder: '', value: '', rows: '3', hint: '' },
+    fields: [
+      text('label', 'Label'), text('name', 'Name', { hint: 'What the server gets it as.' }), text('placeholder', 'Grey example inside'),
+      area('value', 'Starts with'), choose('rows', 'Height', [['2', '2 lines'], ['3', '3 lines'], ['5', '5 lines'], ['8', '8 lines']]), text('hint', 'Hint under it'),
+    ],
+    render: (p, c) => {
+      const id = c.fieldId(p.name);
+      return el('div', c.attrs({}),
+        el('label', { for: id }, p.label),
+        el('textarea', { id, name: p.name || null, rows: p.rows || '3', placeholder: p.placeholder || null }, p.value),
+        p.hint && el('p', { class: 'oui-hint' }, p.hint));
+    },
+  },
+  select: {
+    label: 'Drop-down', icon: 'chevronDown', group: 'Forms',
+    hint: 'One choice from a list',
+    props: { label: 'Plan', name: 'plan', options: 'free | Free\npro | Pro\nteam | Team', value: 'free', hint: '' },
+    fields: [
+      text('label', 'Label'), text('name', 'Name', { hint: 'What the server gets it as.' }),
+      area('options', 'Choices', { mono: true, hint: 'One a line: value | What it says, or just the words.' }),
+      text('value', 'Picked at first', { hint: 'The value of a choice.' }), text('hint', 'Hint under it'),
+    ],
+    render: (p, c) => {
+      const id = c.fieldId(p.name);
+      return el('div', c.attrs({}),
+        el('label', { for: id }, p.label),
+        el('select', { id, name: p.name || null },
+          options(p.options).map((o) => el('option', { value: o.value !== o.label ? o.value : null, selected: o.value === p.value }, o.label))),
+        p.hint && el('p', { class: 'oui-hint' }, p.hint));
+    },
+  },
+  checkbox: {
+    label: 'Checkbox', icon: 'check', group: 'Forms',
+    props: { label: 'Send me a copy', name: 'copy', checked: false },
+    fields: [text('label', 'Words beside it'), text('name', 'Name', { hint: 'The server gets true or false.' }), toggle('checked', 'Ticked at first')],
+    render: (p, c) => el('label', c.attrs({ class: 'oui-check' }),
+      el('input', { type: 'checkbox', name: p.name || null, checked: !!p.checked }), p.label),
+  },
+  switch: {
+    label: 'Switch', icon: 'power', group: 'Forms',
+    hint: 'A setting, on or off',
+    props: { label: 'Email me about new orders', hint: '', name: 'email', checked: true },
+    fields: [text('label', 'Setting'), text('hint', 'Hint under it'), text('name', 'Name', { hint: 'The server gets true or false.' }), toggle('checked', 'On at first')],
+    render: (p, c) => el('label', c.attrs({ class: 'oui-setting' }),
+      el('span', null, p.label, p.hint && el('span', { class: 'oui-hint' }, p.hint)),
+      el('input', { type: 'checkbox', class: 'oui-switch', name: p.name || null, checked: !!p.checked })),
+  },
+  radios: {
+    label: 'Choices', icon: 'success', group: 'Forms',
+    hint: 'One of a few, all in view',
+    props: { label: 'Notify me about', name: 'notify', options: 'all | Everything\nmentions | Mentions only\nnone | Nothing', value: 'mentions' },
+    fields: [
+      text('label', 'Label'), text('name', 'Name', { hint: 'What the server gets it as.' }),
+      area('options', 'Choices', { mono: true, hint: 'One a line: value | What it says, or just the words.' }),
+      text('value', 'Picked at first', { hint: 'The value of a choice.' }),
+    ],
+    render: (p, c) => el('div', c.attrs({ role: 'radiogroup', 'aria-label': p.label || null }),
+      p.label && el('span', { class: 'oui-label' }, p.label),
+      el('div', { class: 'oui-choices' }, options(p.options).map((o) => el('label', { class: 'oui-check' },
+        el('input', { type: 'radio', name: p.name || null, value: o.value, checked: o.value === p.value }), o.label)))),
+  },
+  segmented: {
+    label: 'View switcher', icon: 'fader', group: 'Forms',
+    hint: 'Pick one view out of a few',
+    props: { options: 'All\nOpen\nDone', value: 'All', name: '' },
+    fields: [
+      area('options', 'Views', { mono: true, hint: 'One a line: value | What it says, or just the words.' }),
+      text('value', 'Picked at first'),
+      text('name', 'Name in a form', { hint: 'In a form, the server gets the picked value under this name.' }),
+    ],
+    render: (p, c) => {
+      const opts = options(p.options);
+      const picked = opts.some((o) => o.value === p.value) ? p.value : opts[0] && opts[0].value;
+      return el('div', c.attrs({ class: 'oui-segmented', role: 'tablist', 'data-name': p.name || null }),
+        opts.map((o) => el('button', { type: 'button', role: 'tab', value: o.value !== o.label ? o.value : null, 'aria-selected': String(o.value === picked) }, o.label)));
+    },
+  },
+
+  // ------------------------------------------------------------ actions
+  button: {
+    label: 'Button', icon: 'zap', group: 'Actions',
+    props: {
+      label: 'Button', icon: 'check', variant: 'primary', iconOnly: false,
+      action: 'toast', message: 'Done.', page: '', href: '', newTab: false, url: '', method: 'POST', confirm: '',
+    },
+    fields: [
+      text('label', 'Words'),
+      icon(),
+      choose('variant', 'Look', [['primary', 'Accent'], ['', 'Grey'], ['outline', 'Light accent'], ['ghost', 'No fill'], ['success', 'Green'], ['warning', 'Amber'], ['danger', 'Red']]),
+      toggle('iconOnly', 'The icon alone', { hint: 'The words become its tooltip.' }),
+      choose('action', 'When pressed', [
+        ['toast', 'Say something'], ['page', 'Open a page'], ['link', 'Open a web address'],
+        ['reload', 'Read the page’s data again'], ['api', 'Call the server'], ['none', 'Nothing yet'],
+      ]),
+      text('message', 'It says', { show: (p) => p.action === 'toast' || p.action === 'api', hint: 'In a toast at the foot of the screen.' }),
+      { key: 'page', label: 'Page', type: 'page', show: (p) => p.action === 'page' },
+      text('href', 'Address', { placeholder: 'https://…', show: (p) => p.action === 'link' }),
+      toggle('newTab', 'In a new tab', { show: (p) => p.action === 'link' }),
+      text('url', 'Call', { group: 'backend', placeholder: '/api/sync', show: (p) => p.action === 'api', hint: 'Then the page’s data is read again.' }),
+      choose('method', 'As', [['POST', 'POST'], ['PUT', 'PUT'], ['PATCH', 'PATCH'], ['DELETE', 'DELETE'], ['GET', 'GET']], { group: 'backend', show: (p) => p.action === 'api' }),
+      text('confirm', 'Ask first', { placeholder: 'Delete this for good?', hint: 'A question to say yes to before anything happens.', show: (p) => p.action !== 'none' && p.action !== 'link' }),
+    ],
+    render: (p, c) => {
+      const cls = ['oui-btn', p.variant && `oui-btn-${p.variant}`, p.iconOnly && p.icon && 'oui-btn-icon'].filter(Boolean).join(' ');
+      const only = p.iconOnly && p.icon;
+      const common = { class: cls, title: only ? p.label : null, 'aria-label': only ? p.label : null };
+      const kids = [p.icon && c.icon(p.icon), !only && p.label];
+      if (p.action === 'link') {
+        return el('a', c.attrs({ ...common, href: p.href || '#', target: p.newTab ? '_blank' : null, rel: p.newTab ? 'noopener' : null }), kids);
+      }
+      const does = {
+        toast: { 'data-toast': p.message || 'Done.' },
+        page: { 'data-goto': c.pageSlug(p.page) },
+        reload: { 'data-reload': true },
+        api: { 'data-action': p.url || null, 'data-method': p.url ? p.method : null, 'data-success': p.message || null },
+      }[p.action] || {};
+      return el('button', c.attrs({ type: 'button', ...common, ...does, 'data-confirm': (p.action !== 'none' && p.confirm) || null }), kids);
+    },
+  },
+};
+
+export const GROUPS = ['Layout', 'Content', 'Data', 'Forms', 'Actions'];
+
+export const uid = () => `b${Math.random().toString(36).slice(2, 9)}`;
+
+// A new block of a type, with what it starts as.
+export const make = (type, props) => {
+  const def = BLOCKS[type];
+  const block = { id: uid(), type, props: { ...def.props, ...props } };
+  if (def.slots) block.slots = Object.fromEntries(Object.keys(def.slots).map((s) => [s, []]));
+  return block;
+};
+
+// Whether a slot takes a block of this type.
+export const accepts = (parentType, slot, type) => {
+  if (!parentType) return true;
+  const s = BLOCKS[parentType].slots[slot];
+  return !s.accepts || s.accepts.includes(type);
+};
