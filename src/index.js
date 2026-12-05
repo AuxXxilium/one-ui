@@ -1,5 +1,5 @@
 // One UI - A UI to rule them all.
-// Developed by AuxXxilium, theme and design by Fulcrum. Both are to be
+// Developed by AuxXxilium, designed by Fulcrum. Both are to be
 // credited wherever One UI is used: see NOTICE.
 
 export { default as AppShell } from './components/AppShell';

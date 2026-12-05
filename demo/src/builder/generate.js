@@ -29,7 +29,7 @@ export const slugs = (project) => {
 
 // Each credit on a line of its own, as <Credits compact /> draws them.
 const CREDITS = () => [
-  'One UI by ', el('a', { href: 'https://auxxxilium.tech' }, 'AuxXxilium'), el('br'),
+  'One UI by ', el('a', { href: 'https://github.com/AuxXxilium' }, 'AuxXxilium'), el('br'),
   'Designed by ', el('a', { href: 'https://github.com/FulcrumCode' }, 'Fulcrum'),
 ];
 
@@ -163,7 +163,7 @@ export const documentOf = (project, { inline = true } = {}) => {
     '    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">',
     `    <title>${escAttr(project.name || 'My app')}</title>`,
     `    <link rel="icon" href="${escAttr(favicon(letter))}">`,
-    '    <!-- One UI, plain: https://github.com/AuxXxilium/one-ui - by AuxXxilium, theme and design by Fulcrum.',
+    '    <!-- One UI, plain: https://github.com/AuxXxilium/one-ui - by AuxXxilium, designed by Fulcrum.',
     '         Both are credited at the foot of the page list, as One UI asks wherever it is used. -->',
     inline ? `    <style>\n${plainCss}\n    </style>` : '    <link rel="stylesheet" href="one-ui-plain.css">',
     inline

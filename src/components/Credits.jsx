@@ -9,8 +9,8 @@ import { h } from 'preact';
 // label/value rows of an About page, with any `extra` rows of the app's
 // own ([{ label, name, href }]) listed first.
 export const ONE_UI_CREDITS = [
-  { label: 'Developed by', name: 'AuxXxilium', href: 'https://auxxxilium.tech' },
-  { label: 'Theme and design', name: 'Fulcrum', href: 'https://github.com/FulcrumCode' },
+  { label: 'Developed by', name: 'AuxXxilium', href: 'https://github.com/AuxXxilium' },
+  { label: 'Designed by', name: 'Fulcrum', href: 'https://github.com/FulcrumCode' },
 ];
 
 const Link = ({ name, href }) => (

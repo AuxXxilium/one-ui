@@ -121,7 +121,10 @@ for (const [name, file, query, opt = {}] of SHOTS) {
     made.on('pageerror', (e) => errors.push(e.message));
     await made.setViewport({ width: opt.app.width || 1440, height: opt.app.height || 900, deviceScaleFactor: opt.app.scale || 1 });
     await new Promise((r) => setTimeout(r, 400));
-    await made.evaluate((p) => { OneUI.setDark(p.dark); OneUI.setGlass(p.glass); OneUI.setAccent(p.accent); }, opt.app);
+    // Preview shows the app in a sandboxed frame; the look is set in there.
+    const app = await (await made.waitForSelector('iframe')).contentFrame();
+    await app.waitForFunction(() => window.OneUI && document.querySelector('.oui-app'));
+    await app.evaluate((p) => { OneUI.setDark(p.dark); OneUI.setGlass(p.glass); OneUI.setAccent(p.accent); }, opt.app);
     await new Promise((r) => setTimeout(r, 300));
     await made.screenshot({ path: `${OUT}/${name}.png` });
     await made.close();

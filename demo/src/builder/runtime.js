@@ -214,6 +214,18 @@
     }
 
     document.addEventListener('click', async (e) => {
+        // A link to one of the pages changes only the address's #name, also
+        // where the page sits in a frame whose base address is another's.
+        const link = e.target.closest('a[href^="#"]');
+        if (link && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+            const name = link.getAttribute('href').slice(1);
+            if (pages.some((p) => p.dataset.page === name)) {
+                e.preventDefault();
+                if (location.hash !== `#${name}`) location.hash = name;
+                return;
+            }
+        }
+
         // A view switcher: mark the one picked and tell whoever listens, as
         // seg.addEventListener('change', (e) => e.detail).
         const tab = e.target.closest('.oui-segmented > button');

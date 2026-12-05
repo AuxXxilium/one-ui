@@ -20,7 +20,7 @@ The [page builder](#page-builder): drag elements onto your pages, then copy the 
 
 ## Credits: required
 
-One UI is **developed by [AuxXxilium](https://auxxxilium.tech)**, with **theme and design by [Fulcrum](https://github.com/FulcrumCode)**.
+One UI is **developed by [AuxXxilium](https://github.com/AuxXxilium)** and **designed by [Fulcrum](https://github.com/FulcrumCode)**.
 
 > **If you use One UI, all of it or any part, you must name both AuxXxilium and Fulcrum** somewhere your users can see it, such as an About page, a footer or the sidebar. Removing or hiding the credit is not allowed. See [NOTICE](NOTICE).
 
@@ -1053,4 +1053,4 @@ The demo's content is made up and different on every load. Add `?seed=7` to the 
 
 GPL-3.0. The credit requirement in [NOTICE](NOTICE) applies to every use.
 
-**One UI, developed by [AuxXxilium](https://auxxxilium.tech), theme and design by [Fulcrum](https://github.com/FulcrumCode).**
+**One UI, developed by [AuxXxilium](https://github.com/AuxXxilium), designed by [Fulcrum](https://github.com/FulcrumCode).**

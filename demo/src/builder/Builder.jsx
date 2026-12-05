@@ -406,10 +406,26 @@ const Builder = ({ theme, onExit }) => {
 
   // ---------------------------------------------------- files
 
+  // The app in a new window, inside a sandboxed frame: its scripts run with an
+  // origin of their own, so a file opened from elsewhere can't reach the
+  // builder's storage or this page.
   const preview = () => {
-    const url = URL.createObjectURL(new Blob([documentOf(project)], { type: 'text/html' }));
-    window.open(url, '_blank', 'noopener');
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const w = window.open('', '_blank');
+    if (!w) {
+      toast('The browser blocked the preview window. Allow pop-ups for this page and try again.', 'error');
+      return;
+    }
+    w.opener = null;
+    const d = w.document;
+    d.title = `${project.name || 'My app'} (preview)`;
+    const style = d.createElement('style');
+    style.textContent = 'html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;border:0;width:100%;height:100%}';
+    d.head.appendChild(style);
+    const frame = d.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups');
+    frame.setAttribute('title', project.name || 'My app');
+    frame.srcdoc = documentOf(project);
+    d.body.appendChild(frame);
   };
   const save = () => download(fileName(project), documentOf(project));
   const openFile = async (file) => {
@@ -429,6 +445,14 @@ const Builder = ({ theme, onExit }) => {
     setProblem('');
     replaceProject(p);
     toast(`Opened ${file.name}.`);
+    // HTML blocks go into the file as they are written: say so when a file
+    // brings some, since it may come from someone else.
+    const own = (blocks) => (blocks || []).reduce((n, b) => n + (b.type === 'html' ? 1 : 0)
+      + Object.values(b.slots || {}).reduce((m, s) => m + own(s), 0), 0);
+    const count = p.pages.reduce((n, pg) => n + own(pg.blocks), 0);
+    if (count) {
+      setProblem(`${file.name} has HTML of its own in ${count === 1 ? 'one place' : `${count} places`}. The builder shows it without running anything, but Preview and the file you download run it as written: look it over (the HTML elements) before you use it.`);
+    }
   };
 
   // ---------------------------------------------------- the right-click menu

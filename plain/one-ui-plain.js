@@ -1,4 +1,4 @@
-/* One UI plain theme script - by AuxXxilium, design by Fulcrum. Built from plain/entry.js; do not edit. */
+/* One UI plain theme script - by AuxXxilium, designed by Fulcrum. Built from plain/entry.js; do not edit. */
 (() => {
   // src/theme.js
   var DEFAULT_ACCENT = "blue";

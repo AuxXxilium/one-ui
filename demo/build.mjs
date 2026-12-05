@@ -21,7 +21,7 @@ await esbuild.build({
   outfile: 'plain/one-ui-plain.js',
   format: 'iife',
   target: ['es2017'],
-  banner: { js: '/* One UI plain theme script - by AuxXxilium, design by Fulcrum. Built from plain/entry.js; do not edit. */' },
+  banner: { js: '/* One UI plain theme script - by AuxXxilium, designed by Fulcrum. Built from plain/entry.js; do not edit. */' },
   logLevel: 'info',
 });
 

@@ -81,6 +81,13 @@ const TONES = [['info', 'Accent (information)'], ['success', 'Green (done, fine)
 
 const ROW_SLOTS = ['button', 'badge', 'segmented'];
 
+// A link button's address: web, mail, phone or one on the same site. Anything
+// else (javascript:, data:, …) becomes # so a file can't hide a script in it.
+const safeHref = (href) => {
+  const s = String(href || '').trim();
+  return s && /^(https?:|mailto:|tel:|[#/?.]|[^:]*$)/i.test(s) ? s : '#';
+};
+
 // A grey picture with a mountain, for an image block with no address yet.
 const PLACEHOLDER = `data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'><rect width='640' height='360' fill='#d4d4d8'/><path d='M0 300l170-150 120 100 90-70 260 120v60H0z' fill='#a1a1aa'/><circle cx='470' cy='110' r='40' fill='#e4e4e7'/></svg>",
@@ -444,7 +451,7 @@ export const BLOCKS = {
       const common = { class: cls, title: only ? p.label : null, 'aria-label': only ? p.label : null };
       const kids = [p.icon && c.icon(p.icon), !only && p.label];
       if (p.action === 'link') {
-        return el('a', c.attrs({ ...common, href: p.href || '#', target: p.newTab ? '_blank' : null, rel: p.newTab ? 'noopener' : null }), kids);
+        return el('a', c.attrs({ ...common, href: safeHref(p.href), target: p.newTab ? '_blank' : null, rel: p.newTab ? 'noopener' : null }), kids);
       }
       const does = {
         toast: { 'data-toast': p.message || 'Done.' },
