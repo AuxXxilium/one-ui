@@ -729,6 +729,149 @@
 .oui-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--oui-surface), 0 0 0 4px currentColor; }
 .oui-swatch:focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: 2px; }
 
+/* Two choices side by side, as the appearance menu's Light | Dark and
+   Solid | Glass: <div class="oui-modes"><button class="oui-mode"
+   aria-pressed="true"><svg>…</svg>Light</button>…</div>. */
+.oui-look { display: grid; gap: 0.375rem; }
+.oui-look .oui-label { margin: 0.125rem 0 0; font-size: 0.75rem; font-weight: 600; color: var(--oui-muted); }
+.oui-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; }
+.oui-mode {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    color: var(--oui-text);
+    background: rgb(0 0 0 / 0.05);
+    cursor: pointer;
+    transition: background-color 150ms;
+}
+.oui-mode:hover { background: rgb(0 0 0 / 0.1); }
+.dark .oui-mode { background: rgb(255 255 255 / 0.1); }
+.dark .oui-mode:hover { background: rgb(255 255 255 / 0.15); }
+.oui-mode[aria-pressed="true"],
+.dark .oui-mode[aria-pressed="true"] { color: rgb(var(--accent-700)); background: rgb(var(--accent-100)); }
+.dark .oui-mode[aria-pressed="true"] { color: rgb(var(--accent-300)); background: rgb(var(--accent-900) / 0.5); }
+.oui-mode svg { width: 1rem; height: 1rem; }
+
+/* ---------------------------------------------------------------- user menu
+   The account top right, as AccountMenu draws it: the initials on an accent
+   disc and the name; opened, a card of who is signed in, then entries, those
+   in red (Sign out) last.
+
+   <details class="oui-menu oui-user">
+       <summary><span class="oui-avatar">AM</span><span class="oui-user-name">Alex Morgan</span><svg>…</svg></summary>
+       <div class="oui-menu-panel" role="menu">
+           <div class="oui-user-card"><span class="oui-avatar oui-avatar-lg">AM</span>
+               <div><b>Alex Morgan</b><small><span class="oui-tag">Admin</span><span>…</span></small></div></div>
+           <button class="oui-menu-item"><svg>…</svg><span>My profile</span></button>
+           <hr class="oui-menu-rule">
+           <button class="oui-menu-item oui-menu-item-danger"><svg>…</svg><span>Sign out</span></button>
+       </div>
+   </details> */
+
+.oui-user > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: background-color 150ms;
+}
+.oui-user > summary:hover { background: rgb(255 255 255 / 0.7); }
+.dark .oui-user > summary:hover { background: rgb(255 255 255 / 0.1); }
+.oui-user > summary > svg { width: 0.875rem; height: 0.875rem; flex-shrink: 0; color: var(--oui-muted); }
+.oui-user-name {
+    max-width: 8rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.oui-avatar {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: rgb(var(--accent-on));
+    background: linear-gradient(to bottom right, rgb(var(--accent-400)), rgb(var(--accent-600)));
+}
+.oui-avatar-lg { width: 2.5rem; height: 2.5rem; font-size: 0.875rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+
+.oui-user .oui-menu-panel { width: 16rem; max-width: calc(100vw - 2rem); padding: 0.375rem; }
+.oui-user .oui-menu-panel > * + * { margin-top: 0; }
+.oui-user-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.375rem;
+    padding: 0.625rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(to bottom right, rgb(var(--accent-500) / 0.15), transparent);
+}
+.oui-user-card > div { min-width: 0; }
+.oui-user-card b { display: block; font-size: 0.875rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oui-user-card small { display: flex; align-items: center; gap: 0.375rem; min-width: 0; font-size: 0.75rem; color: var(--oui-muted); }
+.oui-user-card small > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oui-user-card [hidden] { display: none; }
+.oui-tag {
+    flex-shrink: 0;
+    padding: 0 0.375rem;
+    border-radius: 0.25rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: #b45309;
+    background: rgb(245 158 11 / 0.15);
+}
+.dark .oui-tag { color: #fcd34d; }
+.oui-user .oui-look { padding: 0 0.625rem 0.25rem; }
+
+/* One entry of a menu: an icon and its words, a button or a link. */
+.oui-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    text-decoration: none;
+    color: var(--oui-text-2);
+    background: none;
+    cursor: pointer;
+    transition: background-color 150ms;
+}
+.oui-menu-item:hover { background: rgb(0 0 0 / 0.05); }
+.dark .oui-menu-item:hover { background: rgb(255 255 255 / 0.1); }
+.oui-menu-item > svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--oui-muted); }
+.oui-menu-item > span { flex: 1; }
+.oui-menu-item:disabled { opacity: 0.5; cursor: progress; }
+.oui-menu-back { font-weight: 600; color: var(--oui-text); }
+.oui-menu-item-danger,
+.oui-menu-item-danger > svg { color: #dc2626; }
+.oui-menu-item-danger:hover { background: #fef2f2; }
+.dark .oui-menu-item-danger,
+.dark .oui-menu-item-danger > svg { color: #f87171; }
+.dark .oui-menu-item-danger:hover { background: rgb(127 29 29 / 0.3); }
+.oui-menu-rule { margin: 0.375rem 0; border: 0; border-top: 1px solid rgb(0 0 0 / 0.05); }
+.dark .oui-menu-rule { border-top-color: rgb(255 255 255 / 0.1); }
+
 /* ---------------------------------------------------------------- app
    A whole app on one page, laid out as AppShell lays it out: the title bar
    across the top, the page list down the left and the page beside it, which
@@ -861,6 +1004,9 @@
 @media (max-width: 767px) {
     .oui-app { display: block; height: auto; overflow: visible; }
     .oui-titlebar { padding-left: 1rem; padding-right: 1rem; }
+    .oui-user-name,
+    .oui-user > summary > svg { display: none; }
+    .oui-user > summary { padding-right: 0.25rem; }
     .oui-sidebar { padding: 0 1rem 0.5rem; overflow-x: auto; }
     .oui-nav { flex-direction: row; gap: 0.25rem; }
     .oui-nav-section,

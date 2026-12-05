@@ -9,6 +9,8 @@
 //           data-accent-key="accentColor" data-dark-key="darkMode"
 //           data-default-accent="blue"></script>
 //
+// data-accent="amber" gives the page a colour of its own, over one a visitor
+// picked elsewhere on the site; data-default-accent is only for a first visit.
 // All the data- attributes are optional. window.OneUI lets the page change
 // the look itself: OneUI.setDark(true), OneUI.setAccent('amber'),
 // OneUI.setGlass(true) - and confirm something: OneUI.toast('Saved.').
@@ -22,13 +24,14 @@ const ACCENT_KEY = opts.accentKey || 'accentColor';
 const DARK_KEY = opts.darkKey || 'darkMode';
 const GLASS_KEY = opts.glassKey || 'surfaceGlass';
 const DEFAULT = opts.defaultAccent || 'blue';
+const OWN = ACCENT_PRESETS.some((p) => p.id === opts.accent) ? opts.accent : null;
 
 // What the page itself picked through OneUI, over what is stored: where
 // storage is blocked (a file opened from disk, some private windows) the
 // choice still applies for as long as the page is open.
 let picked = {};
 const dark = () => ('dark' in picked ? picked.dark : readStoredDark(DARK_KEY));
-const accent = () => ('accent' in picked ? picked.accent : readStoredAccent(ACCENT_KEY, DEFAULT));
+const accent = () => ('accent' in picked ? picked.accent : OWN || readStoredAccent(ACCENT_KEY, DEFAULT));
 const glass = () => ('glass' in picked ? picked.glass : readStoredGlass(GLASS_KEY));
 
 function applyAll() {

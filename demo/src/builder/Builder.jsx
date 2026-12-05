@@ -6,9 +6,9 @@ import {
 import { BLOCKS, GROUPS, make, accepts } from './blocks';
 import { documentOf, pageMarkup, projectIn } from './generate';
 import { locate, slotKeyOf, move, insert, copyOf } from './tree';
-import { TEMPLATES, newPage, starterProject } from './templates';
+import { TEMPLATES, newPage, starterProject, withDefaults, menuEntry } from './templates';
 import Canvas from './Canvas';
-import { BlockPanel, PagePanel, AppPanel } from './Inspector';
+import { BlockPanel, PagePanel, AppPanel, UserPanel } from './Inspector';
 
 // The page builder: elements dragged from the palette onto a page, set up in
 // the inspector, and the whole app taken away as one HTML file that works on
@@ -26,7 +26,7 @@ const UNDO_LIMIT = 100;
 const loadProject = () => {
   try {
     const p = JSON.parse(localStorage.getItem(STORE));
-    if (p && Array.isArray(p.pages) && p.pages.length) return p;
+    if (p && Array.isArray(p.pages) && p.pages.length) return withDefaults(p);
   } catch (e) {
     // Nothing kept, or not readable: start from the sample.
   }
@@ -199,6 +199,10 @@ const HelpDialog = ({ open, onClose }) => (
         <h4 className="font-semibold text-gray-900 dark:text-white mb-1">3. Forms and buttons</h4>
         <p>A form with <b>Send to</b> set sends its fields as JSON by their names (switches and checkboxes as true or false), and with <b>Fill from</b> set reads them first. A button can call the server, then reads the page again. An error from the server is shown on the page, in its own words: answer with <Code>{'{ "message": "…" }'}</Code> and a 4xx or 5xx status.</p>
       </div>
+      <div>
+        <h4 className="font-semibold text-gray-900 dark:text-white mb-1">4. Who is signed in</h4>
+        <p>Click the user menu top right and set <b>Read from</b>, e.g. <Code>/api/me</Code>, answering <Code>{'{ "name": "Sam Lee", "tag": "Admin", "subtitle": "sam@example.com" }'}</Code>. Its <b>Sign out</b> entry calls <Code>/api/logout</Code> with a POST, then goes to the address under <b>Then go to</b>, say your sign-in page.</p>
+      </div>
       <p>Everything else is ordinary HTML and JavaScript in the file: each address is a <Code>data-</Code> attribute on its element, and the script explains itself.</p>
     </div>
   </Modal>
@@ -283,7 +287,7 @@ const Builder = ({ theme, onExit }) => {
     const p = JSON.parse(json);
     setProject(p);
     if (!p.pages.some((x) => x.id === pageId)) setPageId(p.pages[0].id);
-    if (sel && sel !== '@app' && !p.pages.some((x) => locate(x.blocks, sel))) setSel(null);
+    if (sel && !sel.startsWith('@') && !p.pages.some((x) => locate(x.blocks, sel))) setSel(null);
   };
   const undo = () => {
     const hst = history.current;
@@ -365,6 +369,18 @@ const Builder = ({ theme, onExit }) => {
 
   const setPage = (k, v) => commit((next, pg) => { pg[k] = v; }, `page:${page.id}:${k}`);
   const setApp = (k, v) => commit((next) => { next[k] = v; }, `app:${k}`);
+  const setUser = (k, v) => commit((next) => { next.user[k] = v; }, `user:${k}`);
+  const setEntries = (fn, key = null) => commit((next) => { fn(next.user.items); }, key);
+  // A new entry, before the red ones at the foot; its id, to open it.
+  const addEntry = () => {
+    const e = menuEntry({ label: 'New entry', icon: 'file', page: page.id });
+    setEntries((list) => {
+      const red = list.findIndex((it) => it.danger);
+      list.splice(red < 0 ? list.length : red, 0, e);
+    });
+    setSel('@user');
+    return e.id;
+  };
   const addPage = (template, title) => {
     const p = newPage(template, title);
     commit((next) => { next.pages.splice(next.pages.findIndex((x) => x.id === page.id) + 1, 0, p); });
@@ -443,7 +459,7 @@ const Builder = ({ theme, onExit }) => {
       return;
     }
     setProblem('');
-    replaceProject(p);
+    replaceProject(withDefaults(p));
     toast(`Opened ${file.name}.`);
     // HTML blocks go into the file as they are written: say so when a file
     // brings some, since it may come from someone else.
@@ -463,6 +479,19 @@ const Builder = ({ theme, onExit }) => {
   const openMenu = ({ id, x, y }) => {
     const hasClip = !!clip.current;
     const clipType = hasClip && clip.current.type;
+    if (id === '@user') {
+      setSel('@user');
+      setMenu({
+        x, y, title: 'User menu',
+        items: [
+          { label: 'Its settings', icon: 'user', onClick: () => setSel('@user') },
+          { label: 'New entry', icon: 'plus', onClick: addEntry },
+          'separator',
+          { label: 'The app’s settings', icon: 'settings', onClick: () => setSel('@app') },
+        ],
+      });
+      return;
+    }
     if (id === '@app') {
       setSel('@app');
       setMenu({
@@ -619,12 +648,20 @@ const Builder = ({ theme, onExit }) => {
               onCopy={() => duplicate()}
               onDelete={() => remove()}
             />
+          ) : sel === '@user' && project.top === 'user' ? (
+            <UserPanel
+              project={project}
+              onUser={setUser}
+              onItems={setEntries}
+              onAdd={addEntry}
+              onApp={() => setSel('@app')}
+            />
           ) : (
             <Fragment>
               {sel !== '@app' && (
                 <p className="px-1 text-xs text-gray-500 dark:text-gray-400">Click something on the page to change it, or right-click it for more. The title bar holds the app’s own settings.</p>
               )}
-              {sel === '@app' && <AppPanel project={project} onApp={setApp} onRestart={() => setDialog('restart')} />}
+              {sel === '@app' && <AppPanel project={project} onApp={setApp} onUser={() => setSel('@user')} onRestart={() => setDialog('restart')} />}
               <PagePanel
                 project={project}
                 page={page}
@@ -634,7 +671,7 @@ const Builder = ({ theme, onExit }) => {
                 onCopy={copyPage}
                 onDelete={() => setDialog('delete-page')}
               />
-              {sel !== '@app' && <AppPanel project={project} onApp={setApp} onRestart={() => setDialog('restart')} />}
+              {sel !== '@app' && <AppPanel project={project} onApp={setApp} onUser={() => setSel('@user')} onRestart={() => setDialog('restart')} />}
             </Fragment>
           )}
         </div>

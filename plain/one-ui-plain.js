@@ -106,10 +106,9 @@
     violet: "blue"
   };
   var findPreset = (id) => ACCENT_PRESETS.find((p) => p.id === id);
-  function applyAccent(id, fallback = DEFAULT_ACCENT) {
-    if (typeof document === "undefined") return;
+  function applyAccent(id, fallback = DEFAULT_ACCENT, root = typeof document === "undefined" ? null : document.documentElement) {
+    if (!root) return;
     const preset = findPreset(id) || findPreset(fallback) || findPreset(DEFAULT_ACCENT);
-    const root = document.documentElement;
     Object.keys(preset.shades).forEach((shade) => {
       root.style.setProperty(`--accent-${shade}`, preset.shades[shade]);
     });
@@ -195,9 +194,10 @@
   var DARK_KEY = opts.darkKey || "darkMode";
   var GLASS_KEY = opts.glassKey || "surfaceGlass";
   var DEFAULT = opts.defaultAccent || "blue";
+  var OWN = ACCENT_PRESETS.some((p) => p.id === opts.accent) ? opts.accent : null;
   var picked = {};
   var dark = () => "dark" in picked ? picked.dark : readStoredDark(DARK_KEY);
-  var accent = () => "accent" in picked ? picked.accent : readStoredAccent(ACCENT_KEY, DEFAULT);
+  var accent = () => "accent" in picked ? picked.accent : OWN || readStoredAccent(ACCENT_KEY, DEFAULT);
   var glass = () => "glass" in picked ? picked.glass : readStoredGlass(GLASS_KEY);
   function applyAll() {
     applyDark(dark());

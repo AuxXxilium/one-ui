@@ -49,7 +49,9 @@
     //                with data-method sends them as JSON when it is submitted
     //   a button     data-action calls the address, data-goto="page" opens a
     //                page, data-toast says something, data-reload reads the
-    //                page's data again, data-confirm asks first
+    //                page's data again, data-confirm asks first, data-then
+    //                goes to an address once data-action has answered
+    //   the user     data-source on the user menu says who is signed in
 
     // ------------------------------------------------------------ helpers
 
@@ -250,6 +252,8 @@
             b.disabled = true;
             try {
                 await api(b.dataset.action, b.dataset.method || 'POST');
+                // Somewhere else next, as after signing out.
+                if (b.dataset.then) { location.href = b.dataset.then; return; }
                 OneUI.toast(b.dataset.success || 'Done.');
                 pageError('');
                 await loadPage(current());
@@ -321,18 +325,15 @@
 
     // ------------------------------------------------------------ appearance
 
-    // The menu top right: light or dark, solid or glass, and the colour.
+    // Light or dark, solid or glass, and the colour if visitors may pick one:
+    // in the sun menu top right, or one step into the user menu.
     // one-ui-plain.js remembers the choice.
-    const look = document.querySelector('[data-look]');
-    if (look) {
-        const dark = look.querySelector('[data-look-dark]');
-        const glass = look.querySelector('[data-look-glass]');
-        const colours = look.querySelector('[data-look-colours]');
-        const sync = () => {
-            dark.checked = OneUI.dark;
-            glass.checked = OneUI.glass;
-            for (const b of colours.children) b.setAttribute('aria-pressed', String(b.dataset.accent === OneUI.accent));
-        };
+    function syncLook() {
+        for (const b of $$('[data-set-dark]')) b.setAttribute('aria-pressed', String((b.dataset.setDark === 'true') === OneUI.dark));
+        for (const b of $$('[data-set-glass]')) b.setAttribute('aria-pressed', String((b.dataset.setGlass === 'true') === OneUI.glass));
+        for (const b of $$('[data-look-colours] > button')) b.setAttribute('aria-pressed', String(b.dataset.accent === OneUI.accent));
+    }
+    for (const row of $$('[data-look-colours]')) {
         for (const p of OneUI.presets) {
             const b = make('button', 'oui-swatch');
             b.type = 'button';
@@ -340,13 +341,58 @@
             b.setAttribute('aria-label', p.label);
             b.dataset.accent = p.id;
             b.style.background = b.style.color = `rgb(${p.shades[p.swatch || 600]})`;
-            b.addEventListener('click', () => { OneUI.setAccent(p.id); sync(); });
-            colours.append(b);
+            row.append(b);
         }
-        dark.addEventListener('change', () => OneUI.setDark(dark.checked));
-        glass.addEventListener('change', () => OneUI.setGlass(glass.checked));
-        look.addEventListener('toggle', sync);
-        sync();
+    }
+    document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-set-dark], [data-set-glass], [data-look-colours] > button');
+        if (!b) return;
+        if (b.dataset.setDark) OneUI.setDark(b.dataset.setDark === 'true');
+        else if (b.dataset.setGlass) OneUI.setGlass(b.dataset.setGlass === 'true');
+        else OneUI.setAccent(b.dataset.accent);
+        syncLook();
+    });
+    for (const m of $$('details.oui-menu')) m.addEventListener('toggle', syncLook);
+    syncLook();
+
+    // ------------------------------------------------------------ the user
+
+    // The user menu top right: who is signed in, Appearance one step in, and
+    // the app's entries, which do what a button does. data-source is the
+    // address that says who is signed in: { name, tag, subtitle }.
+    const user = document.querySelector('[data-user]');
+    if (user) {
+        const entries = user.querySelector('[data-user-main]');
+        const choices = user.querySelector('[data-user-lookview]');
+        const showChoices = (on) => {
+            if (!choices) return;
+            entries.hidden = on;
+            choices.hidden = !on;
+        };
+        user.addEventListener('toggle', () => { if (!user.open) showChoices(false); });
+        user.addEventListener('click', (e) => {
+            if (e.target.closest('[data-user-look]')) showChoices(true);
+            else if (e.target.closest('[data-user-back]')) showChoices(false);
+            // An entry closes the menu and then does what it says.
+            else if (e.target.closest('[data-user-main] .oui-menu-item')) user.open = false;
+        });
+
+        const initials = (name) => {
+            const p = String(name).trim().split(/\s+/);
+            return ((p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)) || '?').toUpperCase();
+        };
+        if (user.dataset.source) {
+            api(user.dataset.source).then((data) => {
+                for (const el of $$('[data-field]', user)) {
+                    const v = pick(data, el.dataset.field);
+                    const none = v == null || v === '';
+                    if (!none) el.textContent = String(v);
+                    if (el.dataset.field !== 'name') el.hidden = none;
+                }
+                const name = pick(data, 'name');
+                if (name) for (const a of $$('[data-initials]', user)) a.textContent = initials(name);
+            }).catch((e) => console.warn(`Could not read ${user.dataset.source}:`, e));
+        }
     }
 
     // A menu closes on a click anywhere else and on Escape.

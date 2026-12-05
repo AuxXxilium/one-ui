@@ -106,13 +106,49 @@ export const newPage = (template, title) => {
   return { id: uid(), title: name, icon: t.page.icon, section: '', blocks: t.blocks(name) };
 };
 
-export const starterProject = () => ({
-  v: 1,
-  name: 'Sample Shop',
-  subtitle: 'Made with One UI',
-  logo: 'S',
-  accent: 'blue',
-  nav: 'auto',
-  api: '',
-  pages: [newPage('dashboard', 'Dashboard'), newPage('list', 'Customers'), { ...newPage('settings', 'Settings'), section: 'Admin' }],
+// One entry of the user menu. action: page, link, api (call the server, then
+// maybe go to an address, as Sign out does) or toast. danger: in red, last.
+export const menuEntry = (props) => ({
+  id: uid(), label: 'Entry', icon: 'chevronRight', action: 'page', page: '', href: '', url: '', method: 'POST', then: '', message: '', confirm: '', danger: false, ...props,
 });
+
+// The user menu top right, as Firevisor and Space Nova have it: who is signed
+// in, Appearance, the app's entries and Sign out.
+export const newUserMenu = (settingsPage = '') => ({
+  name: 'Alex Morgan',
+  tag: 'Admin',
+  subtitle: 'alex@example.com',
+  source: '',
+  look: true,
+  items: [
+    menuEntry({ label: 'My profile', icon: 'user', page: settingsPage }),
+    menuEntry({ label: 'Change password', icon: 'key', page: settingsPage }),
+    menuEntry({ label: 'Sign out', icon: 'logout', action: 'api', url: '/api/logout', then: '/', danger: true }),
+  ],
+});
+
+// A project from before a setting existed, with what it did then: the
+// appearance button top right, where each visitor could pick a colour.
+export const withDefaults = (p) => ({
+  top: 'look',
+  colours: true,
+  ...p,
+  user: p.user || newUserMenu((p.pages.find((x) => /setting/i.test(x.title)) || {}).id || ''),
+});
+
+export const starterProject = () => {
+  const pages = [newPage('dashboard', 'Dashboard'), newPage('list', 'Customers'), { ...newPage('settings', 'Settings'), section: 'Admin' }];
+  return {
+    v: 1,
+    name: 'Sample Shop',
+    subtitle: 'Made with One UI',
+    logo: 'S',
+    accent: 'blue',
+    colours: false,
+    top: 'user',
+    user: newUserMenu(pages[2].id),
+    nav: 'auto',
+    api: '',
+    pages,
+  };
+};

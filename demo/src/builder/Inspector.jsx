@@ -1,7 +1,7 @@
 import { h, Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import {
-  Button, Icon, IconTile, ToggleSwitch, ACCENT_PRESETS, inputClass, labelClass, hintClass,
+  Button, Icon, IconTile, ToggleSwitch, ACCENT_PRESETS, swatchOf, inputClass, labelClass, hintClass,
 } from '../../../src/index';
 import { BLOCKS } from './blocks';
 import { ICON_NAMES } from './icons';
@@ -105,12 +105,33 @@ const Field = ({ f, value, onChange, pages }) => {
     );
   } else if (f.type === 'icon') {
     input = <IconPicker value={value} onChange={onChange} optional />;
+  } else if (f.type === 'accent') {
+    // The colours as the appearance menu shows them, the one in use ringed.
+    input = (
+      <div className="flex flex-wrap gap-2.5 p-0.5" role="radiogroup" aria-label={f.label}>
+        {ACCENT_PRESETS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="radio"
+            aria-checked={p.id === value}
+            title={p.label}
+            aria-label={p.label}
+            onClick={() => onChange(p.id)}
+            className={`w-[26px] h-[26px] p-0 rounded-full border-2 border-white dark:border-gray-800 ${p.id === value
+              ? 'shadow-[0_0_0_2px_#18181b] dark:shadow-[0_0_0_2px_#ffffff]'
+              : 'shadow-[0_0_0_1px_rgb(228_228_231/0.8)] dark:shadow-[0_0_0_1px_rgb(63_63_70/0.7)]'}`}
+            style={{ backgroundColor: swatchOf(p) }}
+          />
+        ))}
+      </div>
+    );
   } else {
     input = <input id={id} className={inputClass} value={value == null ? '' : value} placeholder={f.placeholder} onInput={(e) => onChange(e.currentTarget.value)} />;
   }
   return (
     <div>
-      <label className={labelClass} htmlFor={f.type === 'icon' ? undefined : id}>{f.label}</label>
+      <label className={labelClass} htmlFor={f.type === 'icon' || f.type === 'accent' ? undefined : id}>{f.label}</label>
       {input}
       {hint}
     </div>
@@ -181,22 +202,106 @@ export const PagePanel = ({ project, page, onPage, onLeft, onRight, onCopy, onDe
   </Section>
 );
 
-export const AppPanel = ({ project, onApp, onRestart }) => (
+export const AppPanel = ({ project, onApp, onUser, onRestart }) => (
   <Section icon="apps" title="The app" subtitle="Its name, colour and server">
     <Fields
       fields={[
         { key: 'name', label: 'Name', type: 'text' },
         { key: 'subtitle', label: 'Line under the name', type: 'text' },
         { key: 'logo', label: 'Letters on the logo', type: 'text', hint: 'One or two.' },
-        { key: 'accent', label: 'Colour', type: 'select', options: ACCENT_PRESETS.map((p) => [p.id, p.label]), hint: 'For a first visit. Each visitor can pick another top right, and it is remembered.' },
+        { key: 'accent', label: 'Colour', type: 'accent' },
+        { key: 'colours', label: 'Visitors can pick another colour', type: 'toggle', hint: 'In the appearance choices, kept in their browser. Off: the app is always in this colour.' },
+        { key: 'top', label: 'Top right', type: 'select', options: [['user', 'A user menu'], ['look', 'A light and dark button'], ['none', 'Nothing']], hint: 'The user menu holds the appearance choices too, one step in.' },
         { key: 'nav', label: 'Page list', type: 'select', options: [['auto', 'When there is more than one page'], ['always', 'Always'], ['never', 'Never']] },
         { key: 'api', label: 'Server address', type: 'text', placeholder: 'Empty: the server the page is on', hint: 'Put before every address that starts with /. API_BASE in the file.' },
       ]}
       values={project}
       onChange={(k, v) => onApp(k, k === 'logo' ? v.slice(0, 2) : v)}
     />
-    <div className="pt-1">
+    <div className="pt-1 flex flex-wrap gap-2">
+      {project.top === 'user' && <Button variant="secondary" size="xs" icon="user" onClick={onUser}>The user menu</Button>}
       <Button variant="secondary" size="xs" icon="rollback" onClick={onRestart}>Start again from the sample</Button>
     </div>
   </Section>
 );
+
+// What one entry of the user menu does, as a button's choices.
+const ENTRY_FIELDS = [
+  { key: 'label', label: 'Words', type: 'text' },
+  { key: 'icon', label: 'Icon', type: 'icon' },
+  { key: 'action', label: 'When picked', type: 'select', options: [['page', 'Open a page'], ['link', 'Open a web address'], ['api', 'Call the server'], ['toast', 'Say something']] },
+  { key: 'page', label: 'Page', type: 'page', show: (e) => e.action === 'page' },
+  { key: 'href', label: 'Address', type: 'text', placeholder: 'https://…', show: (e) => e.action === 'link' },
+  { key: 'url', label: 'Call', type: 'text', placeholder: '/api/logout', show: (e) => e.action === 'api' },
+  { key: 'method', label: 'As', type: 'select', options: [['POST', 'POST'], ['PUT', 'PUT'], ['PATCH', 'PATCH'], ['DELETE', 'DELETE'], ['GET', 'GET']], show: (e) => e.action === 'api' },
+  { key: 'then', label: 'Then go to', type: 'text', placeholder: '/login', hint: 'Opened once the server has answered, say the sign-in page. Empty: stay here.', show: (e) => e.action === 'api' },
+  { key: 'message', label: 'It says', type: 'text', show: (e) => e.action === 'toast' || (e.action === 'api' && !e.then), hint: 'In a toast at the foot of the screen.' },
+  { key: 'confirm', label: 'Ask first', type: 'text', placeholder: 'Sign out?', show: (e) => e.action !== 'link' },
+  { key: 'danger', label: 'In red, at the foot', type: 'toggle', hint: 'As Sign out.' },
+];
+
+// The user menu's entries: each a row to open, move or delete.
+const Entries = ({ items, pages, onItems, onAdd }) => {
+  const [open, setOpen] = useState(null);
+  return (
+    <div className="space-y-1.5">
+      {items.map((it, i) => (
+        <div key={it.id} className="rounded-xl bg-gray-100/70 dark:bg-gray-900/40">
+          <div className="flex items-center gap-0.5 pl-2.5 pr-1 py-1">
+            <button
+              type="button"
+              aria-expanded={open === it.id}
+              onClick={() => setOpen(open === it.id ? null : it.id)}
+              className={`flex-1 min-w-0 flex items-center gap-2 py-1 text-left text-sm ${it.danger ? 'text-red-600 dark:text-red-400' : 'text-gray-800 dark:text-gray-100'}`}
+            >
+              {it.icon ? <Icon icon={it.icon} size={14} className={it.danger ? '' : 'text-gray-500 dark:text-gray-400'} /> : <span className="w-3.5" />}
+              <span className="truncate">{it.label || 'Entry'}</span>
+            </button>
+            <Button variant="ghost" size="xs" icon="arrowUp" iconOnly disabled={i === 0} onClick={() => onItems((list) => list.splice(i - 1, 0, list.splice(i, 1)[0]))}>Move up</Button>
+            <Button variant="ghost" size="xs" icon="arrowDown" iconOnly disabled={i === items.length - 1} onClick={() => onItems((list) => list.splice(i + 1, 0, list.splice(i, 1)[0]))}>Move down</Button>
+            <Button variant="ghost" size="xs" icon="trash" iconOnly onClick={() => onItems((list) => list.splice(i, 1))} className="text-red-600! dark:text-red-400!">Delete</Button>
+          </div>
+          {open === it.id && (
+            <div className="px-2.5 pb-3 pt-1 space-y-3">
+              <Fields fields={ENTRY_FIELDS} values={it} pages={pages} onChange={(k, v) => onItems((list) => { list[i][k] = v; }, `entry:${it.id}:${k}`)} />
+            </div>
+          )}
+        </div>
+      ))}
+      <Button variant="secondary" size="xs" icon="plus" onClick={() => setOpen(onAdd())}>Entry</Button>
+    </div>
+  );
+};
+
+// The user menu top right: who it shows, where that comes from, and what is
+// in it.
+export const UserPanel = ({ project, onUser, onItems, onAdd, onApp }) => {
+  const u = project.user;
+  return (
+    <Fragment>
+      <Section icon="user" title="User menu" subtitle="Top right: who is signed in, and their menu" actions={<Button variant="ghost" size="xs" icon="apps" iconOnly onClick={onApp}>The app’s settings</Button>}>
+        <Fields
+          fields={[
+            { key: 'name', label: 'Name', type: 'text', hint: 'Shown until the server says who is signed in.' },
+            { key: 'tag', label: 'Tag beside it', type: 'text', placeholder: 'None', hint: 'Such as Admin.' },
+            { key: 'subtitle', label: 'Line under the name', type: 'text', placeholder: 'None' },
+            { key: 'look', label: 'Appearance in the menu', type: 'toggle', hint: 'Light or dark, solid or glass, one step in.' },
+          ]}
+          values={u}
+          onChange={onUser}
+        />
+        <div>
+          <span className={labelClass}>Entries</span>
+          <Entries items={u.items || []} pages={project.pages} onItems={onItems} onAdd={onAdd} />
+        </div>
+      </Section>
+      <Section icon="server" title="Backend" subtitle="Who is signed in">
+        <Fields
+          fields={[{ key: 'source', label: 'Read from', type: 'text', placeholder: '/api/me', hint: 'Answers { "name", "tag", "subtitle" }, which replace the ones above. Empty: they are shown as written.' }]}
+          values={u}
+          onChange={onUser}
+        />
+      </Section>
+    </Fragment>
+  );
+};

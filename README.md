@@ -927,7 +927,8 @@ Headings, paragraphs, links, `code`, form fields, checkboxes and radio buttons a
 | `oui-label` · `oui-hint` | A field's label on something that is not a `<label>`; the line under a field that explains it. |
 | `oui-progress` | A progress bar: `<div class="oui-progress"><span style="width:40%"></span></div>` |
 | `oui-table` | A table with the One UI look. Put it in an `oui-table-wrap` so a wide one scrolls sideways on a phone; `oui-num` right-aligns a column of figures. |
-| `oui-menu` › `oui-menu-panel` | A drop-down that needs no script: a `<details>` with the button as its `<summary>`. `oui-swatch` is a round colour to pick in it. |
+| `oui-menu` › `oui-menu-panel` | A drop-down that needs no script: a `<details>` with the button as its `<summary>`. `oui-swatch` is a round colour to pick in it, `oui-modes` › `oui-mode` two choices side by side (Light · Dark), `oui-menu-item` an entry (`oui-menu-item-danger` in red), `oui-menu-rule` a line between entries. |
+| `oui-user` · `oui-avatar` · `oui-user-card` | The user menu as an `oui-menu`: the initials on an accent disc and the name, and a card of who is signed in at the top of it, with an `oui-tag` such as Admin. The page builder writes one. |
 | `oui-stack` · `oui-grid` · `oui-row` | Spacing: cards stacked, cards in columns, items in a row. |
 | `oui-muted` · `oui-small` · `oui-mono` | Grey text, small text, typewriter text. |
 | `oui-credits` | The credit line. **Required**, see [Credits](#credits-required). |
@@ -947,6 +948,8 @@ If the app next to it stores its settings under other names, tell the script:
 <script src="one-ui-plain.js" data-accent-key="myapp_accent" data-dark-key="myapp_dark"
         data-default-accent="amber"></script>
 ```
+
+`data-default-accent` is the colour for a first visit. For a page that always has its own colour, whatever a visitor picked elsewhere on the site, use `data-accent="amber"` instead.
 
 The full example is [demo/plain.html](demo/plain.html).
 
@@ -987,6 +990,7 @@ A drag-and-drop designer for One UI, in the demo. Make your pages from One UI's 
 ![The page builder](docs/renders/builder.png)
 
 - **Build:** drag elements from the left onto the page (or click one to add it after what is picked), drag them around, and set them up on the right. Right-click anything on the page for its menu: add, cut, copy, paste, duplicate, move or delete. Pages come from templates (dashboard, settings, list) and get a page list down the left. Undo with Ctrl+Z, and see the page at desktop, tablet or phone width.
+- **The app's frame:** click the title bar for the app's settings: its name, logo letters and colour (picked from the swatches, and shown on the page at once), whether visitors may pick another colour, and what sits top right. That is a **user menu** as in [User menu](#user-menu) (the initials and name; opened, who is signed in, Appearance one step in, your entries and a red Sign out), a light and dark button, or nothing. Click the user menu to change who it shows and its entries; each entry opens a page or an address, says something, or calls the server and then goes on, as Sign out does. Who is signed in can come from the server too, say `/api/me` answering `{ "name", "tag", "subtitle" }`.
 - **Take it away:** **Download** saves the app as one file with One UI written into it, so it works wherever it is opened. **Code** shows the same file to copy, or only one page's markup to paste into a page of your own; **Preview** opens it in a new tab. The builder keeps your project in the browser, and **Open** loads a file it made back in.
 - **Link your backend:** set the server's address once (it is `API_BASE` in the file), then pick what reads from it or sends to it. A table, a figure or a progress bar reads JSON from its address when its page is shown, and again every few seconds if you ask; a form sends its fields as JSON and can fill them first; a button can call the server. Each address is an ordinary `data-` attribute on its element, and the file's script says what it does, so changing it later by hand is easy too. The **?** in the builder explains it with examples.
 

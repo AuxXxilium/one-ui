@@ -1,5 +1,6 @@
 import { el, raw, flat, pretty, escAttr } from './html';
-import { BLOCKS } from './blocks';
+import { BLOCKS, safeHref } from './blocks';
+import { withDefaults } from './templates';
 import { svgOf } from './icons';
 import plainCss from '../../../plain/one-ui-plain.css?raw';
 import plainJs from '../../../plain/one-ui-plain.js?raw';
@@ -93,16 +94,81 @@ const renderNav = (project, ctx, activeId) => {
     sections.map((s) => [el('div', { class: 'oui-nav-section' }, s), project.pages.filter((p) => p.section === s).map(link)]));
 };
 
+// Light or dark, solid or glass, and the colour when visitors may pick one:
+// as two-button rows, as One UI's AppearancePanel draws them.
+const mode = (attr, value, icon, label) => el('button', { type: 'button', class: 'oui-mode', [attr]: value, 'aria-pressed': 'false' }, raw(svgOf(icon)), label);
+const lookChoices = (project) => el('div', { class: 'oui-look' },
+  el('span', { class: 'oui-label' }, 'Mode'),
+  el('div', { class: 'oui-modes' }, mode('data-set-dark', 'false', 'sun', 'Light'), mode('data-set-dark', 'true', 'moon', 'Dark')),
+  el('span', { class: 'oui-label' }, 'Surface'),
+  el('div', { class: 'oui-modes' }, mode('data-set-glass', 'false', 'stop', 'Solid'), mode('data-set-glass', 'true', 'layers', 'Glass')),
+  project.colours ? [el('span', { class: 'oui-label' }, 'Colour'), el('div', { class: 'oui-row', 'data-look-colours': true })] : null);
+
+// The appearance button: a sun that opens the choices.
+const renderLook = (project) => el('details', { class: 'oui-menu', 'data-look': true },
+  el('summary', { class: 'oui-btn oui-btn-ghost oui-btn-icon', title: 'Appearance', 'aria-label': 'Appearance' }, raw(svgOf('sun'))),
+  el('div', { class: 'oui-menu-panel' }, lookChoices(project)));
+
+const initialsOf = (name) => {
+  const p = String(name || '?').trim().split(/\s+/);
+  return ((p.length > 1 ? p[0][0] + p[p.length - 1][0] : p[0].slice(0, 2)) || '?').toUpperCase();
+};
+
+// One entry of the user menu: what it does is written on it as on a button.
+const renderEntry = (it, ctx) => {
+  const cls = it.danger ? 'oui-menu-item oui-menu-item-danger' : 'oui-menu-item';
+  const kids = [it.icon && raw(svgOf(it.icon)), el('span', null, it.label || 'Entry')];
+  if (it.action === 'link') return el('a', { class: cls, role: 'menuitem', href: safeHref(it.href) }, kids);
+  const does = {
+    page: { 'data-goto': ctx.slugs[it.page] || null },
+    toast: { 'data-toast': it.message || 'Done.' },
+    api: it.url ? {
+      'data-action': it.url, 'data-method': it.method || 'POST', 'data-success': it.message || null, 'data-then': it.then ? safeHref(it.then) : null,
+    } : {},
+  }[it.action] || {};
+  return el('button', { type: 'button', class: cls, role: 'menuitem', ...does, 'data-confirm': it.confirm || null }, kids);
+};
+
+// The user menu, as Firevisor and Space Nova have it: the initials and the
+// name; opened, who is signed in, Appearance (one step in), the app's
+// entries and, in red at the foot, Sign out. data-source names the address
+// that says who is signed in ({ name, tag, subtitle }).
+const renderUser = (project, ctx) => {
+  const u = project.user;
+  const items = u.items || [];
+  const plain = items.filter((it) => !it.danger);
+  const danger = items.filter((it) => it.danger);
+  const letters = initialsOf(u.name);
+  const rule = () => el('hr', { class: 'oui-menu-rule' });
+  return el('details', { class: 'oui-menu oui-user', 'data-user': true, 'data-source': u.source || null, 'data-bid': ctx.edit ? '@user' : null },
+    el('summary', { 'aria-label': 'Account', title: 'Account' },
+      el('span', { class: 'oui-avatar', 'data-initials': true }, letters),
+      el('span', { class: 'oui-user-name', 'data-field': 'name' }, u.name || 'Account'),
+      raw(svgOf('chevronDown'))),
+    el('div', { class: 'oui-menu-panel', role: 'menu' },
+      el('div', { class: 'oui-user-card' },
+        el('span', { class: 'oui-avatar oui-avatar-lg', 'data-initials': true }, letters),
+        el('div', null,
+          el('b', { 'data-field': 'name' }, u.name || 'Account'),
+          el('small', null,
+            el('span', { class: 'oui-tag', 'data-field': 'tag', hidden: !u.tag }, u.tag || ''),
+            el('span', { 'data-field': 'subtitle', hidden: !u.subtitle }, u.subtitle || '')))),
+      el('div', { 'data-user-main': true },
+        u.look ? el('button', { type: 'button', class: 'oui-menu-item', 'data-user-look': true }, raw(svgOf('sun')), el('span', null, 'Appearance'), raw(svgOf('chevronRight'))) : null,
+        u.look && plain.length ? rule() : null,
+        plain.map((it) => renderEntry(it, ctx)),
+        danger.length && (u.look || plain.length) ? rule() : null,
+        danger.map((it) => renderEntry(it, ctx))),
+      u.look ? el('div', { 'data-user-lookview': true, hidden: true },
+        el('button', { type: 'button', class: 'oui-menu-item oui-menu-back', 'data-user-back': true }, raw(svgOf('chevronLeft')), el('span', null, 'Appearance')),
+        lookChoices(project)) : null));
+};
+
 const renderTitlebar = (project, ctx) => el('header', { class: 'oui-titlebar', 'data-bid': ctx.edit ? '@app' : null },
   el('div', { class: 'oui-brand' },
     el('span', { class: 'oui-logo' }, (project.logo || project.name || 'A').slice(0, 2)),
     el('div', null, el('h2', null, project.name || 'My app'), project.subtitle && el('p', null, project.subtitle))),
-  el('details', { class: 'oui-menu', 'data-look': true },
-    el('summary', { class: 'oui-btn oui-btn-ghost oui-btn-icon', title: 'Appearance', 'aria-label': 'Appearance' }, raw(svgOf('sun'))),
-    el('div', { class: 'oui-menu-panel' },
-      el('label', { class: 'oui-setting' }, 'Dark', el('input', { type: 'checkbox', class: 'oui-switch', 'data-look-dark': true })),
-      el('label', { class: 'oui-setting' }, 'Glass', el('input', { type: 'checkbox', class: 'oui-switch', 'data-look-glass': true })),
-      el('div', null, el('span', { class: 'oui-label' }, 'Colour'), el('div', { class: 'oui-row', 'data-look-colours': true })))));
+  project.top === 'user' ? renderUser(project, ctx) : project.top === 'look' ? renderLook(project) : null);
 
 const showNav = (project) => (project.nav === 'never' ? false : project.nav === 'always' || project.pages.length > 1);
 
@@ -128,7 +194,7 @@ export const bodyClass = (project) => (showNav(project) ? 'oui-app' : 'oui-app o
 const context = (project, edit) => ({ edit, slugs: slugs(project), ids: new Set() });
 
 // The canvas: the body's markup for one page, on one line.
-export const canvasMarkup = (project, pageId) => renderBody(project, context(project, true), pageId).filter(Boolean).map(flat).join('');
+export const canvasMarkup = (project, pageId) => renderBody(withDefaults(project), context(project, true), pageId).filter(Boolean).map(flat).join('');
 
 // One page's <section>, to paste into a page that already has One UI.
 export const pageMarkup = (project, pageId) => {
@@ -147,10 +213,13 @@ const favicon = (letter) => `data:image/svg+xml,${encodeURIComponent(
 // The whole app as one file. inline: One UI's stylesheet and theme script
 // written into it, so the file works on its own wherever it is opened;
 // otherwise they are linked, to sit beside it as one-ui-plain.css and .js.
-export const documentOf = (project, { inline = true } = {}) => {
+export const documentOf = (made, { inline = true } = {}) => {
+  const project = withDefaults(made);
   const ctx = context(project, false);
   const body = renderBody(project, ctx, null).filter(Boolean).map((n) => pretty(n, '')).join('\n\n');
   const accent = project.accent || 'blue';
+  // The app's colour; only for a first visit when visitors may pick another.
+  const colourAttr = project.colours ? 'data-default-accent' : 'data-accent';
   const runtime = runtimeJs.replace("const API_BASE = '';", `const API_BASE = ${JSON.stringify(project.api || '')};`);
   // The project itself, so the builder can open the file again.
   const saved = JSON.stringify(project).replace(/</g, '\\u003c');
@@ -167,8 +236,8 @@ export const documentOf = (project, { inline = true } = {}) => {
     '         Both are credited at the foot of the page list, as One UI asks wherever it is used. -->',
     inline ? `    <style>\n${plainCss}\n    </style>` : '    <link rel="stylesheet" href="one-ui-plain.css">',
     inline
-      ? `    <script data-default-accent="${escAttr(accent)}">\n${inScript(plainJs)}\n    </script>`
-      : `    <script src="one-ui-plain.js" data-default-accent="${escAttr(accent)}"></script>`,
+      ? `    <script ${colourAttr}="${escAttr(accent)}">\n${inScript(plainJs)}\n    </script>`
+      : `    <script src="one-ui-plain.js" ${colourAttr}="${escAttr(accent)}"></script>`,
     '</head>',
     `<body class="${bodyClass(project)}">`,
     '',

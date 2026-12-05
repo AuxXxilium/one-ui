@@ -83,7 +83,7 @@ const ROW_SLOTS = ['button', 'badge', 'segmented'];
 
 // A link button's address: web, mail, phone or one on the same site. Anything
 // else (javascript:, data:, …) becomes # so a file can't hide a script in it.
-const safeHref = (href) => {
+export const safeHref = (href) => {
   const s = String(href || '').trim();
   return s && /^(https?:|mailto:|tel:|[#/?.]|[^:]*$)/i.test(s) ? s : '#';
 };

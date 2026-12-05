@@ -91,14 +91,14 @@ const findPreset = (id) => ACCENT_PRESETS.find((p) => p.id === id);
 // The dot's colour in the appearance menu.
 export const swatchOf = (preset) => `rgb(${preset.shades[preset.swatch || 600]})`;
 
-// Write a preset's scale onto <html> as CSS variables.
+// Write a preset's scale onto <html> as CSS variables, or onto `root`, say
+// the <html> of a frame that shows a page in a colour of its own.
 //
 // An unknown id falls back rather than returning early: leaving the variables
 // unset would paint every accented element transparent.
-export function applyAccent(id, fallback = DEFAULT_ACCENT) {
-  if (typeof document === 'undefined') return;
+export function applyAccent(id, fallback = DEFAULT_ACCENT, root = typeof document === 'undefined' ? null : document.documentElement) {
+  if (!root) return;
   const preset = findPreset(id) || findPreset(fallback) || findPreset(DEFAULT_ACCENT);
-  const root = document.documentElement;
   Object.keys(preset.shades).forEach((shade) => {
     root.style.setProperty(`--accent-${shade}`, preset.shades[shade]);
   });

@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { canvasMarkup, bodyClass, PLAIN_CSS } from './generate';
 import { BLOCKS, accepts } from './blocks';
+import { applyAccent } from '../../../src/theme';
 
 // The page being built, drawn in a frame of its own with the plain stylesheet
 // and theme script, exactly as the downloaded file draws it. The frame is
@@ -155,7 +156,7 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     if (!tag) return;
     if (!node) { tag.style.display = 'none'; return; }
     const r = node.getBoundingClientRect();
-    tag.textContent = (BLOCKS[node.dataset.type] || {}).label || '';
+    tag.textContent = id === '@user' ? 'User menu' : (BLOCKS[node.dataset.type] || {}).label || '';
     Object.assign(tag.style, { display: 'block', left: `${Math.max(0, r.left - 2)}px`, top: `${Math.max(0, r.top - 22)}px` });
   };
 
@@ -204,7 +205,8 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     d.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || e.pointerType === 'touch') return;
       const b = e.target.closest('[data-bid]');
-      if (!b || b.dataset.bid === '@app') return;
+      // The app's own parts (the title bar, the user menu) stay where they are.
+      if (!b || b.dataset.bid.startsWith('@')) return;
       press = { el: b, id: b.dataset.bid, type: b.dataset.type, x: e.clientX, y: e.clientY, moving: false };
     });
     d.addEventListener('pointermove', (e) => {
@@ -281,7 +283,10 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     };
   }, [doc]);
 
-  // The frame follows the app's look: light or dark, the colour, glass.
+  // The frame is light or dark, solid or glass as the builder is, so the page
+  // can be seen both ways from the appearance menu; its colour is the app's
+  // own, the one picked in the app's settings.
+  const accent = project.accent;
   useEffect(() => {
     if (!doc) return undefined;
     const src = document.documentElement;
@@ -289,12 +294,13 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
       doc.documentElement.classList.toggle('dark', src.classList.contains('dark'));
       doc.documentElement.classList.toggle('glass', src.classList.contains('glass'));
       doc.documentElement.setAttribute('style', src.getAttribute('style') || '');
+      applyAccent(accent, 'blue', doc.documentElement);
     };
     sync();
     const mo = new MutationObserver(sync);
     mo.observe(src, { attributes: true, attributeFilter: ['class', 'style'] });
     return () => mo.disconnect();
-  }, [doc]);
+  }, [doc, accent]);
 
   // Drawn again on every change, where it was scrolled to.
   useEffect(() => {
@@ -322,6 +328,8 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     if (!doc) return;
     doc.querySelectorAll('.is-selected').forEach((n) => n.classList.remove('is-selected'));
     const node = selected && doc.querySelector(`[data-bid="${selected}"]`);
+    // The user menu is shown open while it is picked, to see what is in it.
+    doc.querySelectorAll('details[data-bid]').forEach((m) => { m.open = m.dataset.bid === selected; });
     if (node) {
       node.classList.add('is-selected');
       const r = node.getBoundingClientRect();
