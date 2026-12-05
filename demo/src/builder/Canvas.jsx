@@ -41,10 +41,17 @@ body { -webkit-user-select: none; user-select: none; }
 }
 `;
 
-// No script runs in the frame (it is sandboxed): a project opened from a file
-// can hold HTML of its own, and here it is only to be seen. The builder
-// reaches in from outside, and copies the app's look onto the frame itself.
-const FRAME = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${PLAIN_CSS}</style><style>${EDIT_CSS}</style></head><body class="oui-app"></body></html>`;
+// No script of the page's runs in the frame: a project opened from a file can
+// hold HTML of its own, and here it is only to be seen. The builder reaches
+// in from outside, and copies the app's look onto the frame itself.
+//
+// What keeps scripts out is the frame's own Content-Security-Policy, not the
+// sandbox: Safari skips every listener on a document whose frame may run no
+// scripts, also the builder's, so the sandbox allows them and the policy
+// allows none (no <script>, no onerror="…", no javascript: address). The
+// sandbox still keeps the page from opening windows or leaving the builder.
+const CSP = "script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+const FRAME = `<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="${CSP}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${PLAIN_CSS}</style><style>${EDIT_CSS}</style></head><body class="oui-app"></body></html>`;
 
 // The widths the page can be seen at. The desktop is at least this wide, and
 // shrunk to fit a narrower canvas, so it is never drawn as a phone.
@@ -324,7 +331,7 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
         ref={frame}
         title="The page being built"
         srcDoc={FRAME}
-        sandbox="allow-same-origin"
+        sandbox="allow-same-origin allow-scripts"
         onLoad={onLoad}
         className={`absolute top-0 border-0 bg-transparent ${framed ? 'rounded-2xl shadow-xl ring-1 ring-black/10' : 'rounded-2xl'}`}
         style={{
