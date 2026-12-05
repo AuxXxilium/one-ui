@@ -48,9 +48,12 @@ body { -webkit-user-select: none; user-select: none; }
 // What keeps scripts out is the frame's own Content-Security-Policy, not the
 // sandbox: Safari skips every listener on a document whose frame may run no
 // scripts, also the builder's, so the sandbox allows them and the policy
-// allows none (no <script>, no onerror="…", no javascript: address). The
-// sandbox still keeps the page from opening windows or leaving the builder.
-const CSP = "script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+// allows none (no <script>, no onerror="…", no javascript: address), nor a
+// frame inside, whose document would not be under it. The page's markup goes
+// in without <meta> and <base>, so it can't take the frame elsewhere either.
+// The sandbox still keeps the page from opening windows or leaving the
+// builder. Preview and the file show the page's HTML as written.
+const CSP = "script-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'";
 const FRAME = `<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="${CSP}"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>${PLAIN_CSS}</style><style>${EDIT_CSS}</style></head><body class="oui-app"></body></html>`;
 
 // The widths the page can be seen at. The desktop is at least this wide, and
@@ -300,7 +303,14 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     const top = main ? main.scrollTop : 0;
     const pageTop = doc.scrollingElement ? doc.scrollingElement.scrollTop : 0;
     doc.body.className = bodyClass(project);
-    doc.body.innerHTML = `${canvasMarkup(project, pageId)}<div id="drop-line"></div><div id="sel-tag"></div>`;
+    // Parsed where nothing in it takes effect, and put in without anything
+    // that would act on the frame itself: a <meta http-equiv="refresh">
+    // would take the frame to another address, a <base> would change where
+    // its addresses lead.
+    const parsed = doc.createElement('template');
+    parsed.innerHTML = `${canvasMarkup(project, pageId)}<div id="drop-line"></div><div id="sel-tag"></div>`;
+    parsed.content.querySelectorAll('meta, base').forEach((n) => n.remove());
+    doc.body.replaceChildren(parsed.content);
     const again = doc.querySelector('.oui-main');
     if (again) again.scrollTop = top;
     if (doc.scrollingElement) doc.scrollingElement.scrollTop = pageTop;
