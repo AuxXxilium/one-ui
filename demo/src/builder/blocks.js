@@ -98,6 +98,8 @@ export const BLOCKS = {
   header: {
     label: 'Page header', icon: 'main', group: 'Layout',
     hint: 'The page’s icon, title and its buttons',
+    // The page's own: on the page itself, never in a card or columns.
+    pageOnly: true,
     props: { icon: 'main', title: 'Page title', subtitle: 'What this page is for' },
     slots: { actions: { optional: true, accepts: ROW_SLOTS, empty: 'Buttons' } },
     fields: [text('title', 'Title'), text('subtitle', 'Line under it'), icon()],
@@ -479,6 +481,7 @@ export const make = (type, props) => {
 // Whether a slot takes a block of this type.
 export const accepts = (parentType, slot, type) => {
   if (!parentType) return true;
+  if (BLOCKS[type] && BLOCKS[type].pageOnly) return false;
   const s = BLOCKS[parentType].slots[slot];
   return !s.accepts || s.accepts.includes(type);
 };

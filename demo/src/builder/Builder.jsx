@@ -331,15 +331,24 @@ const Builder = ({ theme, onExit }) => {
   };
 
   const setProp = (k, v) => commit((next, pg) => { locate(pg.blocks, sel).block.props[k] = v; }, `${sel}:${k}`);
+  // One step up or down. From the first or last place in a card or columns,
+  // the step goes out: before or after what holds it, where that may go.
   const moveBy = (d, id = sel) => {
-    if (!id || !locate(page.blocks, id)) return;
-    commit((next, pg) => {
-      const w = locate(pg.blocks, id);
-      const to = w.index + d;
-      if (to < 0 || to >= w.list.length) return;
-      w.list.splice(w.index, 1);
-      w.list.splice(to, 0, w.block);
-    });
+    const w = id && locate(page.blocks, id);
+    if (!w) return;
+    const to = w.index + d;
+    if (to >= 0 && to < w.list.length) {
+      commit((next, pg) => {
+        const x = locate(pg.blocks, id);
+        x.list.splice(x.index, 1);
+        x.list.splice(to, 0, x.block);
+      });
+      return;
+    }
+    if (!w.parent) return;
+    const out = locate(page.blocks, w.parent.id);
+    if (!accepts(out.parent ? out.parent.type : null, out.slot, w.block.type)) return;
+    commit((next, pg) => { move(pg, id, slotKeyOf(out), out.index + (d > 0 ? 1 : 0)); });
   };
   const duplicate = (id = sel) => {
     const w = id && locate(page.blocks, id);

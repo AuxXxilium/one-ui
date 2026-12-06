@@ -70,6 +70,9 @@ const isRow = (slot) => {
   return false;
 };
 
+// How near the edge of a block that holds others a drop goes beside it.
+const EDGE = 12;
+
 // Where a drop at x, y would land: the slot, the index in it, and the block
 // the line is drawn against. Null where nothing can go.
 const dropAt = (doc, x, y, drag) => {
@@ -77,7 +80,20 @@ const dropAt = (doc, x, y, drag) => {
   if (!hit) return null;
   if (drag.id && hit.closest(`[data-bid="${drag.id}"]`)) return null;
   let slot = hit.closest('[data-slot]');
+  // In the page's margins, outside every slot: the page itself.
+  if (!slot && hit.closest('.oui-main')) slot = doc.querySelector('[data-slot="@root"]');
   let anchor = null;
+  // Close to the top or foot of a block that holds others (columns, a
+  // card): before or after that block rather than in it, so what is in it
+  // can be taken out again.
+  while (slot && slot.dataset.slot !== '@root') {
+    const owner = doc.querySelector(`[data-bid="${slot.dataset.slot.split(':')[0]}"]`);
+    if (!owner) break;
+    const r = owner.getBoundingClientRect();
+    if (y - r.top >= EDGE && r.bottom - y >= EDGE) break;
+    anchor = owner;
+    slot = owner.parentElement && owner.parentElement.closest('[data-slot]');
+  }
   // A slot that does not take this kind of block (a header's buttons, say):
   // go out to the slot around the block it belongs to.
   while (slot) {
