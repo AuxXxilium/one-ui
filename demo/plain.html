@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>One UI plain</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232563eb%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-family=%27sans-serif%27 font-size=%2720%27 font-weight=%27700%27 fill=%27white%27 text-anchor=%27middle%27%3E1%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="../plain/one-ui-plain.css?v=7f5fcf23">
-    <script src="../plain/one-ui-plain.js?v=50646eca"></script>
+    <link rel="stylesheet" href="../plain/one-ui-plain.css?v=f0cc54a2">
+    <script src="../plain/one-ui-plain.js?v=91d288a6"></script>
 </head>
 <body>
 <div class="oui-page oui-stack">
@@ -63,6 +63,22 @@
                 <div class="oui-row" style="justify-content: space-between">
                     <span>Email me about new orders</span>
                     <input type="checkbox" class="oui-switch" checked aria-label="Email me about new orders">
+                </div>
+                <div>
+                    <label for="discount">Discount</label>
+                    <div class="oui-slider-row">
+                        <input id="discount" type="range" class="oui-slider" min="0" max="50" value="15" data-unit=" %">
+                        <output class="oui-slider-value" for="discount"></output>
+                    </div>
+                </div>
+                <div>
+                    <label for="stock">Warn me about stock from</label>
+                    <select id="stock" class="oui-steps" aria-label="Warn me about stock from">
+                        <option value="0">Sold out</option>
+                        <option value="5" selected>5 left</option>
+                        <option value="10">10 left</option>
+                        <option value="25">25 left</option>
+                    </select>
                 </div>
                 <div class="oui-row">
                     <label class="oui-row" style="gap: 0.5rem; margin: 0; font-size: 0.875rem; font-weight: 400"><input type="checkbox" checked> Card</label>

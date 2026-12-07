@@ -18,6 +18,7 @@ import {
   ACCENT_PRESETS, applyAccent, applyDark, applyGlass, readStoredAccent, readStoredDark, readStoredGlass, storeValue,
 } from '../src/theme';
 import { toast, dismissToast, subscribeToasts } from '../src/toast';
+import { watchSliders } from './sliders';
 
 const opts = (document.currentScript && document.currentScript.dataset) || {};
 const ACCENT_KEY = opts.accentKey || 'accentColor';
@@ -76,6 +77,12 @@ const drawToasts = (list) => {
   }));
 };
 subscribeToasts(drawToasts);
+
+// The sliders (sliders.js): wired once the page is parsed, so a drawing the
+// page builder wrote after a select is there to be taken over; ones added
+// later are wired as they come.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => watchSliders(document));
+else watchSliders(document);
 
 window.OneUI = {
   presets: ACCENT_PRESETS,

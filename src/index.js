@@ -17,6 +17,7 @@ export { default as TabbedCard } from './components/TabbedCard';
 export { default as Button } from './components/Button';
 export { default as StatusBadge, Badge } from './components/StatusBadge';
 export { default as ToggleSwitch } from './components/ToggleSwitch';
+export { default as Slider, StepSlider } from './components/Slider';
 export { default as AutoRefresh, useAutoRefresh } from './components/AutoRefresh';
 export { default as Chips } from './components/Chips';
 export { default as Ring, ringTone } from './components/Ring';

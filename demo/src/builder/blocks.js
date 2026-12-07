@@ -392,6 +392,83 @@ export const BLOCKS = {
       el('span', null, p.label, p.hint && el('span', { class: 'oui-hint' }, p.hint)),
       el('input', { type: 'checkbox', class: 'oui-switch', name: p.name || null, checked: !!p.checked })),
   },
+  slider: {
+    label: 'Slider', icon: 'fader', group: 'Forms',
+    hint: 'A number anywhere in a range',
+    props: { label: 'Volume', name: 'volume', min: '0', max: '100', step: '1', value: '40', unit: '%', hint: '' },
+    fields: [
+      text('label', 'Label'), text('name', 'Name', { hint: 'The server gets the number.' }),
+      text('min', 'Lowest'), text('max', 'Highest'), text('step', 'In steps of'), text('value', 'Starts at'),
+      text('unit', 'Unit', { hint: 'Written after the number: %, GHz, °C. Empty for none.' }), text('hint', 'Hint under it'),
+    ],
+    render: (p, c) => {
+      const id = c.fieldId(p.name);
+      const num = (s, d) => (s !== '' && Number.isFinite(Number(s)) ? Number(s) : d);
+      const min = num(p.min, 0);
+      const max = num(p.max, 100);
+      const v = Math.min(Math.max(num(p.value, min), Math.min(min, max)), Math.max(min, max));
+      const share = max > min ? Math.round(((v - min) / (max - min)) * 1000) / 1000 : 0;
+      const unit = p.unit ? ` ${p.unit}` : '';
+      // --p and the value are written out, so the slider shows right without
+      // a script; one-ui-plain.js keeps them in step as it moves.
+      return el('div', c.attrs({}),
+        el('label', { for: id }, p.label),
+        el('div', { class: 'oui-slider-row' },
+          el('input', {
+            id, type: 'range', class: 'oui-slider', name: p.name || null, min: String(min), max: String(max),
+            step: p.step || null, value: String(v), 'data-unit': unit || null, style: `--p: ${share}`,
+          }),
+          el('output', { class: 'oui-slider-value', for: id }, `${v}${unit}`)),
+        p.hint && el('p', { class: 'oui-hint' }, p.hint));
+    },
+  },
+  steps: {
+    label: 'Step slider', icon: 'fader', group: 'Forms',
+    hint: 'One of a few fixed points, in order',
+    props: {
+      label: 'Notify me from', name: 'level', options: 'info | Info\nnormal | Normal\nwarning | Warning\nerror | Error', value: 'normal', names: '', hint: '',
+    },
+    fields: [
+      text('label', 'Label'), text('name', 'Name', { hint: 'The server gets the picked point’s value.' }),
+      area('options', 'Points', { mono: true, hint: 'In order, low to high. One a line: value | What it says, or just the words.' }),
+      text('value', 'Picked at first', { hint: 'The value of a point.' }),
+      choose('names', 'Names', [['', 'Under the points, up to five'], ['all', 'Always under the points'], ['value', 'Only the picked one, beside it']],
+        { hint: 'Names that would run into each other show only the picked one.' }),
+      text('hint', 'Hint under it'),
+    ],
+    render: (p, c) => {
+      const id = c.fieldId(p.name);
+      const opts = options(p.options);
+      const n = opts.length;
+      const idx = Math.max(0, opts.findIndex((o) => o.value === p.value));
+      const all = (p.names || (n <= 5 ? 'all' : 'value')) === 'all';
+      const at = (i) => (n > 1 ? `calc(12px + (100% - 24px) * ${Math.round((i / (n - 1)) * 10000) / 10000})` : '12px');
+      const picked = opts[idx] ? opts[idx].label : '';
+      // The select is the field (hidden); the drawing after it is what one-ui-
+      // plain.js would draw, written out so the canvas and a page without the
+      // script show it too. The script takes it over and keeps it in step.
+      return el('div', c.attrs({}),
+        el('label', { for: id }, p.label),
+        el('select', { id, class: 'oui-steps', name: p.name || null, 'data-names': p.names || null },
+          opts.map((o, i) => el('option', { value: o.value !== o.label ? o.value : null, selected: i === idx }, o.label))),
+        el('div', { class: all ? 'oui-steps-ui oui-steps-all' : 'oui-steps-ui', style: `--p: ${n > 1 ? Math.round((idx / (n - 1)) * 10000) / 10000 : 0}` },
+          el('div', { class: 'oui-steps-main' },
+            el('div', { class: 'oui-steps-track' },
+              el('span', { class: 'oui-steps-fill' }),
+              opts.map((o, i) => el('span', { class: i <= idx ? 'oui-steps-dot oui-on' : 'oui-steps-dot', style: `left: ${at(i)}` })),
+              el('span', { class: 'oui-steps-knob' })),
+            el('div', { class: 'oui-steps-names' }, all && opts.map((o, i) => el('span', {
+              class: [i === 0 ? 'oui-first' : i === n - 1 ? 'oui-last' : '', i === idx ? 'oui-on' : ''].filter(Boolean).join(' ') || null,
+              style: `left: ${i === 0 ? '0' : i === n - 1 ? '100%' : at(i)}`,
+            }, o.label))),
+            el('input', {
+              type: 'range', class: 'oui-steps-input', min: '0', max: String(Math.max(0, n - 1)), step: '1', value: String(idx),
+              'aria-label': p.label || null, 'aria-valuetext': picked || null,
+            })),
+          el('span', { class: 'oui-steps-value' }, all ? '' : picked)),
+        p.hint && el('p', { class: 'oui-hint' }, p.hint));
+    },
+  },
   radios: {
     label: 'Choices', icon: 'success', group: 'Forms',
     hint: 'One of a few, all in view',

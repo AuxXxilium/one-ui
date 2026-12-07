@@ -536,6 +536,28 @@ The tabs have their own narrow column beside the box. The first one starts where
 
 **Switch or checkbox?** A switch turns something on or off. Picking items from a list - who can edit, which files to delete - stays a checkbox.
 
+### Slider and StepSlider
+
+**Two sliders that look like the switch:** a grey track, the accent up to the knob, the switch's white knob. Under each is a real (invisible) range input, so dragging, clicking anywhere on the track, the arrow keys, Home and End and screen readers all work as on a native slider.
+
+```jsx
+<Slider value={volume} onInput={setVolume} format={(v) => `${v} %`} aria-label="Volume" />
+<Slider value={clock} min={0.8} max={5.2} step={0.1} onInput={setClock} format={(v) => `${v.toFixed(1)} GHz`} ends />
+
+<StepSlider
+  value={level}
+  onChange={setLevel}
+  items={[{ id: 'info', label: 'Info' }, { id: 'normal', label: 'Normal' }, { id: 'error', label: 'Error' }]}
+  aria-label="Notify me from"
+/>
+```
+
+`Slider` is for **any value in a range**. The value stands beside it (`showValue={false}` leaves only the bubble over the knob while it moves); `ends` writes the lowest and highest value under the track's ends. `onInput` fires while dragging, `onChange` when let go.
+
+`StepSlider` is for **one of a few fixed points, in order**: a level, a time. It is drawn as a long switch with a dot for each point. Up to five points, every name stands under the track; with more, or when the names would run into each other at the width there is, only the picked one stands beside it (`names="all"` or `names="value"` decides it yourself). Its track sits on the line of a field beside it.
+
+**StepSlider or Segmented?** Points that are steps on one scale (low to high, short to long) are a StepSlider. Choices that are simply different (List, Grid) stay a Segmented or a drop-down.
+
 ### AutoRefresh
 
 **Auto-refresh for a page whose figures move**, as arc-control has it: a switch named Auto-refresh and a Refresh button, for the page header. Off, the page asks for nothing and keeps its last reading until Refresh is pressed. `useAutoRefresh` remembers the choice per page in the browser; it is on by default.
@@ -923,6 +945,8 @@ Headings, paragraphs, links, `code`, form fields, checkboxes and radio buttons a
 | `oui-segmented` | A row of `<button>`s; give the chosen one `aria-selected="true"`. |
 | `oui-switch` | Turns a checkbox into an on/off switch. |
 | `oui-setting` | A `<label>` with a setting's name (and an `oui-hint` under it) on the left and an `oui-switch` on the right. |
+| `oui-slider` › `oui-slider-row`, `oui-slider-value` | A range input with the switch's look: `<div class="oui-slider-row"><input type="range" class="oui-slider" min="0" max="100" value="40" data-unit=" %"><output class="oui-slider-value"></output></div>`. The script fills the accent up to the knob and writes the value and `data-unit` into the `<output>` as it moves. |
+| `oui-steps` | Turns a `<select>` into a step slider: one of its options, in order, drawn as a long switch with a dot for each and the names under it (only the picked one beside it with more than five, or when they do not fit; `data-names="all"` or `"value"` decides it). The select stays the form's field, with its value and `change` event as before. Needs the script, which draws it; the page builder writes the drawing out too. |
 | `oui-check` · `oui-choices` | A checkbox or radio with its words beside it; several of them under one label. |
 | `oui-label` · `oui-hint` | A field's label on something that is not a `<label>`; the line under a field that explains it. |
 | `oui-progress` | A progress bar: `<div class="oui-progress"><span style="width:40%"></span></div>` |

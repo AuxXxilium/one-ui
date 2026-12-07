@@ -1,7 +1,7 @@
 import { h, Fragment, render } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import {
-  AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch,
+  AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
   Chips, Ring, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
@@ -512,6 +512,10 @@ const Forms = () => {
   const [error, setNotice] = useNotice();
   const [from, setFrom] = useState('08:30');
   const [until, setUntil] = useState('');
+  const [volume, setVolume] = useState(45);
+  const [clock, setClock] = useState(2.4);
+  const [level, setLevel] = useState('normal');
+  const [lock, setLock] = useState('15');
   // For the renders: &open=time opens the first time picker.
   useEffect(() => {
     if (params.get('open') !== 'time') return undefined;
@@ -583,6 +587,45 @@ const Forms = () => {
               <ToggleSwitch checked={compact} onChange={setCompact}>Compact rows</ToggleSwitch>
               <ToggleSwitch size="sm" checked={!compact} onChange={(on) => setCompact(!on)}>Small, for a toolbar</ToggleSwitch>
             </div>
+          </div>
+        </Card>
+
+        <Card title="Slider and StepSlider" subtitle="A value in a range; one of a few fixed points" icon="fader">
+          <div className="space-y-4">
+            <div>
+              <label className={labelClass}>Volume</label>
+              <Slider value={volume} onInput={setVolume} format={(v) => `${v} %`} aria-label="Volume" />
+            </div>
+            <div>
+              <label className={labelClass}>Highest clock</label>
+              <Slider value={clock} min={0.8} max={5.2} step={0.1} onInput={setClock} format={(v) => `${v.toFixed(1)} GHz`} ends aria-label="Highest clock" />
+              <p className={hintClass}>With ends: the lowest and highest value under the track.</p>
+            </div>
+            <div>
+              <label className={labelClass}>Notify me from</label>
+              <StepSlider
+                aria-label="Notify me from"
+                value={level}
+                onChange={setLevel}
+                items={[{ id: 'info', label: 'Info' }, { id: 'normal', label: 'Normal' }, { id: 'warning', label: 'Warning' }, { id: 'error', label: 'Error' }]}
+              />
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-40 shrink-0">
+                <label className={labelClass}>Lock name</label>
+                <input className={inputClass} value="Desk" readOnly />
+              </div>
+              <div className="flex-1 min-w-0">
+                <label className={labelClass}>Lock after (minutes)</label>
+                <StepSlider
+                  aria-label="Lock after"
+                  value={lock}
+                  onChange={setLock}
+                  items={['1', '5', '10', '15', '30', '60', '120'].map((m) => ({ id: m, label: `${m} min` }))}
+                />
+              </div>
+            </div>
+            <p className={hintClass}>Up to five points every name is under the track; with more, or when the names would run into each other, only the chosen one beside it. The track sits on the line of a field beside it.</p>
           </div>
         </Card>
 
