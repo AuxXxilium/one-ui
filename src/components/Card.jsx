@@ -15,11 +15,17 @@ import { IconTile } from '../icons';
 // at once when the Glass surface is picked; `glass` makes just this card
 // see-through.
 //
+// state draws the status corner (one-ui.css, data-oui-state): 'ok' green,
+// 'warn' amber, 'error' red, 'busy' blue and breathing, 'stop' grey; empty
+// or left out draws nothing. Green and grey are for what runs or protects;
+// a reading that is fine sets none, so it only ever shows amber or red.
+//
 // Anything not named here is spread onto the outer div, so an onClick or an
 // id reaches the card instead of being dropped.
-const Card = ({ title, subtitle, children, className = '', bodyClass = 'p-4', actions, icon, iconTone, iconSpin = false, overflow = 'hidden', glass = false, ...props }) => (
+const Card = ({ title, subtitle, children, className = '', bodyClass = 'p-4', actions, icon, iconTone, iconSpin = false, overflow = 'hidden', glass = false, state, ...props }) => (
   <div
     {...props}
+    data-oui-state={state || undefined}
     className={`panel ${glass ? 'panel-glass' : ''} rounded-2xl ${overflow === 'visible' ? 'overflow-visible' : 'overflow-hidden'} ${className}`}
   >
     {(title || actions) && (
@@ -49,9 +55,10 @@ const Card = ({ title, subtitle, children, className = '', bodyClass = 'p-4', ac
 export const TILE = 'bg-gray-100/60 dark:bg-gray-900/40 rounded-xl';
 
 // One fact in a TILE: a small label above the value. mono for values that
-// are codes, addresses or numbers; off for ordinary words.
-export const InfoTile = ({ label, value, mono = true, className = '' }) => (
-  <div className={`${TILE} px-3 py-2 ${className}`}>
+// are codes, addresses or numbers; off for ordinary words. state: the status
+// corner, as on Card.
+export const InfoTile = ({ label, value, mono = true, className = '', state }) => (
+  <div className={`${TILE} px-3 py-2 ${className}`} data-oui-state={state || undefined}>
     <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
     <div className={`text-sm text-gray-900 dark:text-white ${mono ? 'font-mono' : 'font-medium'} wrap-break-word`}>{value}</div>
   </div>

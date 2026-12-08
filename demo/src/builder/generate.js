@@ -89,7 +89,7 @@ const renderNav = (project, ctx, activeId) => {
   }, p.icon && raw(svgOf(p.icon)), el('span', null, p.title));
   const loose = project.pages.filter((p) => !p.section);
   const sections = [...new Set(project.pages.filter((p) => p.section).map((p) => p.section))];
-  return el('nav', { class: 'oui-nav', 'aria-label': 'Pages' },
+  return el('nav', { class: project.mark === 'corner' ? 'oui-nav oui-nav-corner' : 'oui-nav', 'aria-label': 'Pages' },
     loose.map(link),
     sections.map((s) => [el('div', { class: 'oui-nav-section' }, s), project.pages.filter((p) => p.section === s).map(link)]));
 };

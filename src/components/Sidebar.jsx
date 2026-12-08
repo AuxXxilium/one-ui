@@ -62,7 +62,12 @@ export const NavBadges = ({ item }) => {
 // an ::after covering the pill rather than on the pill itself: glass lays its
 // tint on a layer over everything the box draws, and a bar under it would
 // come out washed.
-const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCollapsedSections', footer }) => {
+//
+// mark="corner" marks the current page with the status corner's shape in the
+// accent (one-ui.css .nav-corner) instead of the bar.
+const BAR = 'after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:shadow-[inset_4px_0_0_0_rgb(var(--accent-500)/0.65)] dark:after:shadow-[inset_4px_0_0_0_rgb(var(--accent-400)/0.65)]';
+
+const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCollapsedSections', footer, mark = 'bar' }) => {
   const [collapsed, setCollapsed] = useState(() => loadCollapsed(storageKey));
 
   const toggleSection = useCallback((section) => {
@@ -83,7 +88,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
 
   const itemClass = (isActive) => `group w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors duration-150 ${
     isActive
-      ? 'panel relative ring-1 ring-black/5 dark:ring-transparent shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:shadow-[inset_4px_0_0_0_rgb(var(--accent-500)/0.65)] dark:after:shadow-[inset_4px_0_0_0_rgb(var(--accent-400)/0.65)]'
+      ? `panel relative ring-1 ring-black/5 dark:ring-transparent shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] ${mark === 'corner' ? 'nav-corner' : BAR}`
       : 'hover:bg-white/60 dark:hover:bg-white/5'
   } ${open ? '' : 'justify-center'}`;
 

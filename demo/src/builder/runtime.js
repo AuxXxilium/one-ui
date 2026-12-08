@@ -52,6 +52,9 @@
     //                page's data again, data-confirm asks first, data-then
     //                goes to an address once data-action has answered
     //   the user     data-source on the user menu says who is signed in
+    //   a corner     data-state-source (with data-state-field and
+    //                data-state-refresh) colours a box's status corner,
+    //                data-oui-state, from the word the server answers with
 
     // ------------------------------------------------------------ helpers
 
@@ -74,6 +77,19 @@
         info: ['info', 'new', 'shipped', 'updated'],
     };
     const toneOf = (word) => Object.keys(TONES).find((t) => TONES[t].includes(String(word).trim().toLowerCase()));
+
+    // The colour of a status corner (data-state-source): green runs, amber
+    // needs a look, red failed, blue is busy, grey stopped. A word that is
+    // not here, or a reading that is fine, shows no corner. Add the words
+    // your server uses; it may also send ok, warn, error, busy or stop.
+    const STATES = {
+        ok: ['ok', 'run', 'running', 'active', 'online', 'up', 'enabled', 'on', 'protected', 'healthy'],
+        warn: ['warn', 'warning', 'pause', 'paused', 'degraded', 'pending', 'waiting', 'suspended'],
+        error: ['error', 'failed', 'fail', 'down', 'offline', 'critical', 'crashed', 'blocked'],
+        busy: ['busy', 'start', 'starting', 'stopping', 'restarting', 'updating', 'syncing', 'processing'],
+        stop: ['stop', 'stopped', 'off', 'disabled', 'inactive', 'shutoff'],
+    };
+    const stateOf = (word) => Object.keys(STATES).find((t) => STATES[t].includes(String(word).trim().toLowerCase())) || '';
 
     // A message at the top of the page that is shown, for what went wrong.
     // A confirmation is a toast; an error stays until it is dealt with.
@@ -170,6 +186,21 @@
         }
     }
 
+    // A status corner from the server: the word in its field picks the
+    // colour. When it cannot be read, the corner goes red.
+    async function loadState(el) {
+        try {
+            const v = pick(await api(el.dataset.stateSource), el.dataset.stateField);
+            el.dataset.ouiState = v == null ? '' : stateOf(v);
+            return true;
+        } catch (e) {
+            console.warn(`Could not read ${el.dataset.stateSource}:`, e);
+            el.dataset.ouiState = 'error';
+            pageError(`Could not read ${el.dataset.stateSource}: ${e.message}`);
+            return false;
+        }
+    }
+
     // Everything the page that is shown reads, and the timers that read it
     // again. Only the page that is shown is read, and nothing while the
     // window is hidden.
@@ -178,11 +209,16 @@
         timers.forEach(clearInterval);
         timers = [];
         const sources = $$('[data-source]', page);
-        const ok = await Promise.all(sources.map(load));
+        const states = $$('[data-state-source]', page);
+        const ok = await Promise.all([...sources.map(load), ...states.map(loadState)]);
         if (ok.every(Boolean)) pageError('');
         for (const el of sources) {
             const every = Number(el.dataset.refresh);
             if (every > 0) timers.push(setInterval(() => { if (!document.hidden) load(el); }, every * 1000));
+        }
+        for (const el of states) {
+            const every = Number(el.dataset.stateRefresh);
+            if (every > 0) timers.push(setInterval(() => { if (!document.hidden) loadState(el); }, every * 1000));
         }
     }
 

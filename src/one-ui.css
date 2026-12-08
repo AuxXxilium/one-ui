@@ -596,6 +596,71 @@ main select { max-width: 100%; }
     background: #3f3f46;
     color: #fff;
   }
+
+  /* The status corner (<Card state>, <InfoTile state>, or data-oui-state on
+     any box): a line along the box's upper-left corner that follows its
+     rounding and fades out along both edges, with a soft glow of the same
+     colour in the corner. ok/run green, warn/pause amber, error red,
+     busy/start blue and breathing, stop grey; empty draws nothing. On a
+     short box the line ends halfway down its left side. One ::after over the
+     box: the glass layer is its ::before. */
+  [data-oui-state] {
+    position: relative;
+  }
+
+  [data-oui-state]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border-top: 3px solid var(--oui-state, #9ca3af);
+    border-left: 3px solid var(--oui-state, #9ca3af);
+    background: radial-gradient(16rem 8rem at 0 0, color-mix(in srgb, var(--oui-state, #9ca3af) 18%, transparent), transparent 75%);
+    -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    mask-composite: intersect;
+  }
+
+  [data-oui-state='ok'], [data-oui-state='run'] { --oui-state: #22c55e; }
+  [data-oui-state='warn'], [data-oui-state='pause'] { --oui-state: #f59e0b; }
+  [data-oui-state='error'] { --oui-state: #ef4444; }
+  [data-oui-state='busy'], [data-oui-state='start'] { --oui-state: #3b82f6; }
+  [data-oui-state='busy']::after, [data-oui-state='start']::after { animation: oui-state-breathe 1.8s ease-in-out infinite; }
+  [data-oui-state='stop'] { --oui-state: #9ca3af; }
+  .dark [data-oui-state='stop'] { --oui-state: #52525b; }
+  [data-oui-state='']::after { content: none; }
+
+  /* <Sidebar mark="corner">: the current page marked by the status corner's
+     shape in the accent instead of the bar down its left edge. */
+  .nav-corner::after {
+    --oui-mark: rgb(var(--accent-500));
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border-top: 3px solid var(--oui-mark);
+    border-left: 3px solid var(--oui-mark);
+    background: radial-gradient(10rem 5rem at 0 0, color-mix(in srgb, var(--oui-mark) 22%, transparent), transparent 75%);
+    -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    mask-composite: intersect;
+  }
+
+  .dark .nav-corner::after {
+    --oui-mark: rgb(var(--accent-400));
+  }
+}
+
+@keyframes oui-state-breathe {
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-oui-state='busy']::after, [data-oui-state='start']::after { animation: none; }
 }
 
 /* Sliders in the accent. Tailwind's text-blue-600 on a native control colours

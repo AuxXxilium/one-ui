@@ -352,7 +352,7 @@ Add `badge` to show **notification bubbles** after a page's name, in the sidebar
 
 The tones are the accent colour (no tone), `danger` (red, for something that needs attention), `success` (green) and `quiet` (grey, for something that is just busy). A count of 0 shows nothing. When the sidebar is narrowed to icons, a page with bubbles gets a dot on its icon instead: red, or the accent colour if all its bubbles are quiet. A folded section shows the dot next to its heading. On a phone, the round menu button adds up the bubbles: only the red ones while there are any (then it is red and pulses), otherwise all but the quiet ones.
 
-The current page is a white pill with a coloured bar on its left. The ☰ button shrinks the sidebar to icons only.
+The current page is a white pill with a coloured bar on its left. With `mark="corner"` (on `AppShell`: `navMark="corner"`) it is marked by the [status corner](#status-corner)'s shape in the accent colour instead. The ☰ button shrinks the sidebar to icons only.
 
 ### PageHeader
 
@@ -401,7 +401,28 @@ The current page is a white pill with a coloured bar on its left. The ☰ button
 | `actions` | Buttons on the right of the title bar. |
 | `iconTone` | Colours the icon to show a state, e.g. `"text-red-500"` for failed. `iconSpin` makes it turn. |
 | `glass` | Makes only this card see-through. |
+| `state` | The [status corner](#status-corner): `"ok"`, `"warn"`, `"error"`, `"busy"` or `"stop"`. |
 | `overflow="visible"` | Lets a drop-down menu stick out of the card instead of being cut off. Under glass the card is lifted above the cards after it while the menu is open, so they do not cover it - when the menu is a `<details>`, or its button carries `aria-expanded="true"`. |
+
+#### Status corner
+
+**A thing's state at a glance:** a short coloured line along the card's upper-left corner that follows its rounding and fades out, with a soft glow in the corner. Set `state` on a `Card` or an `InfoTile`, or `data-oui-state` on any box with rounded corners.
+
+| `state` | Colour | For |
+|---|---|---|
+| `ok` (or `run`) | green | something that runs or protects: a running machine, a service, a firewall that is on |
+| `warn` (or `pause`) | amber | paused, or needs a look |
+| `error` | red | failed, or found something |
+| `busy` (or `start`) | blue, breathing | starting, stopping, working |
+| `stop` | grey | stopped, switched off |
+| none, or `""` | nothing | |
+
+```jsx
+<Card title="web-01" subtitle="2 vCPU · 4 GB" icon="monitor" state={vm.running ? 'ok' : 'stop'}>…</Card>
+<InfoTile label="Free memory" value="1.2 GB" state={free < 0.1 ? 'warn' : ''} />
+```
+
+Use green and grey only for things that run or protect. A reading with a plain "fine" (free memory, a temperature, a disk's health) sets no state while it is fine, so it only ever shows amber or red: a page full of green corners says nothing. Leave the corner off where the state is already plain to see, say a list row whose own switch or Start and Stop buttons tell it.
 
 ### TabbedCard
 
@@ -937,6 +958,7 @@ Headings, paragraphs, links, `code`, form fields, checkboxes and radio buttons a
 | `oui-card` › `oui-card-header`, `oui-card-body` | A card with a title bar. Add `oui-glass` for a see-through card. |
 | `oui-tile` › `oui-tile-label`, `oui-tile-value` | One fact in a grey box. |
 | `oui-stat` › `oui-stat-label`, `oui-stat-value` | A big number in a grey box. |
+| `data-oui-state="ok"` / `"warn"` / `"error"` / `"busy"` / `"stop"` | The [status corner](#status-corner) on a card, tile or figure. |
 | `oui-btn` + `oui-btn-primary` / `-outline` / `-success` / `-warning` / `-danger` / `-ghost` | Buttons. A plain `oui-btn` is the grey one, `-ghost` has no fill until hovered. Add `oui-btn-icon` for a square button with only an icon. |
 | `oui-badge` + `oui-badge-success` / `-warning` / `-error` / `-info` | Status words. |
 | `oui-chips` | Badges inside it join into one pill, for the figures of one thing. |
@@ -987,7 +1009,7 @@ The full example is [demo/plain.html](demo/plain.html).
         <div class="oui-brand"><span class="oui-logo">S</span><div><h2>Sample Shop</h2><p>Made with One UI</p></div></div>
     </header>
     <aside class="oui-sidebar">
-        <nav class="oui-nav">
+        <nav class="oui-nav">   <!-- "oui-nav oui-nav-corner": the current page gets a corner, not a bar -->
             <a href="#dashboard" aria-current="page"><svg>…</svg>Dashboard</a>
             <div class="oui-nav-section">Admin</div>
             <a href="#settings"><svg>…</svg>Settings</a>
@@ -1016,6 +1038,7 @@ A drag-and-drop designer for One UI, in the demo. Make your pages from One UI's 
 - **Build:** drag elements from the left onto the page (or click one to add it after what is picked), drag them around, and set them up on the right. Right-click anything on the page for its menu: add, cut, copy, paste, duplicate, move or delete. Pages come from templates (dashboard, settings, list) and get a page list down the left. Undo with Ctrl+Z, and see the page at desktop, tablet or phone width.
 - **The app's frame:** click the title bar for the app's settings: its name, logo letters and colour (picked from the swatches, and shown on the page at once), whether visitors may pick another colour, and what sits top right. That is a **user menu** as in [User menu](#user-menu) (the initials and name; opened, who is signed in, Appearance one step in, your entries and a red Sign out), a light and dark button, or nothing. Click the user menu to change who it shows and its entries; each entry opens a page or an address, says something, or calls the server and then goes on, as Sign out does. Who is signed in can come from the server too, say `/api/me` answering `{ "name", "tag", "subtitle" }`.
 - **Take it away:** **Download** saves the app as one file with One UI written into it, so it works wherever it is opened. **Code** shows the same file to copy, or only one page's markup to paste into a page of your own; **Preview** opens it in a new tab. The builder keeps your project in the browser, and **Open** loads a file it made back in.
+- **Status corner:** a card, a figure or a fact can carry a [status corner](#status-corner), set by hand or read from the server: the word it answers with (running, paused, failed, starting, stopped, or ok, warn, error, busy, stop) picks the colour. In **The app**, the page list can mark the current page with a corner instead of a bar.
 - **Link your backend:** set the server's address once (it is `API_BASE` in the file), then pick what reads from it or sends to it. A table, a figure or a progress bar reads JSON from its address when its page is shown, and again every few seconds if you ask; a form sends its fields as JSON and can fill them first; a button can call the server. Each address is an ordinary `data-` attribute on its element, and the file's script says what it does, so changing it later by hand is easy too. The **?** in the builder explains it with examples.
 
 | The file it makes | On a phone |

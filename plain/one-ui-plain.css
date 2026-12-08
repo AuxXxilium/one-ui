@@ -388,6 +388,50 @@
     color: var(--oui-text);
 }
 
+/* The status corner: a thing's state on its card, figure or fact. A line
+   along the box's upper-left corner that follows its rounding and fades out
+   along both edges, with a soft glow of the same colour in the corner.
+
+     data-oui-state="ok"     green: runs, or protects (also "run")
+     data-oui-state="warn"   amber: paused, or needs a look (also "pause")
+     data-oui-state="error"  red: failed, or found something
+     data-oui-state="busy"   blue, breathing: starting, working (also "start")
+     data-oui-state="stop"   grey: stopped, switched off
+     data-oui-state=""       nothing
+
+   Green and grey are for what runs or protects (a machine, a service, a
+   firewall). A reading with a plain "fine" (free memory, a temperature, a
+   disk's health) sets nothing while it is fine, so it only ever shows amber
+   or red: a page full of green says nothing. On a short box the line ends
+   halfway down its left side instead of running round its corner. */
+[data-oui-state] { position: relative; }
+[data-oui-state]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border-top: 3px solid var(--oui-state, #9ca3af);
+    border-left: 3px solid var(--oui-state, #9ca3af);
+    background: radial-gradient(16rem 8rem at 0 0, color-mix(in srgb, var(--oui-state, #9ca3af) 18%, transparent), transparent 75%);
+    -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    mask-composite: intersect;
+}
+[data-oui-state="ok"], [data-oui-state="run"] { --oui-state: #22c55e; }
+[data-oui-state="warn"], [data-oui-state="pause"] { --oui-state: #f59e0b; }
+[data-oui-state="error"] { --oui-state: #ef4444; }
+[data-oui-state="busy"], [data-oui-state="start"] { --oui-state: #3b82f6; }
+[data-oui-state="busy"]::after, [data-oui-state="start"]::after { animation: oui-state-breathe 1.8s ease-in-out infinite; }
+[data-oui-state="stop"] { --oui-state: #9ca3af; }
+.dark [data-oui-state="stop"] { --oui-state: #52525b; }
+[data-oui-state=""]::after { content: none; }
+@keyframes oui-state-breathe { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) {
+    [data-oui-state="busy"]::after, [data-oui-state="start"]::after { animation: none; }
+}
+
 /* ---------------------------------------------------------------- buttons
    No button has a border: each is a fill that steps darker on hover. */
 
@@ -1163,6 +1207,27 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 }
 .oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-600)); }
 .dark .oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-400)); }
+/* <nav class="oui-nav oui-nav-corner">: the current page marked by the
+   status corner's shape in the accent instead of the bar. */
+.oui-nav-corner a { position: relative; }
+.oui-nav-corner a[aria-current="page"] { box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.dark .oui-nav-corner a[aria-current="page"] { box-shadow: none; }
+.oui-nav-corner a[aria-current="page"]::after {
+    --oui-mark: rgb(var(--accent-500));
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border-top: 3px solid var(--oui-mark);
+    border-left: 3px solid var(--oui-mark);
+    background: radial-gradient(10rem 5rem at 0 0, color-mix(in srgb, var(--oui-mark) 22%, transparent), transparent 75%);
+    -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
+    mask-composite: intersect;
+}
+.dark .oui-nav-corner a[aria-current="page"]::after { --oui-mark: rgb(var(--accent-400)); }
 .oui-sidebar > .oui-credits { margin: 0; padding: 0.75rem 0.75rem 0; text-align: center; }
 
 .oui-main {

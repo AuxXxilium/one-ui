@@ -993,6 +993,16 @@ const Dialogs = ({ initial }) => {
           {!notes.length && <Button variant="secondary" size="xs" icon="refresh" onClick={() => setNotes(['info', 'success', 'warning', 'error'])}>Show them again</Button>}
         </div>
       </Card>
+      <Card title="Status corner" subtitle="A thing's state in the upper-left corner of its card or tile" icon="info" state="ok">
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
+          <InfoTile label='state="ok"' value="Running" mono={false} state="ok" />
+          <InfoTile label='state="warn"' value="Paused" mono={false} state="warn" />
+          <InfoTile label='state="error"' value="Failed" mono={false} state="error" />
+          <InfoTile label='state="busy"' value="Starting" mono={false} state="busy" />
+          <InfoTile label='state="stop"' value="Stopped" mono={false} state="stop" />
+          <InfoTile label="no state" value="A reading that is fine" mono={false} />
+        </div>
+      </Card>
 
       <Modal isOpen={open === 'info'} onClose={() => setOpen(null)} title={proj}>
         <div className="grid gap-3 sm:grid-cols-2">

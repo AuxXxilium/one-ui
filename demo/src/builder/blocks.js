@@ -77,6 +77,37 @@ const readAttrs = (p) => ({
   'data-refresh': (p.source && p.refresh) || null,
 });
 
+// The status corner on a card, a figure or a fact (data-oui-state): fixed, or
+// a word the server answers with, which the file's script turns into a
+// colour (STATES in runtime.js).
+const STATE_CHOICES = [
+  ['', 'None'], ['ok', 'Green (runs, protects)'], ['warn', 'Amber (needs a look)'], ['error', 'Red (failed)'],
+  ['busy', 'Blue, breathing (busy)'], ['stop', 'Grey (stopped)'], ['server', 'From the server'],
+];
+const stateFields = (sourcePlaceholder = '/api/status') => [
+  choose('state', 'Status corner', STATE_CHOICES, {
+    hint: 'A coloured line in the upper-left corner. Green and grey are for something that runs or protects; a reading that is fine gets none, so it only ever turns amber or red.',
+  }),
+  text('stateSource', 'Status from', {
+    group: 'backend',
+    placeholder: sourcePlaceholder,
+    show: (p) => p.state === 'server',
+    hint: 'An address that answers with JSON. Words like running, paused, failed, starting or stopped colour the corner; anything else shows none.',
+  }),
+  text('stateField', 'Field of the status', { group: 'backend', placeholder: 'state', show: (p) => p.state === 'server' && p.stateSource }),
+  choose('stateRefresh', 'Read the status again', [
+    ['', 'No, once per visit'], ['5', 'Every 5 seconds'], ['30', 'Every 30 seconds'], ['60', 'Every minute'], ['300', 'Every 5 minutes'],
+  ], { group: 'backend', show: (p) => p.state === 'server' && p.stateSource }),
+];
+const stateAttrs = (p) => (p.state === 'server'
+  ? {
+    'data-oui-state': '',
+    'data-state-source': p.stateSource || null,
+    'data-state-field': (p.stateSource && p.stateField) || null,
+    'data-state-refresh': (p.stateSource && p.stateRefresh) || null,
+  }
+  : { 'data-oui-state': p.state || null });
+
 const TONES = [['info', 'Accent (information)'], ['success', 'Green (done, fine)'], ['warning', 'Amber (needs a look)'], ['error', 'Red (failed)']];
 
 const ROW_SLOTS = ['button', 'badge', 'segmented'];
@@ -114,13 +145,13 @@ export const BLOCKS = {
     hint: 'A box with a title band, for anything',
     props: { title: 'Card title', subtitle: '', glass: false },
     slots: { body: { empty: 'Drop elements in the card' }, actions: { optional: true, accepts: ROW_SLOTS, empty: 'Buttons' } },
-    fields: [text('title', 'Title'), text('subtitle', 'Line under it'), toggle('glass', 'Always glass', { hint: 'See-through even when the app is solid.' })],
+    fields: [text('title', 'Title'), text('subtitle', 'Line under it'), toggle('glass', 'Always glass', { hint: 'See-through even when the app is solid.' }), ...stateFields()],
     render: (p, c) => {
       const actions = c.slot('actions', 'div', { class: 'oui-row' });
       const head = (p.title || p.subtitle || actions) && el('div', { class: 'oui-card-header' },
         el('div', null, p.title && el('h3', null, p.title), p.subtitle && el('p', null, p.subtitle)),
         actions);
-      return el('section', c.attrs({ class: p.glass ? 'oui-card oui-glass' : 'oui-card' }),
+      return el('section', c.attrs({ class: p.glass ? 'oui-card oui-glass' : 'oui-card', ...stateAttrs(p) }),
         head,
         c.slot('body', 'div', { class: 'oui-card-body oui-stack' }));
     },
@@ -229,8 +260,8 @@ export const BLOCKS = {
     label: 'Figure', icon: 'trend', group: 'Data',
     hint: 'A headline number in a box',
     props: { label: 'Orders today', value: '128' },
-    fields: [text('label', 'Label'), text('value', 'Value'), ...readFields('Which field holds the figure, a.b for one inside another.', 'orders.today')],
-    render: (p, c) => el('div', c.attrs({ class: 'oui-stat', ...readAttrs(p) }),
+    fields: [text('label', 'Label'), text('value', 'Value'), ...readFields('Which field holds the figure, a.b for one inside another.', 'orders.today'), ...stateFields()],
+    render: (p, c) => el('div', c.attrs({ class: 'oui-stat', ...readAttrs(p), ...stateAttrs(p) }),
       el('div', { class: 'oui-stat-label' }, p.label),
       el('div', { class: 'oui-stat-value' }, p.value)),
   },
@@ -238,8 +269,8 @@ export const BLOCKS = {
     label: 'Fact', icon: 'package', group: 'Data',
     hint: 'One value with a small label',
     props: { label: 'Order', value: 'ORD-10442' },
-    fields: [text('label', 'Label'), text('value', 'Value'), ...readFields('Which field holds the value, a.b for one inside another.', 'id')],
-    render: (p, c) => el('div', c.attrs({ class: 'oui-tile', ...readAttrs(p) }),
+    fields: [text('label', 'Label'), text('value', 'Value'), ...readFields('Which field holds the value, a.b for one inside another.', 'id'), ...stateFields()],
+    render: (p, c) => el('div', c.attrs({ class: 'oui-tile', ...readAttrs(p), ...stateAttrs(p) }),
       el('div', { class: 'oui-tile-label' }, p.label),
       el('div', { class: 'oui-tile-value' }, p.value)),
   },

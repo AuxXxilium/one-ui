@@ -146,7 +146,9 @@ const Fields = ({ fields, values, onChange, pages }) => fields
 export const BlockPanel = ({ block, pages, onProp, onParent, onUp, onDown, onCopy, onDelete }) => {
   const def = BLOCKS[block.type];
   const own = def.fields.filter((f) => f.group !== 'backend');
-  const backend = def.fields.filter((f) => f.group === 'backend');
+  // A Backend heading only over fields it shows: a card's status corner
+  // asks for an address only when it comes from the server.
+  const backend = def.fields.filter((f) => f.group === 'backend' && (!f.show || f.show(block.props)));
   return (
     <Fragment>
       <Section
@@ -213,6 +215,7 @@ export const AppPanel = ({ project, onApp, onUser, onRestart }) => (
         { key: 'colours', label: 'Visitors can pick another colour', type: 'toggle', hint: 'In the appearance choices, kept in their browser. Off: the app is always in this colour.' },
         { key: 'top', label: 'Top right', type: 'select', options: [['user', 'A user menu'], ['look', 'A light and dark button'], ['none', 'Nothing']], hint: 'The user menu holds the appearance choices too, one step in.' },
         { key: 'nav', label: 'Page list', type: 'select', options: [['auto', 'When there is more than one page'], ['always', 'Always'], ['never', 'Never']] },
+        { key: 'mark', label: 'Current page marked by', type: 'select', options: [['bar', 'A bar down its left edge'], ['corner', 'A corner in the colour']], show: (p) => p.nav !== 'never' },
         { key: 'api', label: 'Server address', type: 'text', placeholder: 'Empty: the server the page is on', hint: 'Put before every address that starts with /. API_BASE in the file.' },
       ]}
       values={project}

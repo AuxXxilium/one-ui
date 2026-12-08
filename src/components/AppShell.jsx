@@ -145,6 +145,8 @@ const MenuButton = ({ nav, open, onClick, buttonRef }) => {
 //                           tone? }] } - tone 'danger' for Sign out
 //   nav, active, onSelect   the Sidebar's items (with their badge bubbles)
 //                           and the current page
+//   navMark                 how the Sidebar marks the current page: 'bar'
+//                           (the default) or 'corner'
 //   credits                 the One UI credit at the foot of the sidebar, or
 //                           of the page on a phone; on by default, see
 //                           NOTICE before turning it off
@@ -166,7 +168,7 @@ const MenuButton = ({ nav, open, onClick, buttonRef }) => {
 //   desktop                 more options for the Desktop: storageKey,
 //                           defaultIcons, onHelp, onClockSettings, text …
 const AppShell = ({
-  logo, title, subtitle, actions, theme, account, nav = [], active, onSelect, credits = true, overlays = true, mediaText,
+  logo, title, subtitle, actions, theme, account, nav = [], active, onSelect, navMark = 'bar', credits = true, overlays = true, mediaText,
   wallpaper, layout, renderPage, desktop, children,
 }) => {
   const wide = useWide();
@@ -250,7 +252,7 @@ const AppShell = ({
         />
         <div className="flex flex-1 overflow-hidden min-h-0">
           {nav.length > 0 && (
-            <Sidebar items={nav} active={active} onSelect={onSelect} open={sidebarOpen} footer={credits ? <Credits compact /> : null} />
+            <Sidebar items={nav} active={active} onSelect={onSelect} mark={navMark} open={sidebarOpen} footer={credits ? <Credits compact /> : null} />
           )}
           <main className="flex-1 min-w-0 overflow-auto p-4 sm:p-6 sm:pl-3">
             {children}

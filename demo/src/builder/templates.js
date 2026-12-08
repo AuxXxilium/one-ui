@@ -132,6 +132,7 @@ export const newUserMenu = (settingsPage = '') => ({
 export const withDefaults = (p) => ({
   top: 'look',
   colours: true,
+  mark: 'bar',
   ...p,
   user: p.user || newUserMenu((p.pages.find((x) => /setting/i.test(x.title)) || {}).id || ''),
 });
@@ -148,6 +149,7 @@ export const starterProject = () => {
     top: 'user',
     user: newUserMenu(pages[2].id),
     nav: 'auto',
+    mark: 'bar',
     api: '',
     pages,
   };

@@ -193,6 +193,7 @@ const HelpDialog = ({ open, onClose }) => (
           <li>a figure with <Code>/api/stats</Code> and field <Code>orders.today</Code> shows <Code>{'{ "orders": { "today": 128 } }'}</Code> as 128</li>
           <li>a table takes a list of objects, <Code>{'[{ "id": "ORD-1", "status": "Paid" }]'}</Code>, each column by its field; a badge column colours words like Paid, Pending and Failed</li>
           <li>a progress bar takes 0 to 1, or a percent</li>
+          <li>a status corner (on a card, figure or fact, <b>Status corner</b> set to From the server) takes a word: <Code>{'{ "state": "running" }'}</Code> turns it green; paused amber, failed red, starting blue, stopped grey, anything else shows none</li>
         </ul>
       </div>
       <div>
