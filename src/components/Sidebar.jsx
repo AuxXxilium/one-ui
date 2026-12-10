@@ -88,7 +88,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
 
   const itemClass = (isActive) => `group w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors duration-150 ${
     isActive
-      ? `panel relative ring-1 ring-black/5 dark:ring-transparent shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] ${mark === 'corner' ? 'nav-corner' : BAR}`
+      ? `panel relative shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] ${mark === 'corner' ? 'nav-corner' : BAR}`
       : 'hover:bg-white/60 dark:hover:bg-white/5'
   } ${open ? '' : 'justify-center'}`;
 

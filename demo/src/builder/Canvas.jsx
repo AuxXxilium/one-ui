@@ -367,7 +367,7 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
         srcDoc={FRAME}
         sandbox="allow-same-origin allow-scripts"
         onLoad={onLoad}
-        className={`absolute top-0 border-0 bg-transparent ${framed ? 'rounded-2xl shadow-xl ring-1 ring-black/10' : 'rounded-2xl'}`}
+        className={`absolute top-0 border-0 bg-transparent ${framed ? 'rounded-2xl shadow-xl' : 'rounded-2xl'}`}
         style={{
           width: `${width}px`,
           height: `${box.h / scale}px`,

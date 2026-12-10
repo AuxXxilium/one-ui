@@ -46,6 +46,10 @@ export const ICONS = {
   maximize: <rect x="5" y="5" width="14" height="14" rx="2" />,
   restoreWindow: <Fragment><rect x="4" y="8" width="12" height="12" rx="2" /><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2" /></Fragment>,
   apps: <Fragment><rect x="4" y="4" width="4" height="4" rx="1" /><rect x="10" y="4" width="4" height="4" rx="1" /><rect x="16" y="4" width="4" height="4" rx="1" /><rect x="4" y="10" width="4" height="4" rx="1" /><rect x="10" y="10" width="4" height="4" rx="1" /><rect x="16" y="10" width="4" height="4" rx="1" /><rect x="4" y="16" width="4" height="4" rx="1" /><rect x="10" y="16" width="4" height="4" rx="1" /><rect x="16" y="16" width="4" height="4" rx="1" /></Fragment>,
+  // The sidebar's two widths, as Ignis draws them: the names column, and
+  // only the icon rail. AppShell's sidebar button shows the one a click gives.
+  sidebarText: <Fragment><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M11 4v16" /><path d="M5.5 8.5h3M5.5 12h3M5.5 15.5h3" /></Fragment>,
+  sidebarIcons: <Fragment><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v16" /><path d="M5.5 8.5h.01M5.5 12h.01M5.5 15.5h.01" /></Fragment>,
   layoutSidebar: <Fragment><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></Fragment>,
   layoutDesktop: <Fragment><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 8h18" /><rect x="6" y="11" width="8" height="6" rx="1" /></Fragment>,
   showDesktop: <Fragment><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 16h18" /></Fragment>,
@@ -162,7 +166,7 @@ export const Icon = ({ icon, size = 16, className }) => (
 // picked, unless the caller passes a tone - red for failed, green for done -
 // and spin is for a job still running.
 export const IconTile = ({ icon, tone = 'text-gray-800 dark:text-gray-300', spin = false, className = '' }) => (
-  <span className={`w-9 h-9 shrink-0 rounded-xl bg-white dark:bg-gray-700/70 shadow-xs ring-1 ring-black/5 dark:ring-transparent flex items-center justify-center ${tone} ${className}`}>
+  <span className={`w-9 h-9 shrink-0 rounded-xl bg-white dark:bg-gray-700/70 shadow-xs flex items-center justify-center ${tone} ${className}`}>
     <Icon icon={icon} size={18} className={spin ? 'animate-spin' : undefined} />
   </span>
 );

@@ -75,7 +75,7 @@ const AccountMenu = ({ account, theme }) => {
         <Icon icon="chevronDown" size={14} className="hidden sm:block text-gray-400 shrink-0" />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl panel panel-menu shadow-xl ring-1 ring-black/5 dark:ring-transparent p-1.5 z-40" role="menu">
+        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl panel panel-menu shadow-xl p-1.5 z-40" role="menu">
           <div className="p-2.5 mb-1.5 rounded-lg bg-linear-to-br from-blue-500/15 to-transparent dark:from-blue-400/15">
             <div className="flex items-center gap-3">
               <span className={`${avatar} w-10 h-10 text-sm shadow-sm`}>{letters}</span>

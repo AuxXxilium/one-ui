@@ -77,7 +77,7 @@ const PageMenu = ({ nav, active, onSelect, onClose, panelRef }) => {
       ref={panelRef}
       role="menu"
       aria-label="Pages"
-      className="fixed z-40 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl panel panel-menu shadow-2xl ring-1 ring-black/5 dark:ring-transparent p-2 origin-bottom-right"
+      className="fixed z-40 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl panel panel-menu shadow-2xl p-2 origin-bottom-right"
     >
       {loose.map(item)}
       {sections.map((s) => (
@@ -106,7 +106,7 @@ const MenuButton = ({ nav, open, onClick, buttonRef }) => {
       aria-label={open ? 'Close the menu' : 'Open the menu'}
       aria-expanded={open}
       title={title || undefined}
-      className="fixed z-40 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] w-14 h-14 rounded-full flex items-center justify-center bg-blue-500 text-on-accent shadow-lg shadow-black/25 ring-1 ring-black/10 active:scale-95 transition-transform"
+      className="fixed z-40 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] w-14 h-14 rounded-full flex items-center justify-center bg-blue-500 text-on-accent shadow-lg shadow-black/25 active:scale-95 transition-transform"
     >
       <Icon icon={open ? 'close' : 'menu'} size={24} />
       {!open && count > 0 && (
@@ -243,10 +243,13 @@ const AppShell = ({
               type="button"
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-2 -ml-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
-              aria-label="Toggle sidebar"
+              aria-label={sidebarOpen ? 'Sidebar with icons only' : 'Sidebar with names'}
+              title={sidebarOpen ? 'Sidebar with icons only' : 'Sidebar with names'}
               aria-expanded={sidebarOpen}
             >
-              <Icon icon="menu" size={22} />
+              {/* Ignis's sidebar glyphs rather than a hamburger: the width a
+                  click gives, the icon rail or the names column. */}
+              <Icon icon={sidebarOpen ? 'sidebarIcons' : 'sidebarText'} size={20} />
             </button>
           )}
         />

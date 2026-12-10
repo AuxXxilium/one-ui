@@ -39,7 +39,7 @@ const WallpaperTile = ({ label, active, onClick, className = '', style }) => (
       className={`aspect-[16/10] w-full rounded-lg bg-cover bg-center ${className} ${
         active
           ? 'ring-2 ring-blue-600 dark:ring-blue-400 ring-offset-1 ring-offset-white dark:ring-offset-zinc-800'
-          : 'ring-1 ring-black/10 dark:ring-white/15 hover:ring-black/25 dark:hover:ring-white/30'
+          : 'hover:ring-2 hover:ring-black/20 dark:hover:ring-white/30'
       }`}
       style={style}
     />
@@ -195,7 +195,7 @@ const AppearanceMenu = (theme) => {
 
       {open && (
         <div
-          className={`absolute right-0 mt-2 min-w-[200px] ${theme.wallpaper ? 'w-64' : ''} max-w-[calc(100vw-2rem)] grid gap-1.5 rounded-xl panel panel-menu shadow-xl ring-1 ring-black/5 dark:ring-transparent p-2 z-50`}
+          className={`absolute right-0 mt-2 min-w-[200px] ${theme.wallpaper ? 'w-64' : ''} max-w-[calc(100vw-2rem)] grid gap-1.5 rounded-xl panel panel-menu shadow-xl p-2 z-50`}
           role="dialog"
           aria-label="Appearance"
         >

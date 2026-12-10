@@ -277,6 +277,24 @@ main select { max-width: 100%; }
     background-color: rgb(39 39 42 / 0.3);
   }
 
+  /* A dialog is the other way round (Ignis 650d8db8, the Arc apps): it sits
+     over the dimmed, blurred page (Modal's backdrop), not over the wash, and
+     at the cards' fill it came out a translucent grey the page showed
+     through, its text washed out and its footer a grey band of its own. It
+     keeps the glass, much denser - near-white in light mode, zinc/85 in
+     dark - and its footer is a tint of it (bg-black/[0.04],
+     dark:bg-white/[0.04]), so the two read as one surface in glass and solid
+     alike. Modal puts .panel-dialog beside .panel. */
+  .glass .panel.panel-dialog::before,
+  .panel.panel-glass.panel-dialog::before {
+    background-color: rgb(255 255 255 / 0.94);
+  }
+
+  .dark.glass .panel.panel-dialog::before,
+  .dark .panel.panel-glass.panel-dialog::before {
+    background-color: rgb(39 39 42 / 0.85);
+  }
+
   /* isolation makes every glass box its own stacking context, so a
      drop-down's z-index only ranks it among its own card's content: the next
      card down comes later in the page and paints over the menu. The card

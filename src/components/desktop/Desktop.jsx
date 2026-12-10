@@ -549,7 +549,7 @@ const Desktop = ({
               It holds no menus, so the blur can sit on the box. Bottom middle:
               the corners are where a widget or the music player sit. */}
           {footer && (
-            <div className="absolute left-1/2 -translate-x-1/2 bottom-3 whitespace-nowrap px-2.5 py-1 rounded-lg bg-white/85 dark:bg-zinc-900/80 backdrop-blur-md shadow-sm ring-1 ring-black/5 dark:ring-transparent text-xs text-gray-600 dark:text-gray-300">
+            <div className="absolute left-1/2 -translate-x-1/2 bottom-3 whitespace-nowrap px-2.5 py-1 rounded-lg bg-white/85 dark:bg-zinc-900/80 backdrop-blur-md shadow-sm text-xs text-gray-600 dark:text-gray-300">
               {footer}
             </div>
           )}

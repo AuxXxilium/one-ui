@@ -229,7 +229,7 @@ const Window = ({
       onPointerDownCapture={onFocus}
       onWheel={onFrameWheel}
       className={`absolute flex flex-col overflow-clip oui-win ${square ? '' : 'rounded-2xl'} ${
-        focused ? 'shadow-2xl ring-1 ring-black/10 dark:ring-transparent' : 'shadow-xl ring-1 ring-black/5 dark:ring-transparent'
+        focused ? 'shadow-2xl' : 'shadow-xl'
       }`}
     >
       <header

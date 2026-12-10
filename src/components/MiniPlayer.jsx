@@ -64,7 +64,7 @@ const MiniPlayer = ({ text, className = '' }) => {
   return (
     <div
       // On a phone it leaves room for AppShell's round menu button on the right.
-      className={`fixed left-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 w-[min(24rem,calc(100vw-6.5rem))] md:w-[min(24rem,calc(100vw-2rem))] rounded-2xl shadow-xl panel panel-menu ring-1 ring-black/5 dark:ring-transparent p-3 transition-[left] duration-300 ${className}`}
+      className={`fixed left-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 w-[min(24rem,calc(100vw-6.5rem))] md:w-[min(24rem,calc(100vw-2rem))] rounded-2xl shadow-xl panel panel-menu p-3 transition-[left] duration-300 ${className}`}
       role="region"
       aria-label={w.player}
     >

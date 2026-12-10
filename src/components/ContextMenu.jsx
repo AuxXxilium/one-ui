@@ -33,7 +33,7 @@ import { Icon } from '../icons';
 // .panel-menu, so under glass it is the clearer glass of a menu. Menus fit
 // their entries, between 11rem and 18rem, rather than cut a long one short.
 
-const PANEL = 'rounded-xl panel panel-menu shadow-xl ring-1 ring-black/5 dark:ring-transparent p-1';
+const PANEL = 'rounded-xl panel panel-menu shadow-xl p-1';
 const WIDTH = 'min-w-44 w-max max-w-72';
 
 const rowClass = (item, open) => `flex w-full items-center gap-2.5 text-left px-2.5 py-1.5 rounded-lg text-sm transition-colors focus:outline-hidden enabled:hover:bg-black/5 enabled:focus:bg-black/5 dark:enabled:hover:bg-white/10 dark:enabled:focus:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed ${

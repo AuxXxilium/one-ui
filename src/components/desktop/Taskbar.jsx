@@ -67,7 +67,7 @@ const Launcher = ({ apps, text, onOpen, onContextMenu, appMenu, onClose, footer 
   );
 
   return (
-    <div className="absolute left-2 top-full mt-2 w-[min(36rem,calc(100vw-1.5rem))] rounded-2xl panel panel-menu shadow-2xl ring-1 ring-black/5 dark:ring-transparent p-3 z-50">
+    <div className="absolute left-2 top-full mt-2 w-[min(36rem,calc(100vw-1.5rem))] rounded-2xl panel panel-menu shadow-2xl p-3 z-50">
       <div className="relative mb-2">
         <Icon icon="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
         <input
@@ -135,7 +135,7 @@ const ClockPanel = ({ now, text, onSettings }) => {
   const thisMonth = month.getFullYear() === now.getFullYear() && month.getMonth() === now.getMonth();
   const title = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   return (
-    <div className="absolute right-2 top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl panel panel-menu shadow-2xl ring-1 ring-black/5 dark:ring-transparent p-4 z-50">
+    <div className="absolute right-2 top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl panel panel-menu shadow-2xl p-4 z-50">
       <p className="text-3xl font-semibold tabular-nums text-gray-900 dark:text-white">
         {now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
       </p>
@@ -304,7 +304,7 @@ const Taskbar = ({
               title={`${app.label} - ${text.middleClick}`}
               className={`relative flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-lg shrink-0 text-sm transition-colors ${
                 front
-                  ? 'panel shadow-sm ring-1 ring-black/5 dark:ring-transparent text-gray-900 dark:text-white'
+                  ? 'panel shadow-sm text-gray-900 dark:text-white'
                   : w.min
                     ? 'text-gray-500 dark:text-gray-400 hover:bg-black/5 dark:hover:bg-white/10'
                     : 'text-gray-700 dark:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10'
