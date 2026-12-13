@@ -311,7 +311,7 @@ For an app people sign in to. The top right shows the user's initials on a colou
 
 - a card with the circle, the name, a `tag` (such as Admin), a `subtitle` (such as the e-mail address) and, as `extra`, anything else you want there, such as a level or how much storage is used,
 - **Appearance**, showing the colour in use. It turns the menu into the light/dark, solid/glass and colour settings, with a ‹ back to the menu,
-- your own entries, each `{ label, icon, onClick }`,
+- your own entries, each `{ label, icon, onClick }`, with an optional `count` (a number waiting there, such as open reports) as a red pill at its end,
 - entries with `tone: 'danger'`, such as Sign out, last and in red.
 
 ```jsx
@@ -330,7 +330,7 @@ const account = {
 <AppShell title="My App" theme={useTheme()} nav={NAV} active={page} onSelect={setPage} account={account}>
 ```
 
-Only `name` is needed. `initials` overrides the letters in the circle (normally the first letters of the first and last name) and `label` the button's name for screen readers ("Account").
+Only `name` is needed. `badge` is a number on the circle, such as open reports, so it shows before the menu is opened; give the entry it belongs to the same `count`. `initials` overrides the letters in the circle (normally the first letters of the first and last name) and `label` the button's name for screen readers ("Account").
 
 | The menu | Appearance, from the menu | Dark, amber |
 |---|---|---|

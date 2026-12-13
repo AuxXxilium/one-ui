@@ -27,6 +27,10 @@ const initials = (name) => {
 
 const avatar = 'shrink-0 rounded-full bg-linear-to-br from-blue-400 to-blue-600 text-on-accent font-bold flex items-center justify-center';
 
+// count: a number waiting behind the entry (open reports, say), as a red
+// pill at its end; 0 or none shows nothing.
+const Count = ({ n }) => (n > 0 ? <span className="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold leading-5 text-center shrink-0">{n > 99 ? '99+' : n}</span> : null);
+
 const MenuItem = ({ icon, tone, onClick, children }) => (
   <button
     type="button"
@@ -49,6 +53,9 @@ const MenuItem = ({ icon, tone, onClick, children }) => (
 // then the app's own entries. Entries with tone 'danger' (Sign out) come
 // last, set apart in red. `t` translates its own words (Appearance and
 // the choices), as the app's i18n does; without one they are English.
+// account.badge is a number shown on the disc (what waits for this person,
+// such as open reports); an entry's `count` shows beside that entry, so the
+// menu says where it waits.
 const AccountMenu = ({ account, theme, t = (x) => x }) => {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState('main'); // 'main', or 'look' for the appearance choices
@@ -68,10 +75,17 @@ const AccountMenu = ({ account, theme, t = (x) => x }) => {
         onClick={() => { setView('main'); setOpen(!open); }}
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label={account.label || 'Account'}
+        aria-label={(account.label || 'Account') + (account.badge > 0 ? ` (${account.badge})` : '')}
         className="flex items-center gap-2 pl-1 pr-1 sm:pr-2 py-1 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
       >
-        <span className={`${avatar} w-8 h-8 text-xs`}>{letters}</span>
+        <span className="relative shrink-0">
+          <span className={`${avatar} w-8 h-8 text-xs`}>{letters}</span>
+          {account.badge > 0 && (
+            <span className="absolute -top-1 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-4 text-center ring-2 ring-white dark:ring-gray-900">
+              {account.badge > 99 ? '99+' : account.badge}
+            </span>
+          )}
+        </span>
         <span className="hidden sm:block text-sm font-medium text-gray-800 dark:text-white max-w-32 truncate">{account.name}</span>
         <Icon icon="chevronDown" size={14} className="hidden sm:block text-gray-400 shrink-0" />
       </button>
@@ -115,7 +129,7 @@ const AccountMenu = ({ account, theme, t = (x) => x }) => {
                 </MenuItem>
               )}
               {theme && plain.length > 0 && rule}
-              {plain.map((it) => <MenuItem key={it.label} icon={it.icon} onClick={pick(it)}>{it.label}</MenuItem>)}
+              {plain.map((it) => <MenuItem key={it.label} icon={it.icon} onClick={pick(it)}><span className="flex-1">{it.label}</span><Count n={it.count} /></MenuItem>)}
               {danger.length > 0 && (theme || plain.length > 0) && rule}
               {danger.map((it) => <MenuItem key={it.label} icon={it.icon} tone="danger" onClick={pick(it)}>{it.label}</MenuItem>)}
             </Fragment>
