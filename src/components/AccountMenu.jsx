@@ -47,8 +47,9 @@ const MenuItem = ({ icon, tone, onClick, children }) => (
 // anything the app adds (a level, a quota) - then, with a theme, an
 // Appearance row that turns the menu into the appearance choices and back,
 // then the app's own entries. Entries with tone 'danger' (Sign out) come
-// last, set apart in red.
-const AccountMenu = ({ account, theme }) => {
+// last, set apart in red. `t` translates its own words (Appearance and
+// the choices), as the app's i18n does; without one they are English.
+const AccountMenu = ({ account, theme, t = (x) => x }) => {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState('main'); // 'main', or 'look' for the appearance choices
   const wrap = useRef(null);
@@ -92,23 +93,23 @@ const AccountMenu = ({ account, theme }) => {
             {account.extra && <div className="mt-3">{account.extra}</div>}
           </div>
           {view === 'look' && theme ? (
-            <div className="grid gap-1.5" role="group" aria-label="Appearance">
+            <div className="grid gap-1.5" role="group" aria-label={t('Appearance')}>
               <button
                 type="button"
                 onClick={() => setView('main')}
                 className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-left text-gray-800 dark:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
               >
-                <Icon icon="chevronLeft" size={16} className="text-gray-400" />Appearance
+                <Icon icon="chevronLeft" size={16} className="text-gray-400" />{t('Appearance')}
               </button>
               <div className="px-2.5 pb-1 grid gap-1.5">
-                <AppearancePanel {...theme} onDone={() => setOpen(false)} />
+                <AppearancePanel {...theme} t={t} onDone={() => setOpen(false)} />
               </div>
             </div>
           ) : (
             <Fragment>
               {theme && (
                 <MenuItem icon={theme.dark ? 'moon' : 'sun'} onClick={() => setView('look')}>
-                  <span className="flex-1">Appearance</span>
+                  <span className="flex-1">{t('Appearance')}</span>
                   {swatch && <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: swatchOf(swatch) }} />}
                   <Icon icon="chevronRight" size={14} className="text-gray-400" />
                 </MenuItem>
