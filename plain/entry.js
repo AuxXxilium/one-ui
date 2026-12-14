@@ -13,12 +13,15 @@
 // picked elsewhere on the site; data-default-accent is only for a first visit.
 // All the data- attributes are optional. window.OneUI lets the page change
 // the look itself: OneUI.setDark(true), OneUI.setAccent('amber'),
-// OneUI.setGlass(true) - and confirm something: OneUI.toast('Saved.').
+// OneUI.setGlass(true) - confirm something: OneUI.toast('Saved.') - and ask
+// first: await OneUI.confirm('Delete this?').
 import {
   ACCENT_PRESETS, applyAccent, applyDark, applyGlass, readStoredAccent, readStoredDark, readStoredGlass, storeValue,
 } from '../src/theme';
 import { toast, dismissToast, subscribeToasts } from '../src/toast';
 import { watchSliders } from './sliders';
+import { watchTabs } from './tabs';
+import { confirmDialog } from './dialog';
 
 const opts = (document.currentScript && document.currentScript.dataset) || {};
 const ACCENT_KEY = opts.accentKey || 'accentColor';
@@ -84,10 +87,15 @@ subscribeToasts(drawToasts);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => watchSliders(document));
 else watchSliders(document);
 
+// Page tabs (tabs.js): one listener on the document, for tabs now and later.
+watchTabs(document);
+
 window.OneUI = {
   presets: ACCENT_PRESETS,
   // OneUI.toast('Saved.') or OneUI.toast('Synced', 'info').
   toast,
+  // await OneUI.confirm('Delete this?', { ok: 'Delete', danger: true }): true or false.
+  confirm: confirmDialog,
   setDark(on) { picked.dark = !!on; storeValue(DARK_KEY, !!on); applyAll(); },
   setAccent(id) { picked.accent = ACCENT_PRESETS.some((p) => p.id === id) ? id : DEFAULT; storeValue(ACCENT_KEY, id); applyAll(); },
   setGlass(on) { picked.glass = !!on; storeValue(GLASS_KEY, !!on); applyAll(); },

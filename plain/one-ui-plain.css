@@ -533,6 +533,65 @@
 }
 .dark .oui-segmented > button[aria-selected="true"] { background: #3f3f46; }
 
+/* The views of one page across the top, as PageTabs draws them: they share
+   the width, and where they do not fit in one row they go on in a second,
+   every name whole. The open one on white with the accent line along its
+   foot. A <button role="tab"> for each, aria-controls naming its panel;
+   one-ui-plain.js switches them (and Left/Right from the keyboard).
+
+   <div class="oui-tabs" role="tablist">
+       <button type="button" role="tab" aria-selected="true" aria-controls="t-sum"><svg>…</svg>Summary</button>
+       <button type="button" role="tab" aria-selected="false" aria-controls="t-files">Files<span class="oui-tab-count">12</span></button>
+   </div>
+   <div class="oui-tab-panel" role="tabpanel" id="t-sum">…</div>
+   <div class="oui-tab-panel" role="tabpanel" id="t-files" hidden>…</div> */
+.oui-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: rgb(228 228 231 / 0.5);
+}
+.dark .oui-tabs { background: rgb(24 24 27 / 0.3); }
+.oui-tabs > button {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--oui-text-2);
+    background: none;
+    cursor: pointer;
+    transition: background-color 150ms;
+}
+.oui-tabs > button:hover { background: rgb(255 255 255 / 0.6); }
+.dark .oui-tabs > button:hover { background: rgb(255 255 255 / 0.05); }
+.oui-tabs > button:focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: -2px; }
+.oui-tabs > button > svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.oui-tabs > button[aria-selected="true"] { color: rgb(var(--accent-700)); background: #fff; }
+.dark .oui-tabs > button[aria-selected="true"] { color: rgb(var(--accent-300)); background: #27272a; }
+.oui-tabs > button[aria-selected="true"]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgb(var(--accent-500));
+}
+.dark .oui-tabs > button[aria-selected="true"]::after { background: rgb(var(--accent-400)); }
+.oui-tab-count { font-size: 0.75rem; font-weight: 400; color: #a1a1aa; font-variant-numeric: tabular-nums; }
+.oui-tab-panel { margin-top: 1rem; }
+.oui-tab-panel[hidden] { display: none; }
+
 /* An on/off switch: a checkbox with the class. */
 .oui-switch {
     appearance: none;
@@ -819,6 +878,51 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
     background: rgb(var(--accent-500));
 }
 
+/* A share of a fixed whole as a dial, as Ring draws it: green below 70,
+   amber to 90, red above (oui-ring-warn, oui-ring-error), or the accent
+   (oui-ring-accent) where a high figure is no warning. --p is the percent;
+   with no figure, leave --p out and write a dash.
+
+   <div class="oui-ring" style="--p: 64">
+       <span class="oui-ring-dial">64%</span>
+       <span class="oui-ring-label">CPU</span>
+   </div> */
+.oui-ring {
+    --oui-ring: #22c55e;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    vertical-align: top;
+}
+.oui-ring-warn { --oui-ring: #f59e0b; }
+.oui-ring-error { --oui-ring: #ef4444; }
+.oui-ring-accent { --oui-ring: rgb(var(--accent-500)); }
+.oui-ring-dial {
+    position: relative;
+    width: 3.5rem;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--oui-text-2);
+}
+.oui-ring-dial::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: conic-gradient(var(--oui-ring) calc(min(var(--p, 0), 100) * 1%), rgb(0 0 0 / 0.1) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+}
+.dark .oui-ring-dial::before { background: conic-gradient(var(--oui-ring) calc(min(var(--p, 0), 100) * 1%), rgb(255 255 255 / 0.1) 0); }
+.oui-ring-label { margin-top: 0.25rem; max-width: 100%; font-size: 11px; color: var(--oui-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oui-ring-sub { max-width: 100%; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--oui-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ---------------------------------------------------------------- tables */
 
 .oui-table {
@@ -903,6 +1007,41 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
     from { opacity: 0; transform: translateY(0.5rem); }
     to { opacity: 1; transform: none; }
 }
+
+/* ---------------------------------------------------------------- dialogs
+   A question to say yes to, as Modal asks it: one readable surface (near
+   white in light mode, also under glass), the title, the words and the
+   buttons on the right. OneUI.confirm('Delete this?') opens one and answers
+   true or false; a <dialog class="oui-dialog"> of your own works the same:
+   <dialog class="oui-dialog"><h2>…</h2><p>…</p>
+   <div class="oui-dialog-actions"><button class="oui-btn">Cancel</button>…</div></dialog> */
+
+.oui-dialog {
+    width: min(28rem, calc(100vw - 1rem));
+    max-height: calc(100dvh - 1rem);
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    color: var(--oui-text);
+    background: #fff;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    animation: oui-rise-in 140ms ease-out;
+}
+.dark .oui-dialog { background: #27272a; }
+.glass .oui-dialog { background: rgb(255 255 255 / 0.94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.dark.glass .oui-dialog { background: rgb(39 39 42 / 0.85); }
+.oui-dialog::backdrop { background: rgb(0 0 0 / 0.4); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.oui-dialog > h2 { margin: 0; padding: 0.875rem 1.25rem 0; font-size: 1rem; font-weight: 600; }
+.oui-dialog > p { margin: 0; padding: 0.5rem 1.25rem 1.25rem; font-size: 0.875rem; color: var(--oui-text-2); }
+.oui-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: rgb(0 0 0 / 0.04);
+}
+.dark .oui-dialog-actions { background: rgb(255 255 255 / 0.04); }
 
 /* ---------------------------------------------------------------- menus
    A drop-down from a <details>, so it opens with no script:
@@ -1027,6 +1166,38 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 }
 .oui-avatar-lg { width: 2.5rem; height: 2.5rem; font-size: 0.875rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
 
+/* A number waiting for someone (open reports, say) as a red pill: at the end
+   of a menu entry, or on the user's disc (inside the oui-avatar), so it shows
+   before the menu is opened. */
+.oui-count {
+    flex-shrink: 0;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.375rem;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+    color: #fff;
+    background: #ef4444;
+}
+.oui-count[hidden] { display: none; }
+.oui-avatar { position: relative; }
+.oui-avatar > .oui-count {
+    position: absolute;
+    top: -0.25rem;
+    right: -0.375rem;
+    min-width: 1rem;
+    height: 1rem;
+    padding: 0 0.25rem;
+    font-size: 10px;
+    line-height: 1rem;
+    box-shadow: 0 0 0 2px #fff;
+}
+.dark .oui-avatar > .oui-count { box-shadow: 0 0 0 2px #18181b; }
+
 .oui-user .oui-menu-panel { width: 16rem; max-width: calc(100vw - 2rem); padding: 0.375rem; }
 .oui-user .oui-menu-panel > * + * { margin-top: 0; }
 .oui-user-card {
@@ -1079,6 +1250,7 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 .dark .oui-menu-item:hover { background: rgb(255 255 255 / 0.1); }
 .oui-menu-item > svg { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--oui-muted); }
 .oui-menu-item > span { flex: 1; }
+.oui-menu-item > .oui-count { flex: 0 0 auto; }
 .oui-menu-item:disabled { opacity: 0.5; cursor: progress; }
 .oui-menu-back { font-weight: 600; color: var(--oui-text); }
 .oui-menu-item-danger,

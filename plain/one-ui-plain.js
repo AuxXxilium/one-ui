@@ -328,6 +328,86 @@
     return () => mo.disconnect();
   }
 
+  // plain/tabs.js
+  var tabsOf = (row) => Array.from(row.querySelectorAll(':scope > [role="tab"]'));
+  function showTab(tab) {
+    const row = tab.closest(".oui-tabs");
+    if (!row) return;
+    for (const t of tabsOf(row)) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = t.getAttribute("aria-controls") && document.getElementById(t.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !on;
+    }
+    row.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: tab.value || tab.id || tab.getAttribute("aria-controls") }));
+  }
+  function watchTabs(doc = document) {
+    doc.addEventListener("click", (e) => {
+      const tab = e.target.closest && e.target.closest('.oui-tabs > [role="tab"]');
+      if (tab && !tab.disabled) showTab(tab);
+    });
+    doc.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const tab = e.target.closest && e.target.closest('.oui-tabs > [role="tab"]');
+      if (!tab) return;
+      const list2 = tabsOf(tab.parentNode).filter((t) => !t.disabled);
+      const next = list2[(list2.indexOf(tab) + (e.key === "ArrowRight" ? 1 : list2.length - 1)) % list2.length];
+      if (next) {
+        e.preventDefault();
+        showTab(next);
+        next.focus();
+      }
+    });
+  }
+
+  // plain/dialog.js
+  var make2 = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  function confirmDialog(question, { text = "", ok = "OK", cancel = "Cancel", danger = false } = {}) {
+    if (typeof HTMLDialogElement !== "function" || !document.body) {
+      return Promise.resolve(window.confirm(text ? `${question}
+
+${text}` : question));
+    }
+    return new Promise((resolve) => {
+      const d = make2("dialog", "oui-dialog");
+      d.setAttribute("aria-label", question);
+      d.append(make2("h2", "", question));
+      if (text) d.append(make2("p", "", text));
+      else d.querySelector("h2").style.paddingBottom = "1.25rem";
+      const row = make2("div", "oui-dialog-actions");
+      const no = make2("button", "oui-btn", cancel);
+      const yes = make2("button", danger ? "oui-btn oui-btn-danger" : "oui-btn oui-btn-primary", ok);
+      no.type = "button";
+      yes.type = "button";
+      row.append(no, yes);
+      d.append(row);
+      let answer = false;
+      no.addEventListener("click", () => d.close());
+      yes.addEventListener("click", () => {
+        answer = true;
+        d.close();
+      });
+      d.addEventListener("click", (e) => {
+        if (e.target !== d) return;
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      });
+      d.addEventListener("close", () => {
+        d.remove();
+        resolve(answer);
+      });
+      document.body.append(d);
+      d.showModal();
+      yes.focus();
+    });
+  }
+
   // plain/entry.js
   var opts = document.currentScript && document.currentScript.dataset || {};
   var ACCENT_KEY = opts.accentKey || "accentColor";
@@ -373,10 +453,13 @@
   subscribeToasts(drawToasts);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => watchSliders(document));
   else watchSliders(document);
+  watchTabs(document);
   window.OneUI = {
     presets: ACCENT_PRESETS,
     // OneUI.toast('Saved.') or OneUI.toast('Synced', 'info').
     toast,
+    // await OneUI.confirm('Delete this?', { ok: 'Delete', danger: true }): true or false.
+    confirm: confirmDialog,
     setDark(on) {
       picked.dark = !!on;
       storeValue(DARK_KEY, !!on);
