@@ -1,5 +1,9 @@
 import { make, uid } from './blocks';
 
+// The version of the projects this builder writes; migrate.js brings older
+// ones up to it.
+export const VERSION = 2;
+
 // What a new page starts as, and the app the builder opens with the first
 // time: a dashboard and a settings page, so there is something to change.
 
@@ -109,7 +113,7 @@ export const newPage = (template, title) => {
 // One entry of the user menu. action: page, link, api (call the server, then
 // maybe go to an address, as Sign out does) or toast. danger: in red, last.
 export const menuEntry = (props) => ({
-  id: uid(), label: 'Entry', icon: 'chevronRight', action: 'page', page: '', href: '', url: '', method: 'POST', then: '', message: '', confirm: '', danger: false, ...props,
+  id: uid(), label: 'Entry', icon: 'chevronRight', action: 'page', page: '', href: '', url: '', method: 'POST', then: '', message: '', confirm: '', danger: false, count: '', countField: '', ...props,
 });
 
 // The user menu top right, as Firevisor and Space Nova have it: who is signed
@@ -119,6 +123,7 @@ export const newUserMenu = (settingsPage = '') => ({
   tag: 'Admin',
   subtitle: 'alex@example.com',
   source: '',
+  badge: '',
   look: true,
   items: [
     menuEntry({ label: 'My profile', icon: 'user', page: settingsPage }),
@@ -133,6 +138,7 @@ export const withDefaults = (p) => ({
   top: 'look',
   colours: true,
   mark: 'bar',
+  lang: 'en',
   ...p,
   user: p.user || newUserMenu((p.pages.find((x) => /setting/i.test(x.title)) || {}).id || ''),
 });
@@ -140,7 +146,7 @@ export const withDefaults = (p) => ({
 export const starterProject = () => {
   const pages = [newPage('dashboard', 'Dashboard'), newPage('list', 'Customers'), { ...newPage('settings', 'Settings'), section: 'Admin' }];
   return {
-    v: 1,
+    v: VERSION,
     name: 'Sample Shop',
     subtitle: 'Made with One UI',
     logo: 'S',
@@ -150,6 +156,7 @@ export const starterProject = () => {
     user: newUserMenu(pages[2].id),
     nav: 'auto',
     mark: 'bar',
+    lang: 'en',
     api: '',
     pages,
   };

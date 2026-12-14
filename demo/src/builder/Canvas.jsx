@@ -32,7 +32,9 @@ body { -webkit-user-select: none; user-select: none; }
 }
 [data-slot]:empty::before { content: attr(data-empty); font-size: 0.75rem; color: var(--oui-muted); padding: 0 0.5rem; text-align: center; }
 [data-slot="@root"]:empty { min-height: 14rem; }
+[data-slot][hidden] { display: none !important; }
 .oui-optional:empty { display: none; }
+[data-bid] .oui-tabs > button[data-tab-for] { pointer-events: auto; cursor: pointer; }
 .is-dragging .oui-optional:empty { display: flex; min-height: 2rem; min-width: 6rem; }
 .is-drop-target:empty { border-color: rgb(var(--accent-500)); background: rgb(var(--accent-500) / 0.08); }
 #drop-line { position: fixed; z-index: 1000; display: none; pointer-events: none; border-radius: 2px; background: rgb(var(--accent-500)); box-shadow: 0 0 0 2px rgb(var(--accent-500) / 0.25); }
@@ -105,6 +107,8 @@ const dropAt = (doc, x, y, drag) => {
     slot = owner.parentElement && owner.parentElement.closest('[data-slot]');
   }
   if (!slot) return null;
+  // A tab goes only in page tabs, never on the page itself.
+  if (slot.dataset.slot === '@root' && !accepts(null, 'root', drag.type)) return null;
 
   const kids = Array.from(slot.children).filter((k) => k.dataset.bid);
   if (!kids.length) return { key: slot.dataset.slot, index: 0, slot };
@@ -156,6 +160,8 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
   const [doc, setDoc] = useState(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const latest = useRef({});
+  // The tab each page tabs block shows on the canvas, by the tabs' id.
+  const openTabs = useRef({});
   latest.current = { onSelect, onPage, onDrop, onKey, onMenu, selected };
 
   useEffect(() => {
@@ -194,6 +200,9 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
       if (moved) return;
       const link = e.target.closest('[data-page-id]');
       if (link) { latest.current.onPage(link.dataset.pageId); return; }
+      // A tab of page tabs picks that tab, and shows it.
+      const tab = e.target.closest('[data-tab-for]');
+      if (tab) { latest.current.onSelect(tab.dataset.tabFor); return; }
       const b = e.target.closest('[data-bid]');
       latest.current.onSelect(b ? b.dataset.bid : null);
     }, true);
@@ -346,6 +355,17 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     const node = selected && doc.querySelector(`[data-bid="${selected}"]`);
     // The user menu is shown open while it is picked, to see what is in it.
     doc.querySelectorAll('details[data-bid]').forEach((m) => { m.open = m.dataset.bid === selected; });
+    // Page tabs show the tab that is picked, or holds what is picked; else
+    // the one shown last, else the first.
+    doc.querySelectorAll('[data-type="tabs"]').forEach((box) => {
+      const panels = Array.from(box.querySelectorAll(':scope > .oui-tabs-panels > [data-type="tab"]'));
+      if (!panels.length) return;
+      const mine = node && panels.find((p) => p.contains(node));
+      if (mine) openTabs.current[box.dataset.bid] = mine.dataset.bid;
+      const want = panels.find((p) => p.dataset.bid === openTabs.current[box.dataset.bid]) || panels[0];
+      panels.forEach((p) => { p.hidden = p !== want; });
+      box.querySelectorAll(':scope > .oui-tabs > [data-tab-for]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tabFor === want.dataset.bid)));
+    });
     if (node) {
       node.classList.add('is-selected');
       const r = node.getBoundingClientRect();

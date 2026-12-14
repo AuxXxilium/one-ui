@@ -36,7 +36,7 @@ const CREDITS = () => [
 
 // One block and everything in it. `edit` adds data-bid and data-type to the
 // block's element and data-slot to each slot's element, for the canvas.
-const renderBlock = (block, ctx) => {
+const renderBlock = (block, ctx, index = 0) => {
   const def = BLOCKS[block.type];
   if (!def) return null;
   const slotOf = (name) => (block.slots && block.slots[name]) || [];
@@ -52,11 +52,11 @@ const renderBlock = (block, ctx) => {
       const kids = slotOf(name);
       if (!kids.length && def.slots[name].optional && !ctx.edit) return null;
       const s = slotAttrs(name);
-      return el(tag, { ...a, ...s, class: join(a && a.class, s.class) }, kids.map((k) => renderBlock(k, ctx)));
+      return el(tag, { ...a, ...s, class: join(a && a.class, s.class) }, kids.map((k, i) => renderBlock(k, ctx, i)));
     },
     container: (name, tag, a) => {
       const s = slotAttrs(name);
-      return el(tag, c.attrs({ ...a, ...s, class: join(a && a.class, s.class) }), slotOf(name).map((k) => renderBlock(k, ctx)));
+      return el(tag, c.attrs({ ...a, ...s, class: join(a && a.class, s.class) }), slotOf(name).map((k, i) => renderBlock(k, ctx, i)));
     },
     icon: (name) => (name ? raw(svgOf(name)) : null),
     fieldId: (name) => {
@@ -67,8 +67,14 @@ const renderBlock = (block, ctx) => {
       return id;
     },
     pageSlug: (id) => ctx.slugs[id] || null,
+    id: block.id,
+    index,
+    blocks: slotOf,
+    edit: !!ctx.edit,
   };
-  return def.render(block.props, c);
+  // What a type starts as under what the block says: a block from an older
+  // file has no value yet for a setting added since.
+  return def.render({ ...def.props, ...block.props }, c);
 };
 
 const renderPage = (page, ctx, hidden) => el('section', {
@@ -77,7 +83,7 @@ const renderPage = (page, ctx, hidden) => el('section', {
   hidden,
   'data-slot': ctx.edit ? '@root' : null,
   'data-empty': ctx.edit ? 'Drag elements here from the left' : null,
-}, page.blocks.map((b) => renderBlock(b, ctx)));
+}, page.blocks.map((b, i) => renderBlock(b, ctx, i)));
 
 // The page list: pages without a section first, then each section under its
 // heading, as the Sidebar groups them.
@@ -89,25 +95,43 @@ const renderNav = (project, ctx, activeId) => {
   }, p.icon && raw(svgOf(p.icon)), el('span', null, p.title));
   const loose = project.pages.filter((p) => !p.section);
   const sections = [...new Set(project.pages.filter((p) => p.section).map((p) => p.section))];
-  return el('nav', { class: project.mark === 'corner' ? 'oui-nav oui-nav-corner' : 'oui-nav', 'aria-label': 'Pages' },
+  return el('nav', { class: project.mark === 'corner' ? 'oui-nav oui-nav-corner' : 'oui-nav', 'aria-label': ctx.t('Pages') },
     loose.map(link),
     sections.map((s) => [el('div', { class: 'oui-nav-section' }, s), project.pages.filter((p) => p.section === s).map(link)]));
 };
 
+// The words the app's frame says itself (the appearance choices, the user
+// menu's button, a question's buttons), in the app's language, as
+// AccountMenu and AppearancePanel take them from an app's translator.
+// Everything else on the pages is in the words written there.
+export const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ru', 'Русский']];
+const WORDS = {
+  de: { Appearance: 'Darstellung', Mode: 'Modus', Light: 'Hell', Dark: 'Dunkel', Surface: 'Oberfläche', Solid: 'Deckend', Glass: 'Glas', Colour: 'Farbe', Account: 'Konto', Pages: 'Seiten', OK: 'OK', Cancel: 'Abbrechen' },
+  fr: { Appearance: 'Apparence', Mode: 'Mode', Light: 'Clair', Dark: 'Sombre', Surface: 'Surface', Solid: 'Opaque', Glass: 'Verre', Colour: 'Couleur', Account: 'Compte', Pages: 'Pages', OK: 'OK', Cancel: 'Annuler' },
+  es: { Appearance: 'Apariencia', Mode: 'Modo', Light: 'Claro', Dark: 'Oscuro', Surface: 'Superficie', Solid: 'Sólido', Glass: 'Cristal', Colour: 'Color', Account: 'Cuenta', Pages: 'Páginas', OK: 'Aceptar', Cancel: 'Cancelar' },
+  ru: { Appearance: 'Оформление', Mode: 'Режим', Light: 'Светлая', Dark: 'Тёмная', Surface: 'Поверхность', Solid: 'Сплошная', Glass: 'Стекло', Colour: 'Цвет', Account: 'Учётная запись', Pages: 'Страницы', OK: 'ОК', Cancel: 'Отмена' },
+};
+const sayer = (lang) => (w) => (WORDS[lang] && WORDS[lang][w]) || w;
+
 // Light or dark, solid or glass, and the colour when visitors may pick one:
 // as two-button rows, as One UI's AppearancePanel draws them.
 const mode = (attr, value, icon, label) => el('button', { type: 'button', class: 'oui-mode', [attr]: value, 'aria-pressed': 'false' }, raw(svgOf(icon)), label);
-const lookChoices = (project) => el('div', { class: 'oui-look' },
-  el('span', { class: 'oui-label' }, 'Mode'),
-  el('div', { class: 'oui-modes' }, mode('data-set-dark', 'false', 'sun', 'Light'), mode('data-set-dark', 'true', 'moon', 'Dark')),
-  el('span', { class: 'oui-label' }, 'Surface'),
-  el('div', { class: 'oui-modes' }, mode('data-set-glass', 'false', 'stop', 'Solid'), mode('data-set-glass', 'true', 'layers', 'Glass')),
-  project.colours ? [el('span', { class: 'oui-label' }, 'Colour'), el('div', { class: 'oui-row', 'data-look-colours': true })] : null);
+const lookChoices = (project, t) => el('div', { class: 'oui-look' },
+  el('span', { class: 'oui-label' }, t('Mode')),
+  el('div', { class: 'oui-modes' }, mode('data-set-dark', 'false', 'sun', t('Light')), mode('data-set-dark', 'true', 'moon', t('Dark'))),
+  el('span', { class: 'oui-label' }, t('Surface')),
+  el('div', { class: 'oui-modes' }, mode('data-set-glass', 'false', 'stop', t('Solid')), mode('data-set-glass', 'true', 'layers', t('Glass'))),
+  project.colours ? [el('span', { class: 'oui-label' }, t('Colour')), el('div', { class: 'oui-row', 'data-look-colours': true })] : null);
 
 // The appearance button: a sun that opens the choices.
-const renderLook = (project) => el('details', { class: 'oui-menu', 'data-look': true },
-  el('summary', { class: 'oui-btn oui-btn-ghost oui-btn-icon', title: 'Appearance', 'aria-label': 'Appearance' }, raw(svgOf('sun'))),
-  el('div', { class: 'oui-menu-panel' }, lookChoices(project)));
+const renderLook = (project, ctx) => el('details', { class: 'oui-menu', 'data-look': true },
+  el('summary', { class: 'oui-btn oui-btn-ghost oui-btn-icon', title: ctx.t('Appearance'), 'aria-label': ctx.t('Appearance') }, raw(svgOf('sun'))),
+  el('div', { class: 'oui-menu-panel' }, lookChoices(project, ctx.t)));
+
+// A number waiting for someone, as a red pill; 0 or none is hidden, so the
+// server can fill it in later. More than 99 is 99+.
+const countText = (n) => (Number(n) > 99 ? '99+' : String(Number(n) || ''));
+const renderCount = (n, attrs) => el('span', { class: 'oui-count', ...attrs, hidden: !(Number(n) > 0) }, countText(n));
 
 const initialsOf = (name) => {
   const p = String(name || '?').trim().split(/\s+/);
@@ -115,9 +139,13 @@ const initialsOf = (name) => {
 };
 
 // One entry of the user menu: what it does is written on it as on a button.
-const renderEntry = (it, ctx) => {
+const renderEntry = (it, ctx, fromServer) => {
   const cls = it.danger ? 'oui-menu-item oui-menu-item-danger' : 'oui-menu-item';
-  const kids = [it.icon && raw(svgOf(it.icon)), el('span', null, it.label || 'Entry')];
+  const counted = it.count || (fromServer && it.countField);
+  const kids = [
+    it.icon && raw(svgOf(it.icon)), el('span', null, it.label || 'Entry'),
+    counted && renderCount(it.count, { 'data-count-field': (fromServer && it.countField) || null }),
+  ];
   if (it.action === 'link') return el('a', { class: cls, role: 'menuitem', href: safeHref(it.href) }, kids);
   const does = {
     page: { 'data-goto': ctx.slugs[it.page] || null },
@@ -140,9 +168,12 @@ const renderUser = (project, ctx) => {
   const danger = items.filter((it) => it.danger);
   const letters = initialsOf(u.name);
   const rule = () => el('hr', { class: 'oui-menu-rule' });
+  const t = ctx.t;
+  // The badge on the disc: a number, or from the server's "badge".
+  const badge = u.badge || u.source ? renderCount(u.badge, { 'data-badge': true }) : null;
   return el('details', { class: 'oui-menu oui-user', 'data-user': true, 'data-source': u.source || null, 'data-bid': ctx.edit ? '@user' : null },
-    el('summary', { 'aria-label': 'Account', title: 'Account' },
-      el('span', { class: 'oui-avatar', 'data-initials': true }, letters),
+    el('summary', { 'aria-label': t('Account'), title: t('Account') },
+      el('span', { class: 'oui-avatar' }, el('span', { 'data-initials': true }, letters), badge),
       el('span', { class: 'oui-user-name', 'data-field': 'name' }, u.name || 'Account'),
       raw(svgOf('chevronDown'))),
     el('div', { class: 'oui-menu-panel', role: 'menu' },
@@ -154,21 +185,21 @@ const renderUser = (project, ctx) => {
             el('span', { class: 'oui-tag', 'data-field': 'tag', hidden: !u.tag }, u.tag || ''),
             el('span', { 'data-field': 'subtitle', hidden: !u.subtitle }, u.subtitle || '')))),
       el('div', { 'data-user-main': true },
-        u.look ? el('button', { type: 'button', class: 'oui-menu-item', 'data-user-look': true }, raw(svgOf('sun')), el('span', null, 'Appearance'), raw(svgOf('chevronRight'))) : null,
+        u.look ? el('button', { type: 'button', class: 'oui-menu-item', 'data-user-look': true }, raw(svgOf('sun')), el('span', null, t('Appearance')), raw(svgOf('chevronRight'))) : null,
         u.look && plain.length ? rule() : null,
-        plain.map((it) => renderEntry(it, ctx)),
+        plain.map((it) => renderEntry(it, ctx, !!u.source)),
         danger.length && (u.look || plain.length) ? rule() : null,
-        danger.map((it) => renderEntry(it, ctx))),
+        danger.map((it) => renderEntry(it, ctx, !!u.source))),
       u.look ? el('div', { 'data-user-lookview': true, hidden: true },
-        el('button', { type: 'button', class: 'oui-menu-item oui-menu-back', 'data-user-back': true }, raw(svgOf('chevronLeft')), el('span', null, 'Appearance')),
-        lookChoices(project)) : null));
+        el('button', { type: 'button', class: 'oui-menu-item oui-menu-back', 'data-user-back': true }, raw(svgOf('chevronLeft')), el('span', null, t('Appearance'))),
+        lookChoices(project, t)) : null));
 };
 
 const renderTitlebar = (project, ctx) => el('header', { class: 'oui-titlebar', 'data-bid': ctx.edit ? '@app' : null },
   el('div', { class: 'oui-brand' },
     el('span', { class: 'oui-logo' }, (project.logo || project.name || 'A').slice(0, 2)),
     el('div', null, el('h2', null, project.name || 'My app'), project.subtitle && el('p', null, project.subtitle))),
-  project.top === 'user' ? renderUser(project, ctx) : project.top === 'look' ? renderLook(project) : null);
+  project.top === 'user' ? renderUser(project, ctx) : project.top === 'look' ? renderLook(project, ctx) : null);
 
 const showNav = (project) => (project.nav === 'never' ? false : project.nav === 'always' || project.pages.length > 1);
 
@@ -191,7 +222,9 @@ const renderBody = (project, ctx, pageId) => {
 
 export const bodyClass = (project) => (showNav(project) ? 'oui-app' : 'oui-app oui-app-single');
 
-const context = (project, edit) => ({ edit, slugs: slugs(project), ids: new Set() });
+const context = (project, edit) => ({
+  edit, slugs: slugs(project), ids: new Set(), t: sayer(project.lang),
+});
 
 // The canvas: the body's markup for one page, on one line.
 export const canvasMarkup = (project, pageId) => renderBody(withDefaults(project), context(project, true), pageId).filter(Boolean).map(flat).join('');
@@ -220,13 +253,16 @@ export const documentOf = (made, { inline = true } = {}) => {
   const accent = project.accent || 'blue';
   // The app's colour; only for a first visit when visitors may pick another.
   const colourAttr = project.colours ? 'data-default-accent' : 'data-accent';
-  const runtime = runtimeJs.replace("const API_BASE = '';", `const API_BASE = ${JSON.stringify(project.api || '')};`);
+  const t = sayer(project.lang);
+  const runtime = runtimeJs
+    .replace("const API_BASE = '';", `const API_BASE = ${JSON.stringify(project.api || '')};`)
+    .replace("const WORDS = { ok: 'OK', cancel: 'Cancel' };", `const WORDS = ${JSON.stringify({ ok: t('OK'), cancel: t('Cancel') })};`);
   // The project itself, so the builder can open the file again.
   const saved = JSON.stringify(project).replace(/</g, '\\u003c');
   const letter = escAttr((project.logo || project.name || 'A').slice(0, 1));
   return [
     '<!DOCTYPE html>',
-    '<html lang="en">',
+    `<html lang="${escAttr(project.lang || 'en')}">`,
     '<head>',
     '    <meta charset="UTF-8">',
     '    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">',

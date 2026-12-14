@@ -4,9 +4,11 @@ import {
   Button, Segmented, Modal, Notice, Icon, TILE, ContextMenu, AppearanceMenu, Toaster, toast, copyText, inputClass, labelClass,
 } from '../../../src/index';
 import { BLOCKS, GROUPS, make, accepts } from './blocks';
-import { documentOf, pageMarkup, projectIn } from './generate';
+import { documentOf, pageMarkup } from './generate';
+import { migrate } from './migrate';
+import { readImport, ownHtml } from './import';
 import { locate, slotKeyOf, move, insert, copyOf } from './tree';
-import { TEMPLATES, newPage, starterProject, withDefaults, menuEntry } from './templates';
+import { TEMPLATES, newPage, starterProject, menuEntry } from './templates';
 import Canvas from './Canvas';
 import { BlockPanel, PagePanel, AppPanel, UserPanel } from './Inspector';
 
@@ -23,10 +25,12 @@ import { BlockPanel, PagePanel, AppPanel, UserPanel } from './Inspector';
 const STORE = 'oneui_builder';
 const UNDO_LIMIT = 100;
 
+// What was kept, brought up to this builder's version (migrate.js): a
+// project kept by an older one opens as it was.
 const loadProject = () => {
   try {
     const p = JSON.parse(localStorage.getItem(STORE));
-    if (p && Array.isArray(p.pages) && p.pages.length) return withDefaults(p);
+    if (p && Array.isArray(p.pages) && p.pages.length) return migrate(p).project;
   } catch (e) {
     // Nothing kept, or not readable: start from the sample.
   }
@@ -36,8 +40,8 @@ const loadProject = () => {
 const clone = (p) => JSON.parse(JSON.stringify(p));
 const fileName = (project) => `${String(project.name || 'app').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app'}.html`;
 
-const download = (name, text) => {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/html' }));
+const download = (name, text, type = 'text/html') => {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;
   a.download = name;
@@ -52,6 +56,11 @@ const download = (name, text) => {
 const fresh = (type) => {
   const b = make(type);
   if (type === 'form') b.slots.body = [make('input')];
+  if (type === 'tabs') {
+    const one = make('tab', { label: 'Overview', icon: 'main' });
+    one.slots.body = [make('text', { text: 'What the first tab shows. Drop elements here; click a tab above to see its own.' })];
+    b.slots.body = [one, make('tab', { label: 'Details', icon: 'list' })];
+  }
   return b;
 };
 
@@ -95,7 +104,8 @@ const CodeDialog = ({ open, onClose, project, pageId }) => {
   const [scope, setScope] = useState('app');
   const [inline, setInline] = useState('inline');
   const code = useMemo(
-    () => (!open ? '' : scope === 'app' ? documentOf(project, { inline: inline === 'inline' }) : pageMarkup(project, pageId)),
+    () => (!open ? '' : scope === 'app' ? documentOf(project, { inline: inline === 'inline' })
+      : scope === 'project' ? `${JSON.stringify(project, null, 2)}\n` : pageMarkup(project, pageId)),
     [open, scope, inline, project, pageId],
   );
   const page = project.pages.find((p) => p.id === pageId);
@@ -110,20 +120,23 @@ const CodeDialog = ({ open, onClose, project, pageId }) => {
           <Button variant="secondary" icon="close" onClick={onClose}>Close</Button>
           <Button variant="secondary" icon="copy" onClick={async () => toast((await copyText(code)) ? 'Copied.' : 'Could not copy: select the code and copy it instead.', 'info')}>Copy</Button>
           {scope === 'app' && <Button icon="download" onClick={() => download(fileName(project), code)}>Download</Button>}
+          {scope === 'project' && <Button icon="download" onClick={() => download(fileName(project).replace(/\.html$/, '.json'), code, 'application/json')}>Download</Button>}
         </Fragment>
       )}
     >
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <Segmented value={scope} onChange={setScope} items={[{ id: 'app', label: 'The whole app' }, { id: 'page', label: `Only “${page ? page.title : 'this page'}”` }]} />
+          <Segmented value={scope} onChange={setScope} items={[{ id: 'app', label: 'The whole app' }, { id: 'page', label: `Only “${page ? page.title : 'this page'}”` }, { id: 'project', label: 'The project (JSON)' }]} />
           {scope === 'app' && (
             <Segmented value={inline} onChange={setInline} items={[{ id: 'inline', label: 'One file' }, { id: 'linked', label: 'Linking One UI' }]} />
           )}
         </div>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {scope === 'page'
-            ? 'The page’s markup alone, to paste into a page that already loads one-ui-plain.css and one-ui-plain.js.'
-            : inline === 'inline'
+            ? 'The page’s markup alone, to paste into a page that already loads one-ui-plain.css and one-ui-plain.js. Import takes it back as a new page.'
+            : scope === 'project'
+              ? 'The project as the builder keeps it: a backup, or to hand to someone. Import opens it again, here or in a later builder.'
+              : inline === 'inline'
               ? 'Everything in one file: open it in a browser or put it on any web server. The server’s address is API_BASE in the script near the end.'
               : (
                 <Fragment>
@@ -175,6 +188,68 @@ const NewPageDialog = ({ open, onClose, onAdd }) => {
   );
 };
 
+// Import: a file the builder wrote (any version), its project as JSON, or
+// One UI markup, from a file or pasted. What is wrong with it is said in the
+// dialog, so it can be fixed and tried again.
+const ImportDialog = ({ open, onClose, onImport }) => {
+  const [text, setText] = useState('');
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [over, setOver] = useState(false);
+  const picker = useRef(null);
+  // Emptied as it closes, so it opens empty with nothing to wait for.
+  useEffect(() => { if (!open) { setText(''); setName(''); setError(''); setOver(false); } }, [open]);
+  const readFile = async (f) => {
+    if (!f) return;
+    setError('');
+    if (f.size > 20 * 1024 * 1024) { setError(`${f.name} is too large to be a page (more than 20 MB).`); return; }
+    try {
+      setText(await f.text());
+      setName(f.name);
+    } catch (e) {
+      setError(`${f.name} could not be read: ${e.message}`);
+    }
+  };
+  const go = () => setError(onImport(text, name || 'the pasted text') || '');
+  return (
+    <Modal isOpen={open} onClose={onClose} title="Import" size="lg" onConfirm={go} confirmLabel="Import" confirmIcon="upload">
+      <div className="space-y-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          A file from the page builder, from any version of it; the project as JSON (Code ▸ The project); or One UI markup, which is rebuilt into elements as far as it goes.
+          It takes the place of what is here now (Ctrl+Z brings that back); the markup of pages alone is added as new pages.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" icon="file" onClick={() => picker.current.click()}>Choose a file…</Button>
+          <span className="min-w-0 truncate text-sm text-gray-500 dark:text-gray-400">{name || 'or drop one on the box below'}</span>
+        </div>
+        <input
+          ref={picker}
+          type="file"
+          accept=".html,.htm,.json,.txt,text/html,application/json,text/plain"
+          className="hidden"
+          onChange={(e) => { readFile(e.currentTarget.files[0]); e.currentTarget.value = ''; }}
+        />
+        <div>
+          <label className={labelClass} htmlFor="import-text">Or paste the text</label>
+          <textarea
+            id="import-text"
+            rows={12}
+            spellcheck={false}
+            className={`${inputClass} font-mono text-xs! leading-5 resize-y ${over ? 'ring-2! ring-blue-500!' : ''}`}
+            value={text}
+            placeholder={'<!DOCTYPE html>… a file from Download\n{ "pages": [ … ] } the project\n<section data-page="…">… a page’s markup'}
+            onInput={(e) => { setText(e.currentTarget.value); setName(''); setError(''); }}
+            onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setOver(false); readFile(e.dataTransfer.files[0]); } }}
+          />
+        </div>
+        {error && <Notice tone="error">{error}</Notice>}
+      </div>
+    </Modal>
+  );
+};
+
 const Code = ({ children }) => <code className="px-1 py-0.5 rounded bg-gray-100 dark:bg-gray-900/60 text-xs">{children}</code>;
 
 // How the file talks to a server: what to set, and what the server answers.
@@ -216,8 +291,9 @@ const HelpDialog = ({ open, onClose }) => (
 // around it whose slot takes the type), or 'auto', inside when it can be.
 // With no anchor, at the end of the page.
 const placeFor = (pg, type, anchor, mode = 'auto') => {
+  const root = accepts(null, 'root', type) ? { key: '@root', index: null } : null;
   const at = anchor && anchor !== '@app' && locate(pg.blocks, anchor);
-  if (!at) return { key: '@root', index: null };
+  if (!at) return root;
   if (mode !== 'after') {
     const def = BLOCKS[at.block.type];
     const slots = def.slots ? Object.keys(def.slots).sort((a, z) => Number(!!def.slots[a].optional) - Number(!!def.slots[z].optional)) : [];
@@ -227,7 +303,7 @@ const placeFor = (pg, type, anchor, mode = 'auto') => {
   }
   let w = at;
   while (w && !accepts(w.parent && w.parent.type, w.slot, type)) w = w.parent ? locate(pg.blocks, w.parent.id) : null;
-  return w ? { key: slotKeyOf(w), index: w.index + 1 } : { key: '@root', index: null };
+  return w ? { key: slotKeyOf(w), index: w.index + 1 } : root;
 };
 
 // The elements by group, as menus: Add ▸ Layout ▸ Card.
@@ -248,14 +324,13 @@ const Builder = ({ theme, onExit }) => {
   const [pageId, setPageId] = useState(() => project.pages[0].id);
   const [sel, setSel] = useState(null);
   const [device, setDevice] = useState('desktop');
-  const [dialog, setDialog] = useState(null); // 'code' | 'page' | 'help' | 'restart' | 'delete-page'
-  const [problem, setProblem] = useState('');
+  const [dialog, setDialog] = useState(null); // 'code' | 'page' | 'help' | 'import' | 'restart' | 'delete-page'
+  const [report, setReport] = useState(null); // { tone, title, lines } after an import
   const [menu, setMenu] = useState(null);
   const history = useRef({ past: [], future: [], key: null, at: 0 });
   const drag = useRef(null);
   const clip = useRef(null);
   const root = useRef(null);
-  const fileInput = useRef(null);
 
   const page = project.pages.find((p) => p.id === pageId) || project.pages[0];
 
@@ -312,6 +387,10 @@ const Builder = ({ theme, onExit }) => {
 
   const put = (b, anchor, mode) => {
     let ok = false;
+    if (!placeFor(page, b.type, anchor, mode)) {
+      toast(b.type === 'tab' ? 'A tab goes in page tabs: pick them, or drop it on them.' : `${BLOCKS[b.type].label} can’t go there.`, 'info');
+      return;
+    }
     commit((next, pg) => {
       const spot = placeFor(pg, b.type, anchor, mode);
       if (spot) ok = insert(pg, b, spot.key, spot.index);
@@ -454,31 +533,36 @@ const Builder = ({ theme, onExit }) => {
     d.body.appendChild(frame);
   };
   const save = () => download(fileName(project), documentOf(project));
-  const openFile = async (file) => {
-    if (!file) return;
-    const text = await file.text();
-    let p = projectIn(text);
-    if (!p) {
-      try {
-        const j = JSON.parse(text);
-        if (j && Array.isArray(j.pages) && j.pages.length) p = j;
-      } catch (e) { /* not JSON either */ }
+  // Import (ImportDialog): the project in what was given, brought up to
+  // date, in place of this one; pages alone are added to it. Answers the
+  // reason when there is nothing to import, for the dialog to show.
+  const importText = (text, name) => {
+    let r;
+    try {
+      r = readImport(text);
+    } catch (e) {
+      return e.message || String(e);
     }
-    if (!p) {
-      setProblem(`${file.name} was not made with the page builder, so there is nothing in it to open here.`);
-      return;
+    if (r.frame) {
+      replaceProject(r.project);
+    } else {
+      commit((next) => { next.pages.push(...r.project.pages); });
+      setPageId(r.project.pages[0].id);
+      setSel(null);
     }
-    setProblem('');
-    replaceProject(withDefaults(p));
-    toast(`Opened ${file.name}.`);
-    // HTML blocks go into the file as they are written: say so when a file
-    // brings some, since it may come from someone else.
-    const own = (blocks) => (blocks || []).reduce((n, b) => n + (b.type === 'html' ? 1 : 0)
-      + Object.values(b.slots || {}).reduce((m, s) => m + own(s), 0), 0);
-    const count = p.pages.reduce((n, pg) => n + own(pg.blocks), 0);
-    if (count) {
-      setProblem(`${file.name} has HTML of its own in ${count === 1 ? 'one place' : `${count} places`}. The builder shows it without running anything, but Preview and the file you download run it as written: look it over (the HTML elements) before you use it.`);
+    setDialog(null);
+    const n = r.project.pages.length;
+    const pagesSaid = `${n} page${n === 1 ? '' : 's'}`;
+    toast(r.frame ? `Imported ${name}: ${pagesSaid}.` : `Imported ${name}: ${pagesSaid} added.`);
+    const lines = [...r.notes];
+    // HTML elements go into the file as they are written: say so when an
+    // import brings some, since it may come from someone else.
+    const own = ownHtml(r.project);
+    if (own) {
+      lines.push(`It has HTML of its own in ${own === 1 ? 'one place' : `${own} places`}. The builder shows it without running anything, but Preview and the file you download run it as written: look it over (the “Your own HTML” elements) before you use it.`);
     }
+    setReport(lines.length ? { tone: r.kind === 'markup' || own ? 'warning' : 'info', title: `What happened to ${name}`, lines } : null);
+    return '';
   };
 
   // ---------------------------------------------------- the right-click menu
@@ -510,6 +594,7 @@ const Builder = ({ theme, onExit }) => {
           { label: 'The app’s settings', icon: 'settings', onClick: () => setSel('@app') },
           { label: 'New page…', icon: 'plus', onClick: () => setDialog('page') },
           'separator',
+          { label: 'Import…', icon: 'upload', onClick: () => setDialog('import') },
           { label: 'Code…', icon: 'file', onClick: () => setDialog('code') },
           { label: 'Preview', icon: 'external', onClick: preview },
           { label: 'Download', icon: 'download', onClick: save },
@@ -603,7 +688,7 @@ const Builder = ({ theme, onExit }) => {
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" icon="rollback" iconOnly onClick={undo} disabled={!hst.past.length}>Undo (Ctrl+Z)</Button>
           <Button variant="secondary" icon="refresh" iconOnly onClick={redo} disabled={!hst.future.length}>Redo (Ctrl+Y)</Button>
-          <Button variant="secondary" icon="upload" onClick={() => fileInput.current.click()}>Open</Button>
+          <Button variant="secondary" icon="upload" onClick={() => setDialog('import')}>Import</Button>
           <Button variant="secondary" icon="file" onClick={() => setDialog('code')}>Code</Button>
           <Button variant="outline" icon="external" onClick={preview}>Preview</Button>
           <Button icon="download" onClick={save}>Download</Button>
@@ -611,7 +696,6 @@ const Builder = ({ theme, onExit }) => {
           {theme && <AppearanceMenu {...theme} />}
         </div>
       </header>
-      <input ref={fileInput} type="file" accept=".html,.htm,.json" className="hidden" onChange={(e) => { openFile(e.currentTarget.files[0]); e.currentTarget.value = ''; }} />
 
       <div className="flex flex-wrap items-center gap-2">
         <Segmented
@@ -628,7 +712,11 @@ const Builder = ({ theme, onExit }) => {
         />
       </div>
 
-      {problem && <Notice tone="error" onClose={() => setProblem('')}>{problem}</Notice>}
+      {report && (
+        <Notice tone={report.tone} title={report.title} onClose={() => setReport(null)}>
+          <ul className="list-disc pl-4 space-y-0.5">{report.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        </Notice>
+      )}
 
       <div className="grid gap-3 lg:flex-1 lg:min-h-0 lg:grid-cols-[12.5rem_minmax(0,1fr)_18rem]">
         <Palette drag={drag} onAdd={(type) => addBlock(type)} />
@@ -691,6 +779,7 @@ const Builder = ({ theme, onExit }) => {
       <CodeDialog open={dialog === 'code'} onClose={() => setDialog(null)} project={project} pageId={page.id} />
       <NewPageDialog open={dialog === 'page'} onClose={() => setDialog(null)} onAdd={addPage} />
       <HelpDialog open={dialog === 'help'} onClose={() => setDialog(null)} />
+      <ImportDialog open={dialog === 'import'} onClose={() => setDialog(null)} onImport={importText} />
       <Modal
         isOpen={dialog === 'delete-page'}
         onClose={() => setDialog(null)}

@@ -5,7 +5,7 @@ import {
 } from '../../../src/index';
 import { BLOCKS } from './blocks';
 import { ICON_NAMES } from './icons';
-import { slugs } from './generate';
+import { slugs, LANGS } from './generate';
 
 // The panel on the right: the fields of whatever is picked on the canvas, and
 // with nothing picked, the page's and the app's own.
@@ -216,6 +216,7 @@ export const AppPanel = ({ project, onApp, onUser, onRestart }) => (
         { key: 'top', label: 'Top right', type: 'select', options: [['user', 'A user menu'], ['look', 'A light and dark button'], ['none', 'Nothing']], hint: 'The user menu holds the appearance choices too, one step in.' },
         { key: 'nav', label: 'Page list', type: 'select', options: [['auto', 'When there is more than one page'], ['always', 'Always'], ['never', 'Never']] },
         { key: 'mark', label: 'Current page marked by', type: 'select', options: [['bar', 'A bar down its left edge'], ['corner', 'A corner in the colour']], show: (p) => p.nav !== 'never' },
+        { key: 'lang', label: 'Language of its own words', type: 'select', options: LANGS, hint: 'The appearance choices, the user menu’s button and the buttons of a question. Your pages say what you write on them.' },
         { key: 'api', label: 'Server address', type: 'text', placeholder: 'Empty: the server the page is on', hint: 'Put before every address that starts with /. API_BASE in the file.' },
       ]}
       values={project}
@@ -240,6 +241,8 @@ const ENTRY_FIELDS = [
   { key: 'then', label: 'Then go to', type: 'text', placeholder: '/login', hint: 'Opened once the server has answered, say the sign-in page. Empty: stay here.', show: (e) => e.action === 'api' },
   { key: 'message', label: 'It says', type: 'text', show: (e) => e.action === 'toast' || (e.action === 'api' && !e.then), hint: 'In a toast at the foot of the screen.' },
   { key: 'confirm', label: 'Ask first', type: 'text', placeholder: 'Sign out?', show: (e) => e.action !== 'link' },
+  { key: 'count', label: 'Number beside it', type: 'text', placeholder: 'None', hint: 'A red pill at its end: what waits there, such as open reports.' },
+  { key: 'countField', label: 'Number from the server', type: 'text', placeholder: 'reports', hint: 'A field of what the user menu reads (Read from), in place of the number above.' },
   { key: 'danger', label: 'In red, at the foot', type: 'toggle', hint: 'As Sign out.' },
 ];
 
@@ -288,6 +291,7 @@ export const UserPanel = ({ project, onUser, onItems, onAdd, onApp }) => {
             { key: 'name', label: 'Name', type: 'text', hint: 'Shown until the server says who is signed in.' },
             { key: 'tag', label: 'Tag beside it', type: 'text', placeholder: 'None', hint: 'Such as Admin.' },
             { key: 'subtitle', label: 'Line under the name', type: 'text', placeholder: 'None' },
+            { key: 'badge', label: 'Number on the disc', type: 'text', placeholder: 'None', hint: 'What waits for them, shown before the menu is opened. From the server: its "badge".' },
             { key: 'look', label: 'Appearance in the menu', type: 'toggle', hint: 'Light or dark, solid or glass, one step in.' },
           ]}
           values={u}
@@ -300,7 +304,7 @@ export const UserPanel = ({ project, onUser, onItems, onAdd, onApp }) => {
       </Section>
       <Section icon="server" title="Backend" subtitle="Who is signed in">
         <Fields
-          fields={[{ key: 'source', label: 'Read from', type: 'text', placeholder: '/api/me', hint: 'Answers { "name", "tag", "subtitle" }, which replace the ones above. Empty: they are shown as written.' }]}
+          fields={[{ key: 'source', label: 'Read from', type: 'text', placeholder: '/api/me', hint: 'Answers { "name", "tag", "subtitle", "badge" }, which replace the ones above. Empty: they are shown as written.' }]}
           values={u}
           onChange={onUser}
         />

@@ -13,6 +13,10 @@
     // Sent with every request, say a token: { Authorization: 'Bearer …' }.
     const API_HEADERS = {};
 
+    // The buttons of a question asked first (data-confirm), in the app's
+    // language.
+    const WORDS = { ok: 'OK', cancel: 'Cancel' };
+
     // Every request goes through here, so this is the one place to change how
     // the app talks to its server. It answers with the parsed JSON, or throws
     // with the server's own message when the answer is not a 2xx.
@@ -55,6 +59,9 @@
     //   a corner     data-state-source (with data-state-field and
     //                data-state-refresh) colours a box's status corner,
     //                data-oui-state, from the word the server answers with
+    //   a ring       data-ring with data-source: a share, 0 to 1 or a percent
+    //   page tabs    switched by one-ui-plain.js; every tab's panel is read
+    //                with its page
 
     // ------------------------------------------------------------ helpers
 
@@ -162,11 +169,24 @@
         if (label) label.textContent = `${pct}%`;
     }
 
+    // A ring: green below 70, amber to 90, red above, unless it is in the
+    // app's colour (data-ring="accent"). No figure: an empty dial and a dash.
+    function fillRing(ring, v) {
+        const known = v != null && v !== '' && !Number.isNaN(Number(v));
+        const n = Number(v);
+        const pct = known ? Math.round(n > 0 && n <= 1 ? n * 100 : n) : null;
+        ring.style.setProperty('--p', known ? String(Math.max(0, pct)) : '0');
+        ring.querySelector('.oui-ring-dial').textContent = known ? `${pct}%` : '—';
+        ring.classList.toggle('oui-ring-warn', known && ring.dataset.ring !== 'accent' && pct >= 70 && pct < 90);
+        ring.classList.toggle('oui-ring-error', known && ring.dataset.ring !== 'accent' && pct >= 90);
+    }
+
     function fill(el, data) {
         const v = pick(data, el.dataset.field);
         if (el.matches('table')) fillTable(el, v);
         else if (el.matches('form')) fillForm(el, v);
         else if (el.matches('[data-progress]')) fillProgress(el, v);
+        else if (el.matches('[data-ring]')) fillRing(el, v);
         else if (el.matches('.oui-stat')) el.querySelector('.oui-stat-value').textContent = shown(v);
         else if (el.matches('.oui-tile')) el.querySelector('.oui-tile-value').textContent = shown(v);
         else el.textContent = shown(v);
@@ -276,7 +296,7 @@
 
         const b = e.target.closest('button[data-goto], button[data-toast], button[data-reload], button[data-action]');
         if (!b) return;
-        if (b.dataset.confirm && !window.confirm(b.dataset.confirm)) return;
+        if (b.dataset.confirm && !(await OneUI.confirm(b.dataset.confirm, { ok: WORDS.ok, cancel: WORDS.cancel, danger: b.matches('.oui-btn-danger, .oui-menu-item-danger') }))) return;
         if (b.dataset.goto) location.hash = b.dataset.goto;
         if (b.dataset.toast) OneUI.toast(b.dataset.toast);
         if ('reload' in b.dataset) {
@@ -427,6 +447,16 @@
                 }
                 const name = pick(data, 'name');
                 if (name) for (const a of $$('[data-initials]', user)) a.textContent = initials(name);
+                // A number waiting: "badge" on the disc, an entry's from its
+                // own field (data-count-field). 0 or none hides it.
+                const count = (el, v) => {
+                    const n = Number(v) || 0;
+                    el.textContent = n > 99 ? '99+' : String(n);
+                    el.hidden = !(n > 0);
+                };
+                const badge = user.querySelector('[data-badge]');
+                if (badge && pick(data, 'badge') !== undefined) count(badge, pick(data, 'badge'));
+                for (const el of $$('[data-count-field]', user)) count(el, pick(data, el.dataset.countField));
             }).catch((e) => console.warn(`Could not read ${user.dataset.source}:`, e));
         }
     }

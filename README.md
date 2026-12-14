@@ -965,6 +965,7 @@ Headings, paragraphs, links, `code`, form fields, checkboxes and radio buttons a
 | `oui-dot` + `oui-dot-success` / `-warning` / `-error` | A small status dot. |
 | `oui-notice` + `oui-notice-success` / `-warning` / `-error` | Message boxes. |
 | `oui-segmented` | A row of `<button>`s; give the chosen one `aria-selected="true"`. |
+| `oui-tabs` · `oui-tab-panel` | [PageTabs](#pagetabs): a row of `<button role="tab" aria-controls="…">`, sharing the width and going on in a second row where they do not fit; `oui-tab-count` is a number beside a name. The script shows the panel a tab names and hides the others. |
 | `oui-switch` | Turns a checkbox into an on/off switch. |
 | `oui-setting` | A `<label>` with a setting's name (and an `oui-hint` under it) on the left and an `oui-switch` on the right. |
 | `oui-slider` › `oui-slider-row`, `oui-slider-value` | A range input with the switch's look: `<div class="oui-slider-row"><input type="range" class="oui-slider" min="0" max="100" value="40" data-unit=" %"><output class="oui-slider-value"></output></div>`. The script fills the accent up to the knob and writes the value and `data-unit` into the `<output>` as it moves. |
@@ -972,9 +973,12 @@ Headings, paragraphs, links, `code`, form fields, checkboxes and radio buttons a
 | `oui-check` · `oui-choices` | A checkbox or radio with its words beside it; several of them under one label. |
 | `oui-label` · `oui-hint` | A field's label on something that is not a `<label>`; the line under a field that explains it. |
 | `oui-progress` | A progress bar: `<div class="oui-progress"><span style="width:40%"></span></div>` |
+| `oui-ring` › `oui-ring-dial`, `oui-ring-label`, `oui-ring-sub` | A [Ring](#ring): `<div class="oui-ring" style="--p: 64"><span class="oui-ring-dial">64%</span><span class="oui-ring-label">CPU</span></div>`. Green; add `oui-ring-warn` (70 and up), `oui-ring-error` (90 and up) or `oui-ring-accent`. |
 | `oui-table` | A table with the One UI look. Put it in an `oui-table-wrap` so a wide one scrolls sideways on a phone; `oui-num` right-aligns a column of figures. |
 | `oui-menu` › `oui-menu-panel` | A drop-down that needs no script: a `<details>` with the button as its `<summary>`. `oui-swatch` is a round colour to pick in it, `oui-modes` › `oui-mode` two choices side by side (Light · Dark), `oui-menu-item` an entry (`oui-menu-item-danger` in red), `oui-menu-rule` a line between entries. |
 | `oui-user` · `oui-avatar` · `oui-user-card` | The user menu as an `oui-menu`: the initials on an accent disc and the name, and a card of who is signed in at the top of it, with an `oui-tag` such as Admin. The page builder writes one. |
+| `oui-count` | A number waiting (open reports) as a red pill: at the end of an `oui-menu-item`, or inside the `oui-avatar` as the badge on the disc. |
+| `oui-dialog` › `oui-dialog-actions` | A `<dialog>` as [Modal](#modal) draws it: one readable surface, near white in light mode also under glass. `OneUI.confirm()` makes one. |
 | `oui-stack` · `oui-grid` · `oui-row` | Spacing: cards stacked, cards in columns, items in a row. |
 | `oui-muted` · `oui-small` · `oui-mono` | Grey text, small text, typewriter text. |
 | `oui-credits` | The credit line. **Required**, see [Credits](#credits-required). |
@@ -986,6 +990,7 @@ OneUI.setDark(true);
 OneUI.setAccent('amber');   // red, blue, amber, graphite, green
 OneUI.setGlass(true);
 OneUI.toast('Saved.');      // 3 seconds at the bottom middle; add 'info' for a neutral note
+await OneUI.confirm('Delete this?', { ok: 'Delete', danger: true });   // true or false
 ```
 
 If the app next to it stores its settings under other names, tell the script:
@@ -1037,7 +1042,9 @@ A drag-and-drop designer for One UI, in the demo. Make your pages from One UI's 
 
 - **Build:** drag elements from the left onto the page (or click one to add it after what is picked), drag them around, and set them up on the right. Right-click anything on the page for its menu: add, cut, copy, paste, duplicate, move or delete. Pages come from templates (dashboard, settings, list) and get a page list down the left. Undo with Ctrl+Z, and see the page at desktop, tablet or phone width.
 - **The app's frame:** click the title bar for the app's settings: its name, logo letters and colour (picked from the swatches, and shown on the page at once), whether visitors may pick another colour, and what sits top right. That is a **user menu** as in [User menu](#user-menu) (the initials and name; opened, who is signed in, Appearance one step in, your entries and a red Sign out), a light and dark button, or nothing. Click the user menu to change who it shows and its entries; each entry opens a page or an address, says something, or calls the server and then goes on, as Sign out does. Who is signed in can come from the server too, say `/api/me` answering `{ "name", "tag", "subtitle" }`.
-- **Take it away:** **Download** saves the app as one file with One UI written into it, so it works wherever it is opened. **Code** shows the same file to copy, or only one page's markup to paste into a page of your own; **Preview** opens it in a new tab. The builder keeps your project in the browser, and **Open** loads a file it made back in.
+- **Take it away:** **Download** saves the app as one file with One UI written into it, so it works wherever it is opened. **Code** shows the same file to copy, or only one page's markup to paste into a page of your own; **Preview** opens it in a new tab. The builder keeps your project in the browser.
+- **Import:** brings a design back to change it: a file the builder wrote (from any version of it, brought up to date as it opens), the project as JSON (**Code** ▸ The project), or One UI markup without a project in it, such as one page's markup from **Code**, which is rebuilt into elements from its `oui-` classes; what is no element of the builder's is kept as your own HTML, and the builder says which parts those are. Pick a file, drop it on the box, or paste the text. Pages alone are added to the app; a whole app takes the place of the one open (Ctrl+Z brings that back).
+- **More of One UI:** page tabs (the views of a page across the top, each tab with its own elements), rings, chips, the user menu's badge on the disc and a count beside an entry, a question asked first in a One UI dialog, and the app's own words (the appearance choices, the user menu's button, the dialog's buttons) in English, German, French, Spanish or Russian.
 - **Status corner:** a card, a figure or a fact can carry a [status corner](#status-corner), set by hand or read from the server: the word it answers with (running, paused, failed, starting, stopped, or ok, warn, error, busy, stop) picks the colour. In **The app**, the page list can mark the current page with a corner instead of a bar.
 - **Link your backend:** set the server's address once (it is `API_BASE` in the file), then pick what reads from it or sends to it. A table, a figure or a progress bar reads JSON from its address when its page is shown, and again every few seconds if you ask; a form sends its fields as JSON and can fill them first; a button can call the server. Each address is an ordinary `data-` attribute on its element, and the file's script says what it does, so changing it later by hand is easy too. The **?** in the builder explains it with examples.
 

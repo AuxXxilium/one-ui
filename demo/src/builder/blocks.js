@@ -16,9 +16,16 @@ import { el, raw } from './html';
 //   c.icon(name)              an icon's SVG
 //   c.fieldId(name)           an id for a field, unique in the file
 //   c.pageSlug(id)            the address of another page: #slug
+//   c.id, c.index             the block's id; its place in its slot
+//   c.blocks(name)            the blocks in a slot, for a container that
+//                             draws something of each (the tabs' row)
+//   c.edit                    drawn for the canvas, not the file
 //
 // Fields: { key, label, type, options?, hint?, placeholder?, show?(props),
 // group? }. group 'backend' gathers a field under "Backend".
+//
+// A block with onlyIn goes only in a slot of that type (a tab in page tabs);
+// pageOnly, only on the page itself (a page header).
 
 const text = (key, label, extra) => ({ key, label, type: 'text', ...extra });
 const area = (key, label, extra) => ({ key, label, type: 'textarea', ...extra });
@@ -186,6 +193,46 @@ export const BLOCKS = {
     fields: [],
     render: (p, c) => el('hr', c.attrs({})),
   },
+  tabs: {
+    label: 'Page tabs', icon: 'layers', group: 'Layout',
+    hint: 'Views of one page across the top, each with its own elements',
+    props: {},
+    slots: { body: { accepts: ['tab'], empty: 'Drop tabs here' } },
+    fields: [],
+    // The row of tabs from the tabs in it; each tab draws its own panel. The
+    // first is open; one-ui-plain.js switches them in the file. Tabs that do
+    // not fit in one row go on in a second, as PageTabs does.
+    render: (p, c) => el('div', c.attrs({ class: 'oui-tabs-box' }),
+      el('div', { class: 'oui-tabs', role: 'tablist' }, c.blocks('body').map((t, i) => el('button', {
+        type: 'button',
+        role: 'tab',
+        'aria-selected': String(i === 0),
+        'aria-controls': `tab-${t.id}`,
+        tabindex: i ? '-1' : null,
+        'data-tab-for': c.edit ? t.id : null,
+      }, t.props.icon && c.icon(t.props.icon), el('span', null, t.props.label || 'Tab'),
+      t.props.count !== '' && t.props.count != null && el('span', { class: 'oui-tab-count' }, t.props.count)))),
+      c.slot('body', 'div', { class: 'oui-tabs-panels' })),
+  },
+  tab: {
+    label: 'Tab', icon: 'file', group: 'Layout',
+    hint: 'One view of page tabs: drop it on them',
+    onlyIn: 'tabs',
+    props: { label: 'Tab', icon: '', count: '' },
+    slots: { body: { empty: 'Drop elements in this tab' } },
+    fields: [
+      text('label', 'Name'),
+      icon(),
+      text('count', 'Number beside it', { placeholder: 'None', hint: 'Such as how many files are in it.' }),
+    ],
+    render: (p, c) => c.container('body', 'div', {
+      class: 'oui-tab-panel oui-stack',
+      role: 'tabpanel',
+      id: `tab-${c.id}`,
+      'aria-label': p.label || null,
+      hidden: c.index > 0,
+    }),
+  },
 
   // ------------------------------------------------------------ content
   heading: {
@@ -226,6 +273,24 @@ export const BLOCKS = {
     render: (p, c) => el('span', c.attrs({ class: badgeClass(p.tone) }),
       p.dot && el('span', { class: ['success', 'warning', 'error'].includes(p.tone) ? `oui-dot oui-dot-${p.tone}` : 'oui-dot' }),
       p.text),
+  },
+  chips: {
+    label: 'Chips', icon: 'tag', group: 'Content',
+    hint: 'Figures of one thing as one pill, or a row of badges',
+    props: { items: '13 GB free | success\n14 GB usable', joined: true },
+    fields: [
+      area('items', 'Chips', { mono: true, hint: 'One a line: words | colour. The colour is success, warning, error, info or none.' }),
+      toggle('joined', 'Joined into one pill', { hint: 'For the figures of one thing. Off: separate badges, for separate things.' }),
+    ],
+    render: (p, c) => {
+      const chips = lines(p.items).map((l) => {
+        const [words, tone] = l.split('|').map((x) => x.trim());
+        return el('span', { class: badgeClass(['success', 'warning', 'error', 'info'].includes(tone) ? tone : '') }, words);
+      });
+      return p.joined
+        ? el('span', c.attrs({ class: 'oui-chips' }), chips)
+        : el('div', c.attrs({ class: 'oui-row', style: 'gap: 0.25rem' }), chips);
+    },
   },
   image: {
     label: 'Picture', icon: 'image', group: 'Content',
@@ -289,6 +354,32 @@ export const BLOCKS = {
           el('span', { class: 'oui-small' }, p.label),
           el('span', { class: 'oui-small oui-muted', 'data-percent': true }, `${pct}%`)),
         el('div', { class: 'oui-progress' }, el('span', { style: `width: ${pct}%` })));
+    },
+  },
+  ring: {
+    label: 'Ring', icon: 'activity', group: 'Data',
+    hint: 'A share of a whole as a dial: CPU, memory, a disk',
+    props: { label: 'CPU', value: '42', sub: '', tone: '' },
+    fields: [
+      text('label', 'Label'),
+      text('value', 'Percent', { placeholder: '0–100', hint: 'Empty: a dash, for a figure that is not measured.' }),
+      text('sub', 'Second line', { placeholder: 'None', hint: 'Such as 3.1 of 8 GB.' }),
+      choose('tone', 'Colour', [['', 'By the figure: green, amber from 70, red from 90'], ['accent', 'The app’s colour (a high figure is no warning)']]),
+      ...readFields('Which field holds it: 0 to 1, or a percent from 0 to 100.', 'cpu'),
+    ],
+    render: (p, c) => {
+      const known = p.value !== '' && p.value != null && Number.isFinite(Number(p.value));
+      const pct = known ? Math.round(Number(p.value)) : null;
+      const tone = p.tone === 'accent' ? 'oui-ring-accent' : pct >= 90 ? 'oui-ring-error' : pct >= 70 ? 'oui-ring-warn' : '';
+      return el('div', c.attrs({
+        class: ['oui-ring', tone].filter(Boolean).join(' '),
+        style: known ? `--p: ${Math.max(0, pct)}` : null,
+        'data-ring': p.tone === 'accent' ? 'accent' : 'auto',
+        ...readAttrs(p),
+      }),
+      el('span', { class: 'oui-ring-dial' }, known ? `${pct}%` : '—'),
+      p.label && el('span', { class: 'oui-ring-label' }, p.label),
+      p.sub && el('span', { class: 'oui-ring-sub' }, p.sub));
     },
   },
   table: {
@@ -588,8 +679,10 @@ export const make = (type, props) => {
 
 // Whether a slot takes a block of this type.
 export const accepts = (parentType, slot, type) => {
+  const def = BLOCKS[type];
+  if (def && def.onlyIn && def.onlyIn !== parentType) return false;
   if (!parentType) return true;
-  if (BLOCKS[type] && BLOCKS[type].pageOnly) return false;
+  if (def && def.pageOnly) return false;
   const s = BLOCKS[parentType].slots[slot];
   return !s.accepts || s.accepts.includes(type);
 };
