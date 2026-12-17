@@ -54,11 +54,11 @@ const PageMenu = ({ nav, active, onSelect, onClose, panelRef }) => {
   const item = (i) => {
     const on = !i.href && i.id === active;
     const cls = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
-      on ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 font-semibold' : 'text-gray-700 dark:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10'
-    }`;
+      on ? 'bg-blue-100 dark:bg-blue-900/50 font-semibold' : 'hover:bg-black/5 dark:hover:bg-white/10'
+    } text-gray-700 dark:text-gray-200`;
     const inner = (
       <Fragment>
-        <Icon icon={i.icon} size={20} className={on ? '' : 'text-gray-500 dark:text-gray-400'} />
+        <Icon icon={i.icon} size={20} className={on ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'} />
         <span className="flex-1 min-w-0 truncate text-[15px]">{i.label}</span>
         <NavBadges item={i} />
         {i.href && <span className="text-xs text-gray-400 dark:text-gray-500" aria-hidden="true">↗</span>}

@@ -352,7 +352,7 @@ Add `badge` to show **notification bubbles** after a page's name, in the sidebar
 
 The tones are the accent colour (no tone), `danger` (red, for something that needs attention), `success` (green) and `quiet` (grey, for something that is just busy). A count of 0 shows nothing. When the sidebar is narrowed to icons, a page with bubbles gets a dot on its icon instead: red, or the accent colour if all its bubbles are quiet. A folded section shows the dot next to its heading. On a phone, the round menu button adds up the bubbles: only the red ones while there are any (then it is red and pulses), otherwise all but the quiet ones.
 
-The current page is a white pill with a coloured bar on its left. With `mark="corner"` (on `AppShell`: `navMark="corner"`) it is marked by the [status corner](#status-corner)'s shape in the accent colour instead. The ☰ button shrinks the sidebar to icons only.
+The current page is a white pill with a coloured bar on its left; its label keeps the colour every row has. With `mark="corner"` (on `AppShell`: `navMark="corner"`) it is marked by the [status corner](#status-corner)'s shape in the accent colour instead. The ☰ button shrinks the sidebar to icons only.
 
 ### PageHeader
 

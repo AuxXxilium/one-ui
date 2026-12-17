@@ -53,8 +53,9 @@ export const NavBadges = ({ item }) => {
 // open: full width with labels, or a narrow column of icons (and nothing at
 // all on a phone).
 //
-// The current page is a white pill lifted off the wash, label and icon in the
-// accent and an accent bar down its left edge. The bar is an inset shadow so
+// The current page is a white pill lifted off the wash, its icon in the
+// accent and an accent bar down its left edge; its label keeps the colour
+// every row has (the owner, 2026-12-17). The bar is an inset shadow so
 // it follows the pill's rounded corners. Everything else is transparent until
 // hovered, so the sidebar reads as part of the ground, not a second panel.
 //
@@ -113,7 +114,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
         </span>
         {open && (
           <span className="flex-1 flex items-center justify-between gap-2 min-w-0">
-            <span className={`text-[15px] leading-tight truncate ${isActive ? 'font-semibold text-blue-700 dark:text-blue-300' : 'font-medium text-gray-700 dark:text-gray-200'}`}>
+            <span className={`text-[15px] leading-tight truncate text-gray-700 dark:text-gray-200 ${isActive ? 'font-semibold' : 'font-medium'}`}>
               {item.label}
             </span>
             <NavBadges item={item} />

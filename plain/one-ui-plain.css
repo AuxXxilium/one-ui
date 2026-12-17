@@ -1345,7 +1345,8 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 .dark .oui-nav-section { color: #71717a; }
 /* Everything but the current page is transparent until hovered, so the
    page list reads as part of the ground; the current one is a card-coloured
-   pill with the accent bar down its left edge. */
+   pill with the accent bar down its left edge, its label in the colour every
+   row has. */
 .oui-nav a {
     display: flex;
     align-items: center;
@@ -1366,14 +1367,12 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 .dark .oui-nav a:hover { background: rgb(255 255 255 / 0.05); }
 .oui-nav a[aria-current="page"] {
     font-weight: 600;
-    color: rgb(var(--accent-700));
     background: var(--oui-surface);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), inset 4px 0 0 rgb(var(--accent-500) / 0.65);
     -webkit-backdrop-filter: var(--oui-blur);
     backdrop-filter: var(--oui-blur);
 }
 .dark .oui-nav a[aria-current="page"] {
-    color: rgb(var(--accent-300));
     box-shadow: inset 4px 0 0 rgb(var(--accent-400) / 0.65);
 }
 .oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-600)); }
