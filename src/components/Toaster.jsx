@@ -15,10 +15,11 @@ const Toaster = () => {
   return (
     // Kept in the page while empty: a live region that appears with its first
     // message is not announced by every screen reader. On a phone it sits
-    // higher, clear of AppShell's round menu button. z-60: above dialogs
-    // (z-50), so a confirmation from inside one is seen.
+    // higher, clear of AppShell's round menu button. z-85: above dialogs
+    // (z-50) and the MediaViewer (z-80), so a confirmation from inside one
+    // (a download saved from the viewer) is seen.
     <div
-      className="fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 pointer-events-none"
+      className="fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] max-md:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[85] flex flex-col items-center gap-2 px-4 pointer-events-none"
       role="status"
       aria-live="polite"
     >
