@@ -13,12 +13,15 @@
     "./wallpapers": "./src/wallpapers.js",
     "./icons": "./src/icons.jsx",
     "./one-ui.css": "./src/one-ui.css",
+    "./columns": "./src/columns.jsx",
+    "./columns.css": "./src/columns.css",
     "./plain/one-ui-plain.css": "./plain/one-ui-plain.css",
     "./plain/one-ui-plain.js": "./plain/one-ui-plain.js"
   },
   "scripts": {
     "build": "node demo/build.mjs",
-    "render": "node demo/build.mjs && node demo/render.mjs"
+    "render": "node demo/build.mjs && node demo/render.mjs",
+    "test": "node test/columns.test.mjs"
   },
   "author": "AuxXxilium",
   "contributors": [

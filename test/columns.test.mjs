@@ -1,0 +1,103 @@
+// Checks the columns layout (src/columns.jsx, src/columns.css) in headless
+// Chrome: three columns wide, the sections as glyphs alone on a tablet, one
+// column at a time when narrow with Back and the back button, light and dark.
+//   npm test                       (CHROME_PATH to choose the browser)
+//   SHOTS=<dir> npm test           (and keep screenshots there)
+import * as esbuild from 'esbuild';
+import puppeteer from 'puppeteer-core';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const pw = join(homedir(), '.cache/ms-playwright');
+const pwChrome = existsSync(pw) ? readdirSync(pw).filter((d) => /^chromium-\d+$/.test(d))
+  .map((d) => join(pw, d, 'chrome-linux64/chrome')).find((p) => existsSync(p)) : null;
+const candidates = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  pwChrome,
+];
+const executablePath = candidates.find((p) => p && existsSync(p));
+if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(1); }
+
+const dir = resolve('test/.out');
+mkdirSync(dir, { recursive: true });
+await esbuild.build({
+  entryPoints: ['test/columns-fixture.jsx'], bundle: true, outfile: join(dir, 'fixture.js'), format: 'iife',
+  jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment', target: ['es2020'], logLevel: 'warning',
+  loader: { '.js': 'jsx' },
+});
+writeFileSync(join(dir, 'index.html'), `<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="${pathToFileURL(resolve('src/columns.css')).href}">
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f4f5}.dark body{background:#18181b;color:#fff}.dark #card{background:#27272a!important}</style>
+</head><body><div id="app"></div><script src="fixture.js"></script></body></html>`);
+const url = (qs) => `${pathToFileURL(join(dir, 'index.html')).href}?${qs}`;
+const shots = process.env.SHOTS ? resolve(process.env.SHOTS) : '';
+if (shots) mkdirSync(shots, { recursive: true });
+
+let failed = 0;
+const ok = (cond, what) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${what}`); if (!cond) failed += 1; };
+const shown = (page, sel) => page.$eval(sel, (el) => getComputedStyle(el).display !== 'none' && el.offsetWidth > 0).catch(() => false);
+
+const browser = await puppeteer.launch({ executablePath, headless: 'new', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+
+  // Wide, two columns (the app is the section).
+  await page.setViewport({ width: 1400, height: 800 });
+  await page.goto(url('side=0'));
+  ok(await shown(page, '.oui-cols-list') && await shown(page, '.oui-cols-main'), 'wide: list and content side by side');
+  ok(!(await page.$('.oui-cols-side')), 'wide, two columns: no sections column');
+  ok((await page.$$('.oui-dot')).length === 4, 'machine rows carry a state dot each');
+  ok((await page.$$('.oui-ring')).length === 2, 'the running machine has two rings');
+  ok(await page.$eval('.oui-col-row.is-selected .oui-col-label', (e) => e.textContent) === 'All machines', '"All" selected first');
+  await page.click('.oui-col-group:nth-of-type(2) .oui-col-row');
+  ok(await page.$eval('#card', (e) => e.className.includes('oui-state-run')), 'a picked machine: its card has the state corner');
+  ok(await page.$eval('.oui-action-row', (e) => getComputedStyle(e).flexWrap === 'nowrap'), 'actions in one row that never wraps');
+  if (shots) await page.screenshot({ path: join(shots, 'wide-light.png') });
+
+  // Three columns; a tablet: the sections as glyphs alone.
+  await page.goto(url('side=1'));
+  ok(await shown(page, '.oui-cols-side') && !(await page.$('.oui-cols-side.is-rail')), 'wide, three columns: sections with names');
+  await page.setViewport({ width: 960, height: 800 });
+  await new Promise((r) => setTimeout(r, 150));
+  ok(!!(await page.$('.oui-cols-side.is-rail')), 'tablet: the sections as glyphs alone');
+  ok(await shown(page, '.oui-cols-list'), 'tablet: the list stays');
+  if (shots) await page.screenshot({ path: join(shots, 'tablet-rail.png') });
+
+  // Narrow: drill-down.
+  await page.setViewport({ width: 390, height: 800 });
+  await page.goto(url('side=0&dark=1'));
+  ok(await page.$eval('.oui-cols', (e) => e.dataset.narrow) === '1', 'narrow: one column at a time');
+  ok(await shown(page, '.oui-cols-list') && !(await shown(page, '.oui-cols-main')), 'narrow: the list first');
+  if (shots) await page.screenshot({ path: join(shots, 'phone-list-dark.png') });
+  await page.click('.oui-col-group:nth-of-type(2) .oui-col-row');
+  ok(await shown(page, '.oui-cols-main') && !(await shown(page, '.oui-cols-list')), 'narrow: a row opens the content');
+  ok(await page.$eval('.oui-back-btn', (e) => e.textContent.includes('Arc VMM')), 'narrow: the back button names the list');
+  if (shots) await page.screenshot({ path: join(shots, 'phone-detail-dark.png') });
+  await page.goBack();
+  await new Promise((r) => setTimeout(r, 150));
+  ok(await shown(page, '.oui-cols-list'), "narrow: the browser's Back goes up a level");
+  await page.click('.oui-col-group:nth-of-type(2) .oui-col-row');
+  await page.click('.oui-cols-main .oui-back-btn');
+  await new Promise((r) => setTimeout(r, 150));
+  ok(await shown(page, '.oui-cols-list'), 'narrow: the back button goes up a level');
+
+  // Narrow with sections: three levels.
+  await page.goto(url('side=1'));
+  ok(await shown(page, '.oui-cols-side'), 'narrow, three columns: the sections first');
+  await page.click('.oui-cols-side .oui-col-row');
+  ok(await shown(page, '.oui-cols-list'), 'narrow: a section opens its list');
+  ok(errors.length === 0, `no page errors${errors.length ? `: ${errors.join('; ')}` : ''}`);
+} finally {
+  await browser.close();
+}
+if (failed) { console.error(`${failed} failed`); process.exit(1); }
+console.log('all passed');

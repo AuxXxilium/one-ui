@@ -1,0 +1,433 @@
+import { h, Fragment, createContext } from 'preact';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { Icon, ICONS } from './icons';
+
+// The columns layout, as Ignis has it since 2026-12-20 (like macOS System
+// Settings and iPhone Settings):
+//
+//   [sidebar]  |  list  |  content
+//
+// - The sidebar (optional) lists an app's sections, each a glyph on a
+//   neutral tile; on a tablet or a narrow window it is the glyphs alone.
+// - The list is the open section's views as a grouped list with a short
+//   status on the right, or its things (machines, containers) with a state
+//   dot, a line of what each has and small rings. It is never collapsible:
+//   hiding it hides the way around.
+// - The content shows what is picked in the list.
+// - Narrow (a phone, a small window): one column at a time, drilled into
+//   like iPhone Settings, a back button naming the level before, Back and a
+//   swipe from the left edge going up a level.
+//
+// Plain CSS (columns.css, `oui-` classes), so an app that does not use the
+// Tailwind preset can use it too: it needs Preact, the accent variables
+// (theme.js, or its own with the same names) and .dark on <html>.
+//
+//   import { ColumnsShell, GroupedList } from 'one-ui/columns';
+//   import 'one-ui/columns.css';
+//
+// Nothing here is new to apps on the older layout (AppShell, Sidebar): they
+// are unchanged.
+
+// ---- the shell
+
+const Ctx = createContext(null);
+
+// { narrow, rail, view, show(view), back() } inside a ColumnsShell, or null.
+export const useColumns = () => useContext(Ctx);
+
+const LEVELS = ['side', 'list', 'main'];
+
+// The shell's own width, not the screen's: an app in a window (DSM's, One
+// UI's desktop) lays itself out for the window.
+const useWidth = (ref) => {
+  const [w, setW] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1280));
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const read = () => setW(el.getBoundingClientRect().width || window.innerWidth);
+    read();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', read);
+      return () => window.removeEventListener('resize', read);
+    }
+    // In the next frame: WebKit reports a loop when the callback changes
+    // layout in the same one.
+    let raf = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(read); });
+    ro.observe(el);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+  return w;
+};
+
+// The shell. `side` the sections (or nothing: two columns, the app itself
+// being the section), `list` the second column, `children` the content.
+// `narrowBelow` (px) one column at a time below it, `railBelow` the
+// sidebar's glyphs alone below it. `start` the level a narrow shell opens
+// on: 'list' (default) or 'main'. `sideTitle` / `listTitle` name the levels
+// on the back buttons. `history`: each level drilled into is an entry in the
+// browser's history, so Back goes up a level (off for a page that keeps its
+// own history).
+export const ColumnsShell = ({
+  side, list, children, narrowBelow = 768, railBelow = 1100, rail: railChosen = false,
+  start = 'list', sideTitle = '', listTitle = '', history = true, className = '', mainRef, mainClass = '',
+}) => {
+  const ref = useRef(null);
+  const width = useWidth(ref);
+  const narrow = width < narrowBelow;
+  const rail = !!side && !narrow && (railChosen || width < railBelow);
+  const top = side ? 'side' : 'list';
+  const [view, setView] = useState(() => (start === 'main' ? 'main' : start === 'side' && side ? 'side' : top));
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
+  // Back from the content goes to the list; without a list (a section with a
+  // single view) to the sections.
+  const above = (v) => {
+    if (v === 'main') return list ? 'list' : top;
+    if (v === 'list') return top;
+    return top;
+  };
+
+  useEffect(() => {
+    if (!history) return undefined;
+    const onPop = (e) => {
+      const s = e && e.state && e.state.ouiCols;
+      setView(s && LEVELS.indexOf(s) !== -1 ? s : top);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [history, top]);
+
+  const show = (v) => {
+    if (LEVELS.indexOf(v) === -1 || v === viewRef.current) return;
+    if (history && narrow && LEVELS.indexOf(v) > LEVELS.indexOf(viewRef.current)) {
+      try {
+        const st = window.history.state || {};
+        if (!st.ouiCols) window.history.replaceState({ ...st, ouiCols: viewRef.current }, '');
+        window.history.pushState({ ...(window.history.state || {}), ouiCols: v, ouiFrom: true }, '');
+      } catch (e) { /* no history here: the level changes in place */ }
+    }
+    setView(v);
+  };
+  const back = () => {
+    const to = above(viewRef.current);
+    let st = null;
+    try { st = window.history.state; } catch (e) { st = null; }
+    if (history && st && st.ouiFrom && st.ouiCols === viewRef.current) { window.history.back(); return; }
+    setView(to);
+  };
+
+  // A swipe right from the left edge goes up a level, as on an iPhone. Only
+  // from the edge and only sideways, so a page's own swipes stay its own.
+  const backRef = useRef(back);
+  backRef.current = back;
+  useEffect(() => {
+    if (!narrow) return undefined;
+    const el = ref.current;
+    if (!el) return undefined;
+    let from = null;
+    const down = (e) => {
+      const p = e.touches && e.touches[0];
+      const left = el.getBoundingClientRect().left;
+      from = p && e.touches.length === 1 && p.clientX - left <= 28 && viewRef.current !== top ? { x: p.clientX, y: p.clientY } : null;
+    };
+    const up = (e) => {
+      const p = e.changedTouches && e.changedTouches[0];
+      if (!from || !p) return;
+      const dx = p.clientX - from.x;
+      const dy = Math.abs(p.clientY - from.y);
+      from = null;
+      if (dx >= 70 && dy <= 45) backRef.current();
+    };
+    el.addEventListener('touchstart', down, { passive: true });
+    el.addEventListener('touchend', up, { passive: true });
+    return () => { el.removeEventListener('touchstart', down); el.removeEventListener('touchend', up); };
+  }, [narrow, top]);
+
+  // Each level starts at its top.
+  const mainEl = useRef(null);
+  useEffect(() => { if (narrow && mainEl.current) mainEl.current.scrollTop = 0; }, [view, narrow]);
+
+  const shown = narrow ? (view === 'list' && !list ? 'main' : view) : '';
+  const backBtn = (label, onClick) => (
+    <div className="oui-cols-back">
+      <button type="button" className="oui-back-btn" onClick={onClick}>
+        <Icon icon={ICONS.chevronLeft} size={18} />{label}
+      </button>
+    </div>
+  );
+  const ctx = { narrow, rail, view: narrow ? shown : 'all', show, back, width };
+  return (
+    <Ctx.Provider value={ctx}>
+      <div
+        ref={ref}
+        className={`oui-cols ${className}`}
+        data-narrow={narrow ? '1' : '0'}
+        data-view={shown || 'all'}
+        data-list={list ? '1' : '0'}
+      >
+        {side && <aside className={`oui-cols-side${rail ? ' is-rail' : ''}`}>{side}</aside>}
+        {list && (
+          <div className="oui-cols-list">
+            {narrow && side && backBtn(sideTitle, back)}
+            <div className="oui-cols-list-body">{list}</div>
+          </div>
+        )}
+        <main
+          ref={(el) => { mainEl.current = el; if (typeof mainRef === 'function') mainRef(el); else if (mainRef) mainRef.current = el; }}
+          className={`oui-cols-main ${mainClass}`}
+        >
+          {narrow && (list || side) && backBtn(list ? listTitle : sideTitle, back)}
+          {children}
+        </main>
+      </div>
+    </Ctx.Provider>
+  );
+};
+
+// ---- glyphs, hues, dots, rings
+
+// Muted hues for glyphs ("colourful but not too colourful"): the glyph alone
+// coloured on a neutral tile; related entries share one.
+export const HUES = ['blue', 'green', 'red', 'amber', 'violet', 'gray'];
+export const hueClass = (hue) => `oui-hue-${HUES.indexOf(hue) !== -1 ? hue : 'gray'}`;
+
+// A glyph on its neutral tile: `icon` a One UI glyph (name or element), or
+// `children` an app's own (an <svg> or its Icon), or `html` markup: the
+// app's own glyph markup only, never text from elsewhere.
+export const GlyphTile = ({ icon, hue, size = 'md', html, children }) => (
+  <span className={`oui-glyph-tile oui-glyph-${size} ${hueClass(hue)}`} aria-hidden="true">
+    {html ? <span className="oui-glyph-html" dangerouslySetInnerHTML={{ __html: html }} />
+      : children || (icon ? <Icon icon={icon} size={size === 'lg' ? 18 : 15} /> : null)}
+  </span>
+);
+
+// A thing's state as a dot: run (green), pause (amber), error (red), busy
+// (blue), stop (grey).
+export const Dot = ({ state = 'stop', title }) => (
+  <span className={`oui-dot oui-dot-${state}`} title={title} aria-hidden={title ? undefined : 'true'} />
+);
+
+// CPU or memory as a small ring, its name and figure in the tooltip. Only
+// real samples: a value not known is no ring.
+export const MiniRing = ({ pct, color = '#3b82f6', label = '', size = 20 }) => {
+  const r = 11;
+  const c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const text = `${label} ${Math.round(p)}%`.trim();
+  return (
+    <span className="oui-ring" title={text} aria-label={text} role="img">
+      <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
+        <circle cx="14" cy="14" r={r} fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4" />
+        <circle cx="14" cy="14" r={r} fill="none" stroke={color} stroke-width="4" stroke-linecap="round"
+          stroke-dasharray={c} stroke-dashoffset={c * (1 - p / 100)} transform="rotate(-90 14 14)" />
+      </svg>
+    </span>
+  );
+};
+
+// CPU and memory of a running thing as two rings (red when high).
+export const UsageRings = ({ cpu, mem, cpuLabel = 'CPU', memLabel = 'RAM' }) => {
+  const has = (v) => v !== null && v !== undefined && !Number.isNaN(Number(v));
+  if (!has(cpu) && !has(mem)) return null;
+  return (
+    <span className="oui-rings">
+      {has(cpu) && <MiniRing pct={cpu} color={cpu > 85 ? '#ef4444' : '#3b82f6'} label={cpuLabel} />}
+      {has(mem) && <MiniRing pct={mem} color={mem > 90 ? '#ef4444' : '#a855f7'} label={memLabel} />}
+    </span>
+  );
+};
+
+// The status corner of a card: only for the state of things that run or
+// matter (machines, containers, services, tasks), and for attention
+// (warn/error/busy) anywhere; never green or grey on a plain on/off setting.
+// run|ok green, pause|warn amber, error red, busy|start blue (breathing),
+// stop grey. '' for none.
+export const stateEdge = (state) => (state ? `oui-state-edge oui-state-${state}` : '');
+
+// ---- rows and lists
+
+// Up and Down between the rows of a list, Home and End to its ends.
+export const onListKeys = (e) => {
+  if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) === -1) return;
+  const rows = [...e.currentTarget.querySelectorAll('[data-oui-row]')].filter((r) => r.offsetParent !== null);
+  if (!rows.length) return;
+  const i = rows.indexOf(document.activeElement);
+  let n = i;
+  if (e.key === 'ArrowDown') n = i < 0 ? 0 : Math.min(rows.length - 1, i + 1);
+  if (e.key === 'ArrowUp') n = i < 0 ? 0 : Math.max(0, i - 1);
+  if (e.key === 'Home') n = 0;
+  if (e.key === 'End') n = rows.length - 1;
+  e.preventDefault();
+  rows[n].focus();
+};
+
+// The list's head: its name (large when narrow) and its controls (a "+").
+export const ColumnHead = ({ title, children }) => (
+  <div className="oui-col-head">
+    <h2 className="oui-col-title">{title}</h2>
+    {children && <div className="oui-col-head-end">{children}</div>}
+  </div>
+);
+
+// One row: a glyph tile or a state dot, the name (and a line under it), a
+// short status and anything else (rings) on the right, a chevron when
+// narrow. `href` makes it a link (a middle click opens it elsewhere);
+// otherwise a button. Picking it in a narrow shell goes to `next`: the
+// content ('main', default), the list ('list', a row of the sections) or
+// nowhere (null).
+export const NavRow = ({
+  href, selected, onPick, icon, glyph, html, hue, label, sub, status, title, end, dot, dotTitle, next = 'main',
+}) => {
+  const cols = useColumns();
+  const pick = (e) => {
+    if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (e.button && e.button !== 0))) return;
+    if (e) e.preventDefault();
+    if (onPick) onPick();
+    if (cols && cols.narrow && next) cols.show(next);
+  };
+  const inner = (
+    <Fragment>
+      {dot && <Dot state={dot} title={dotTitle} />}
+      {(icon || glyph || html) && <GlyphTile icon={icon} html={html} hue={hue}>{glyph}</GlyphTile>}
+      <span className="oui-col-text">
+        <span className="oui-col-label">{label}</span>
+        {sub && <span className="oui-col-sub">{sub}</span>}
+      </span>
+      {status != null && status !== '' && <span className="oui-col-status">{status}</span>}
+      {end}
+      <Icon icon={ICONS.chevronRight} size={14} className="oui-col-chev" />
+    </Fragment>
+  );
+  const common = {
+    'data-oui-row': true,
+    'aria-current': selected ? 'page' : undefined,
+    title: title || undefined,
+    className: `oui-col-row${selected ? ' is-selected' : ''}`,
+    onClick: pick,
+  };
+  return href ? <a href={href} {...common}>{inner}</a> : <button type="button" {...common}>{inner}</button>;
+};
+
+// A group of rows on an inset ground, with an optional caption above.
+export const NavGroup = ({ label, children }) => (
+  <Fragment>
+    {label && <div className="oui-col-caption">{label}</div>}
+    <div className="oui-col-group">{children}</div>
+  </Fragment>
+);
+
+// An app's or a section's views as the list: groups of rows
+// ({ label?, items: [{ id, label, sub?, title?, status?, icon?, glyph?, html?, hue?, href? }] }),
+// the one shown (`value`) marked. As the sections column: next="list".
+export const GroupedList = ({ groups, value, onPick, title, head, before, after, next = 'main' }) => (
+  <Fragment>
+    {(title || head) && <ColumnHead title={title}>{head}</ColumnHead>}
+    {before}
+    <div onKeyDown={onListKeys} role="navigation" aria-label={title || undefined}>
+      {groups.filter((g) => g && g.items && g.items.length).map((g, gi) => (
+        <NavGroup key={g.label || gi} label={g.label}>
+          {g.items.map((it) => (
+            <NavRow
+              key={it.id}
+              href={it.href}
+              selected={it.selected != null ? it.selected : it.id === value}
+              onPick={() => (it.onPick ? it.onPick() : onPick && onPick(it.id))}
+              icon={it.icon}
+              glyph={it.glyph}
+              html={it.html}
+              hue={it.hue}
+              label={it.label}
+              sub={it.sub}
+              status={it.status}
+              title={it.title}
+              end={it.end}
+              dot={it.dot}
+              next={next}
+            />
+          ))}
+        </NavGroup>
+      ))}
+    </div>
+    {after}
+  </Fragment>
+);
+
+// A filter field for a long list.
+export const ListFilter = ({ value, onInput, placeholder = 'Filter', label }) => (
+  <div className="oui-col-search">
+    <Icon icon={ICONS.search} size={15} />
+    <input type="search" value={value} onInput={(e) => onInput(e.currentTarget.value)}
+      placeholder={placeholder} aria-label={label || placeholder} />
+  </div>
+);
+
+// Things that run (machines, containers) as the list: an "All" row first
+// (the overview), each thing with its state dot, a line of what it has and
+// its rings, a filter once the list is long, and the other views as rows of
+// their own. rows: [{ id, name, sub, dot, dotTitle, end, title, href }];
+// all: { label, icon, glyph, hue, count, selected, onPick, href };
+// views: [{ id, label, icon, glyph, hue, status, selected, onPick, href }]
+// or groups of them ({ label, items }).
+export const ItemList = ({
+  title, head, all, rows, selected, onPick, views, filterAt = 4, filterPlaceholder = 'Filter', filterLabel, empty,
+}) => {
+  const [filter, setFilter] = useState('');
+  const q = filter.trim().toLocaleLowerCase();
+  const shown = q ? rows.filter((r) => `${r.name} ${r.sub || ''}`.toLocaleLowerCase().includes(q)) : rows;
+  const viewGroups = !views || !views.length ? []
+    : views[0] && views[0].items ? views : [{ items: views }];
+  return (
+    <Fragment>
+      {(title || head) && <ColumnHead title={title}>{head}</ColumnHead>}
+      {rows.length >= filterAt && (
+        <ListFilter value={filter} onInput={setFilter} placeholder={filterPlaceholder} label={filterLabel} />
+      )}
+      <div onKeyDown={onListKeys} role="navigation" aria-label={title || undefined}>
+        {all && (
+          <NavGroup>
+            <NavRow href={all.href} selected={all.selected} onPick={all.onPick} icon={all.icon} glyph={all.glyph}
+              hue={all.hue || 'blue'} label={all.label} status={all.count} />
+          </NavGroup>
+        )}
+        {shown.length > 0 && (
+          <NavGroup>
+            {shown.map((r) => (
+              <NavRow key={r.id} href={r.href} selected={selected === r.id} onPick={() => onPick(r.id)}
+                dot={r.dot || 'stop'} dotTitle={r.dotTitle} label={r.name} sub={r.sub} title={r.title} end={r.end}
+                icon={r.icon} glyph={r.glyph} hue={r.hue} />
+            ))}
+          </NavGroup>
+        )}
+        {!shown.length && empty && <div className="oui-col-none">{empty}</div>}
+        {viewGroups.map((g, gi) => (
+          <NavGroup key={g.label || gi} label={g.label}>
+            {g.items.map((v) => (
+              <NavRow key={v.id} href={v.href} selected={!!v.selected} onPick={v.onPick} icon={v.icon} glyph={v.glyph}
+                html={v.html} hue={v.hue || 'gray'} label={v.label} status={v.status} />
+            ))}
+          </NavGroup>
+        ))}
+      </div>
+    </Fragment>
+  );
+};
+
+// ---- the content of a thing
+
+// The row above a thing's card: its views as tabs first (`tabs`, the app's
+// own Segmented or similar), the page's controls (gear, "?") at the end.
+export const DetailTop = ({ tabs, end }) => (
+  <div className="oui-detail-top">
+    <div className="oui-detail-tabs">{tabs}</div>
+    {end && <div className="oui-detail-end">{end}</div>}
+  </div>
+);
+
+// A thing's actions in one row under its card that never wraps; the app's
+// own buttons as children. `useColumns().narrow` says when to show the
+// glyphs alone (their names in the tooltip).
+export const ActionRow = ({ children }) => (
+  <div className="oui-action-row" data-keep-selection>{children}</div>
+);

@@ -39,7 +39,7 @@ You don't have to write the credit yourself:
 - [Light, dark, colour and glass](#light-dark-colour-and-glass)
 - [Wallpapers and the desktop](#wallpapers-and-the-desktop)
 - [App icons](#app-icons)
-- [The elements](#the-elements)
+- [The elements](#the-elements) (and [the columns layout](#columns))
 - [Plain HTML (no build step)](#plain-html-no-build-step)
 - [Page builder](#page-builder)
 - [What is in this folder](#what-is-in-this-folder)
@@ -892,6 +892,28 @@ useVisiblePoll(async () => { if (open) setS(await api.stats()); }, 5000, open, o
 | `className` | Where it sits; `fixed bottom-4 right-4 z-40` by default. |
 
 Dials and volume bars are green, then amber from 70 % and red from 90 %: status colours, never the highlight, so a dial never reads as healthy at 95 %. Its tracks and the title-bar figure are tints, so under glass they do not lay solid bars across it. `formatRate` and `formatBytes` are exported too.
+
+### Columns
+
+The layout Ignis uses since 2026-12-20, like macOS System Settings and iPhone Settings: the sections (optional), a list, the content. Plain CSS with `oui-` classes, so an app that does not use the Tailwind preset can use it as well; it needs Preact, the accent variables and `.dark` on `<html>`. Apps on `AppShell` are unchanged.
+
+```jsx
+import { ColumnsShell, ItemList, GroupedList, DetailTop, ActionRow, UsageRings, stateEdge, useColumns } from 'one-ui/columns';
+import 'one-ui/columns.css';
+
+<ColumnsShell list={<GroupedList title="Arc AI" groups={[{ items: views }]} value={view} onPick={setView} />} listTitle="Arc AI">
+  {content}
+</ColumnsShell>
+```
+
+- `ColumnsShell` - `side` (the sections, optional), `list`, the content as children. Measures its own width, so it follows a window: below `narrowBelow` (768 px) one column at a time (a row opens the next level; the back button, the browser's Back and a swipe from the left edge go up a level), below `railBelow` (1100 px) the sections as glyphs alone. The list is never collapsible. `useColumns()` gives `{ narrow, rail, view, show, back }`.
+- `GroupedList` - views as groups of rows (`{ label?, items: [{ id, label, sub?, status?, icon?, glyph?, hue? }] }`) with a short status on the right; as the sections column pass `next="list"`.
+- `ItemList` - things that run: an "All" row first, each thing with its state `dot` (`run`, `pause`, `error`, `busy`, `stop`), a line of what it has (`sub`) and its rings (`end`, e.g. `<UsageRings cpu mem />`), a filter once the list is long, other views below.
+- `GlyphTile`, `HUES` - a glyph on a neutral tile in one of six muted hues (`blue green red amber violet gray`); only the selected section is filled with the accent.
+- `DetailTop` (a thing's views as tabs first, the page's controls at the end), `ActionRow` (its actions in one row that never wraps; show the glyphs alone when `useColumns().narrow`).
+- `stateEdge(state)` - the status corner of a card. Only for the state of things that run or matter, and for attention (`warn`, `error`, `busy`) anywhere; never green or grey on a plain on/off setting.
+
+`npm test` checks the layout in headless Chrome (`test/columns.test.mjs`).
 
 ### Tables
 
