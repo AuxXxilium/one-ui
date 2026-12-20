@@ -93,7 +93,9 @@ export const ColumnsShell = ({
     if (!history) return undefined;
     const onPop = (e) => {
       const s = e && e.state && e.state.ouiCols;
-      setView(s && LEVELS.indexOf(s) !== -1 ? s : top);
+      const v = s && LEVELS.indexOf(s) !== -1 ? s : top;
+      viewRef.current = v;
+      setView(v);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -108,6 +110,9 @@ export const ColumnsShell = ({
         window.history.pushState({ ...(window.history.state || {}), ouiCols: v, ouiFrom: true }, '');
       } catch (e) { /* no history here: the level changes in place */ }
     }
+    // At once, not at the next render: a row and its page may both ask for
+    // the same level in one click, which must stay one history entry.
+    viewRef.current = v;
     setView(v);
   };
   const back = () => {
@@ -115,6 +120,7 @@ export const ColumnsShell = ({
     let st = null;
     try { st = window.history.state; } catch (e) { st = null; }
     if (history && st && st.ouiFrom && st.ouiCols === viewRef.current) { window.history.back(); return; }
+    viewRef.current = to;
     setView(to);
   };
 

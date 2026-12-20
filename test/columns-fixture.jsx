@@ -34,6 +34,25 @@ const Detail = ({ vm }) => {
   );
 };
 
+// The list as a component of its own, inside the shell: it asks for the
+// content itself on a pick, as an app may, besides the row doing it.
+const MachineList = ({ view, sel, setView, setSel }) => {
+  const cols = useColumns();
+  return (
+    <ItemList
+      title="Arc VMM"
+      all={{ label: 'All machines', icon: 'server', count: String(VMS.length), selected: view === 'machines' && !sel, onPick: () => { setView('machines'); setSel(''); } }}
+      rows={VMS.map((v) => ({ ...v, end: v.cpu != null ? <UsageRings cpu={v.cpu} mem={v.mem} /> : null }))}
+      selected={view === 'machines' ? sel : ''}
+      onPick={(id) => { setView('machines'); setSel(id); if (cols) cols.show('main'); }}
+      views={[{ label: 'Manage', items: [
+        { id: 'storage', label: 'Storage', icon: 'hardDrive', hue: 'amber', selected: view === 'storage', onPick: () => { setView('storage'); setSel(''); } },
+        { id: 'network', label: 'Network', icon: 'network', hue: 'green', status: '2', selected: view === 'network', onPick: () => { setView('network'); setSel(''); } },
+      ] }]}
+    />
+  );
+};
+
 const App = () => {
   const [sel, setSel] = useState('');
   const [view, setView] = useState('machines');
@@ -49,19 +68,7 @@ const App = () => {
       next="list"
     />
   ) : null;
-  const list = (
-    <ItemList
-      title="Arc VMM"
-      all={{ label: 'All machines', icon: 'server', count: String(VMS.length), selected: view === 'machines' && !sel, onPick: () => { setView('machines'); setSel(''); } }}
-      rows={VMS.map((v) => ({ ...v, end: v.cpu != null ? <UsageRings cpu={v.cpu} mem={v.mem} /> : null }))}
-      selected={view === 'machines' ? sel : ''}
-      onPick={(id) => { setView('machines'); setSel(id); }}
-      views={[{ label: 'Manage', items: [
-        { id: 'storage', label: 'Storage', icon: 'hardDrive', hue: 'amber', selected: view === 'storage', onPick: () => { setView('storage'); setSel(''); } },
-        { id: 'network', label: 'Network', icon: 'network', hue: 'green', status: '2', selected: view === 'network', onPick: () => { setView('network'); setSel(''); } },
-      ] }]}
-    />
-  );
+  const list = <MachineList view={view} sel={sel} setView={setView} setSel={setSel} />;
   const vm = VMS.find((v) => v.id === sel);
   return (
     <div style="height:100vh;display:flex">
