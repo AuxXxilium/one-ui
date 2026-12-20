@@ -94,22 +94,33 @@
 .oui-col-status { flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; color: #71717a; }
 .dark .oui-col-status { color: #a1a1aa; }
 .oui-col-chev { display: none; flex-shrink: 0; opacity: .45; }
-.oui-col-row.is-selected { background: rgb(0 0 0 / .07); color: #18181b; }
-.oui-col-row.is-selected .oui-col-label { font-weight: 600; }
+/* The selected row, in the sections and in the lists alike (Ignis, owner
+   2026-12-20): a little raised, a step deeper than the ground, with the
+   status corner's line along its upper-left corner in the row's own hue
+   (the accent where it has none); no shadow inside it, no edge.
+   Translucent, so solid, glass and a wallpaper all get the same step. */
+.oui-col-row.is-selected { position: relative; border-radius: .6rem; background: rgb(0 0 0 / .06); color: #18181b; }
 .dark .oui-col-row.is-selected { background: rgb(255 255 255 / .1); color: #fff; }
+.oui-col-row.is-selected::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  --mark: var(--hue, rgb(var(--accent-500)));
+  border-top: 3px solid var(--mark); border-left: 3px solid var(--mark);
+  -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); mask-composite: intersect;
+}
+.dark .oui-col-row.is-selected::after { --mark: var(--hue, rgb(var(--accent-400))); }
+.oui-col-row.is-selected .oui-col-label { font-weight: 600; }
 .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-700)); }
 .dark .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-300)); }
-/* In the sections only the one you are on is strongly coloured. */
-.oui-cols-side .oui-col-row.is-selected { background: rgb(var(--accent-600)); color: rgb(var(--accent-on)); }
-.oui-cols-side .oui-col-row.is-selected .oui-glyph-tile { background: rgb(255 255 255 / .22); color: rgb(var(--accent-on)); }
+.oui-cols[data-narrow="1"] .oui-col-row.is-selected::after { display: none; }
 .oui-cols[data-narrow="1"] .oui-cols-side .oui-col-row.is-selected { background: transparent; color: inherit; }
-.oui-cols[data-narrow="1"] .oui-cols-side .oui-col-row.is-selected .oui-glyph-tile { background: rgb(0 0 0 / .055); color: var(--hue); }
 
 /* Groups: inset, a divider between rows. */
 .oui-col-group { border-radius: .8rem; background: rgb(0 0 0 / .035); overflow: hidden; }
 .dark .oui-col-group { background: rgb(255 255 255 / .04); }
 .oui-col-group + .oui-col-group, .oui-col-group + .oui-col-caption { margin-top: .75rem; }
 .oui-col-group > .oui-col-row { border-radius: 0; padding: .5rem .65rem; }
+.oui-col-group > .oui-col-row.is-selected { border-radius: .6rem; }
 .oui-col-group > .oui-col-row + .oui-col-row { border-top: 1px solid rgb(0 0 0 / .06); }
 .dark .oui-col-group > .oui-col-row + .oui-col-row { border-top-color: rgb(255 255 255 / .06); }
 .oui-col-caption { padding: .25rem .6rem .3rem; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #71717a; }

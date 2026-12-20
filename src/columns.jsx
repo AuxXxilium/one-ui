@@ -310,7 +310,8 @@ export const NavRow = ({
     'data-oui-row': true,
     'aria-current': selected ? 'page' : undefined,
     title: title || undefined,
-    className: `oui-col-row${selected ? ' is-selected' : ''}`,
+    // The row's hue for its selected mark (the corner's line).
+    className: `oui-col-row${selected ? ' is-selected' : ''}${hue ? ` ${hueClass(hue)}` : ''}`,
     onClick: pick,
   };
   return href ? <a href={href} {...common}>{inner}</a> : <button type="button" {...common}>{inner}</button>;
