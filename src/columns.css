@@ -94,25 +94,26 @@
 .oui-col-status { flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; color: #71717a; }
 .dark .oui-col-status { color: #a1a1aa; }
 .oui-col-chev { display: none; flex-shrink: 0; opacity: .45; }
-/* The selected row, in the sections and in the lists alike (Ignis, owner
-   2026-12-20): a little raised, a step deeper than the ground, with the
-   status corner's line along its upper-left corner in the row's own hue
-   (the accent where it has none); no shadow inside it, no edge.
-   Translucent, so solid, glass and a wallpaper all get the same step. */
-.oui-col-row.is-selected { position: relative; border-radius: .6rem; background: rgb(0 0 0 / .06); color: #18181b; }
-.dark .oui-col-row.is-selected { background: rgb(255 255 255 / .1); color: #fff; }
-.oui-col-row.is-selected::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  --mark: var(--hue, rgb(var(--accent-500)));
-  border-top: 3px solid var(--mark); border-left: 3px solid var(--mark);
-  -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); -webkit-mask-composite: source-in;
-  mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); mask-composite: intersect;
+/* The selected row, in the sections and in the lists alike (owner,
+   2026-12-21: one navigation mark everywhere, the loaders' -- Arc's and
+   Arx's selected Update/Loader): a step deeper than the ground with a bar in
+   the row's hue down its whole left edge (inset, so it follows the rounding
+   and takes no width; the accent where a row has none); no other edge.
+   Translucent, so solid, glass and a wallpaper get the same step. Status
+   indicators are another thing and keep their corner. */
+.oui-col-row.is-selected {
+  border-radius: .6rem; background: rgb(0 0 0 / .06); color: #18181b;
+  --nav-mark: color-mix(in srgb, var(--hue, rgb(var(--accent-500))) 65%, transparent);
+  box-shadow: inset 4px 0 0 0 var(--nav-mark);
 }
-.dark .oui-col-row.is-selected::after { --mark: var(--hue, rgb(var(--accent-400))); }
+.dark .oui-col-row.is-selected {
+  background: rgb(255 255 255 / .1); color: #fff;
+  --nav-mark: color-mix(in srgb, var(--hue, rgb(var(--accent-400))) 65%, transparent);
+}
 .oui-col-row.is-selected .oui-col-label { font-weight: 600; }
 .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-700)); }
 .dark .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-300)); }
-.oui-cols[data-narrow="1"] .oui-col-row.is-selected::after { display: none; }
+.oui-cols[data-narrow="1"] .oui-col-row.is-selected { box-shadow: none; }
 .oui-cols[data-narrow="1"] .oui-cols-side .oui-col-row.is-selected { background: transparent; color: inherit; }
 
 /* Groups: inset, a divider between rows. */
