@@ -461,6 +461,157 @@
         }
     }
 
+    // ------------------------------------------------------------ columns
+
+    // The column shells (.oui-cols, one-ui/columns.css): sections | list |
+    // content. Laid out by the shell's own width, not the screen's:
+    //
+    //   data-narrow-below="768"   one column at a time below it, drilled into
+    //                             as on a phone: a row opens the next level,
+    //                             the back button, Back and a swipe right from
+    //                             the left edge go up one
+    //   data-rail-below="1100"    the sections as glyphs alone below it
+    //
+    // A row (.oui-col-row) takes the mark from the others of its column, and
+    // with data-opens="name" shows the view <div data-pane="name"> and hides
+    // the views beside it. A filter field (data-col-filter) hides the rows of
+    // its list that do not match.
+    const LEVELS = ['side', 'list', 'main'];
+
+    function openPane(scope, name) {
+        const pane = name && $$('[data-pane]', scope).find((p) => p.dataset.pane === name);
+        if (!pane) return null;
+        for (const p of pane.parentNode.children) if (p.hasAttribute('data-pane')) p.hidden = p !== pane;
+        return pane;
+    }
+
+    function markRow(row) {
+        const column = row.closest('.oui-cols-side, .oui-cols-list, .oui-cols-main') || row.closest('.oui-col-block') || row.parentNode;
+        for (const r of $$('.oui-col-row', column)) {
+            r.classList.toggle('is-selected', r === row);
+            if (r === row) r.setAttribute('aria-current', 'page');
+            else r.removeAttribute('aria-current');
+        }
+    }
+
+    $$('.oui-cols[data-cols]').forEach((shell, n) => {
+        const side = shell.querySelector(':scope > .oui-cols-side');
+        const main = shell.querySelector(':scope > .oui-cols-main');
+        const top = side ? 'side' : 'list';
+        const narrowBelow = Number(shell.dataset.narrowBelow) || 768;
+        const railBelow = Number(shell.dataset.railBelow) || 0;
+        let view = top;
+        let narrow = false;
+        const above = (v) => (v === 'main' ? 'list' : top);
+
+        const layout = () => {
+            const w = shell.getBoundingClientRect().width;
+            if (!w) return; // on a page not shown: laid out when it is
+            narrow = w < narrowBelow;
+            shell.dataset.narrow = narrow ? '1' : '0';
+            shell.dataset.view = narrow ? view : 'all';
+            if (side) side.classList.toggle('is-rail', !narrow && w < railBelow);
+        };
+        // Each level drilled into is an entry in the browser's history, so
+        // Back goes up a level.
+        const show = (v, push = true) => {
+            if (v === view) return;
+            if (push && narrow && LEVELS.indexOf(v) > LEVELS.indexOf(view)) {
+                const st = history.state || {};
+                if (st.ouiShell !== n) history.replaceState({ ...st, ouiShell: n, ouiCols: view }, '');
+                history.pushState({ ouiShell: n, ouiCols: v, ouiFrom: true }, '');
+            }
+            view = v;
+            layout();
+            if (narrow && main) main.scrollTop = 0;
+        };
+        const back = () => {
+            const st = history.state;
+            if (st && st.ouiFrom && st.ouiShell === n && st.ouiCols === view) { history.back(); return; }
+            show(above(view), false);
+        };
+        window.addEventListener('popstate', (e) => {
+            const st = e.state;
+            show(st && st.ouiShell === n && LEVELS.includes(st.ouiCols) ? st.ouiCols : top, false);
+        });
+
+        if (typeof ResizeObserver === 'function') {
+            let raf = 0;
+            new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(layout); }).observe(shell);
+        } else {
+            window.addEventListener('resize', layout);
+        }
+        layout();
+
+        // The views the marked rows open, at first.
+        for (const r of $$('.oui-col-row.is-selected[data-opens]', shell)) openPane(shell, r.dataset.opens);
+
+        shell.addEventListener('click', (e) => {
+            if (e.target.closest('[data-cols-back]')) { back(); return; }
+            const row = e.target.closest('.oui-col-row');
+            if (!row || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            const column = row.closest('.oui-cols-side, .oui-cols-list, .oui-cols-main');
+            openPane(shell, row.dataset.opens);
+            // The content's back button names the section picked.
+            if (column && column === side) {
+                const label = row.querySelector('.oui-col-label');
+                const to = shell.querySelector('[data-cols-back="list"] span');
+                if (label && to) to.textContent = label.textContent;
+            }
+            if (!column || column === main) return;
+            show(column === side ? 'list' : 'main');
+        });
+
+        // A swipe right from the left edge goes up a level, as on an iPhone;
+        // only from the edge and only sideways.
+        let from = null;
+        shell.addEventListener('touchstart', (e) => {
+            const p = e.touches[0];
+            from = narrow && view !== top && e.touches.length === 1 && p.clientX - shell.getBoundingClientRect().left <= 28
+                ? { x: p.clientX, y: p.clientY } : null;
+        }, { passive: true });
+        shell.addEventListener('touchend', (e) => {
+            const p = e.changedTouches[0];
+            if (!from || !p) return;
+            const dx = p.clientX - from.x;
+            const dy = Math.abs(p.clientY - from.y);
+            from = null;
+            if (dx >= 70 && dy <= 45) back();
+        }, { passive: true });
+    });
+
+    // Rows anywhere, also outside a shell: the mark, the view they open, and
+    // Up and Down between them.
+    document.addEventListener('click', (e) => {
+        const row = e.target.closest('.oui-col-row');
+        if (!row) return;
+        markRow(row);
+        if (!row.closest('.oui-cols[data-cols]')) openPane(document, row.dataset.opens);
+    });
+    document.addEventListener('keydown', (e) => {
+        const row = e.target.closest && e.target.closest('.oui-col-row');
+        if (!row || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        const list = row.closest('[role="navigation"]') || row.parentNode;
+        const rows = $$('.oui-col-row', list).filter((r) => r.offsetParent !== null);
+        const i = rows.indexOf(row);
+        const to = { ArrowDown: Math.min(rows.length - 1, i + 1), ArrowUp: Math.max(0, i - 1), Home: 0, End: rows.length - 1 }[e.key];
+        e.preventDefault();
+        rows[to].focus();
+    });
+    document.addEventListener('input', (e) => {
+        if (!e.target.matches('[data-col-filter]')) return;
+        const block = e.target.closest('.oui-col-block');
+        const q = e.target.value.trim().toLocaleLowerCase();
+        let any = false;
+        for (const r of $$('.oui-col-row', block)) {
+            const hit = !q || r.textContent.toLocaleLowerCase().includes(q);
+            r.hidden = !hit;
+            any = any || hit;
+        }
+        const none = block.querySelector('[data-col-none]');
+        if (none) none.hidden = any;
+    });
+
     // A menu closes on a click anywhere else and on Escape.
     const closeMenus = (except) => $$('details.oui-menu[open]').forEach((d) => { if (!d.contains(except)) d.open = false; });
     document.addEventListener('click', (e) => closeMenus(e.target));

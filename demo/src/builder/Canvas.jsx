@@ -22,7 +22,7 @@ body { -webkit-user-select: none; user-select: none; }
 .is-moving, .is-moving * { cursor: grabbing !important; }
 [data-bid] { cursor: default; }
 [data-bid]:not([data-bid="@app"]):hover { outline: 1px dashed rgb(var(--accent-500) / 0.7); outline-offset: 2px; }
-[data-bid].is-selected, [data-bid].is-selected:hover { outline: 2px solid rgb(var(--accent-500)); outline-offset: 2px; }
+[data-bid].is-picked, [data-bid].is-picked:hover { outline: 2px solid rgb(var(--accent-500)); outline-offset: 2px; }
 .is-dragged { opacity: 0.35; }
 [data-bid] input, [data-bid] select, [data-bid] textarea, [data-bid] summary,
 [data-bid] button:not([data-bid]), [data-bid] a:not([data-bid]):not([data-page-id]) { pointer-events: none; }
@@ -35,6 +35,7 @@ body { -webkit-user-select: none; user-select: none; }
 [data-slot][hidden] { display: none !important; }
 .oui-optional:empty { display: none; }
 [data-bid] .oui-tabs > button[data-tab-for] { pointer-events: auto; cursor: pointer; }
+[data-bid] button.oui-col-row, [data-bid] button.oui-back-btn { pointer-events: auto; }
 .is-dragging .oui-optional:empty { display: flex; min-height: 2rem; min-width: 6rem; }
 .is-drop-target:empty { border-color: rgb(var(--accent-500)); background: rgb(var(--accent-500) / 0.08); }
 #drop-line { position: fixed; z-index: 1000; display: none; pointer-events: none; border-radius: 2px; background: rgb(var(--accent-500)); box-shadow: 0 0 0 2px rgb(var(--accent-500) / 0.25); }
@@ -154,6 +155,71 @@ const drawLine = (doc, spot) => {
   }
 };
 
+// Column shells on the canvas, where no script of the page runs: laid out
+// from out here as the file's script lays them out (by the shell's width:
+// one column at a time when narrow, the sections as glyphs alone on a
+// tablet). Narrow, the level shown is the one holding the picked block, or
+// the one a row or a back button on the canvas went to. Of the column views
+// beside each other, the one holding the picked block shows, or the one a
+// row opened, or the one a marked row opens, or the first. `state` keeps
+// that per shell: { view, panes: { slot: pane id } }.
+const levelOf = (n) => (n.closest('.oui-cols-side') ? 'side' : n.closest('.oui-cols-list') ? 'list' : n.closest('.oui-cols-main') ? 'main' : null);
+const layoutCols = (doc, picked, state) => {
+  doc.querySelectorAll('[data-type="colshell"]').forEach((shell) => {
+    const id = shell.dataset.bid;
+    const st = state[id] || (state[id] = { view: null, panes: {} });
+    const side = shell.querySelector(':scope > .oui-cols-side');
+    const top = side ? 'side' : 'list';
+    const marked = Array.from(shell.querySelectorAll('.oui-col-row.is-selected[data-opens]')).map((r) => r.dataset.opens);
+    // Only a block newly picked moves the canvas to it: a click on a row
+    // picks its list, and must not undo where the row went.
+    const pid = picked ? picked.dataset.bid : null;
+    const fresh = pid !== st.picked;
+    st.picked = pid;
+    const groups = new Set(Array.from(shell.querySelectorAll('[data-type="colpane"]')).map((p) => p.parentNode));
+    groups.forEach((parent) => {
+      const panes = Array.from(parent.children).filter((p) => p.dataset.type === 'colpane');
+      const key = parent.dataset.slot;
+      const mine = picked && panes.find((p) => p.contains(picked));
+      if (mine && fresh) st.panes[key] = mine.dataset.bid;
+      const want = panes.find((p) => p.dataset.bid === st.panes[key]) || panes.find((p) => marked.includes(p.dataset.pane)) || panes[0];
+      panes.forEach((p) => { p.hidden = p !== want; });
+    });
+    const at = picked && picked !== shell && shell.contains(picked) && levelOf(picked);
+    if (at && fresh) st.view = at;
+    const view = st.view === 'side' && !side ? top : st.view || top;
+    const w = shell.getBoundingClientRect().width;
+    const narrow = w < (Number(shell.dataset.narrowBelow) || 768);
+    shell.dataset.narrow = narrow ? '1' : '0';
+    shell.dataset.view = narrow ? view : 'all';
+    if (side) side.classList.toggle('is-rail', !narrow && w < (Number(shell.dataset.railBelow) || 0));
+  });
+};
+
+// A row or a back button of a shell clicked on the canvas: the view the row
+// opens, and narrow, the level it goes to. True when it was one.
+const colsClick = (doc, target, state, selected) => {
+  const shell = target.closest('[data-type="colshell"]');
+  if (!shell) return false;
+  const st = state[shell.dataset.bid] || (state[shell.dataset.bid] = { view: null, panes: {} });
+  const narrow = shell.dataset.narrow === '1';
+  const back = target.closest('[data-cols-back]');
+  if (back) {
+    st.view = back.dataset.colsBack;
+    st.picked = selected;
+    return true;
+  }
+  const row = target.closest('.oui-col-row');
+  if (!row) return false;
+  st.picked = row.closest('[data-bid]').dataset.bid;
+  const name = row.dataset.opens;
+  const pane = name && Array.from(shell.querySelectorAll('[data-type="colpane"]')).find((p) => p.dataset.pane === name);
+  if (pane) st.panes[pane.parentNode.dataset.slot] = pane.dataset.bid;
+  const level = levelOf(row);
+  if (narrow && level !== 'main') st.view = level === 'side' ? 'list' : 'main';
+  return true;
+};
+
 const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onDrop, onKey, onMenu }) => {
   const wrap = useRef(null);
   const frame = useRef(null);
@@ -162,6 +228,8 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
   const latest = useRef({});
   // The tab each page tabs block shows on the canvas, by the tabs' id.
   const openTabs = useRef({});
+  // What each column shell shows on the canvas (layoutCols), by its id.
+  const openCols = useRef({});
   latest.current = { onSelect, onPage, onDrop, onKey, onMenu, selected };
 
   useEffect(() => {
@@ -178,6 +246,8 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     if (!tag) return;
     if (!node) { tag.style.display = 'none'; return; }
     const r = node.getBoundingClientRect();
+    // Out of sight, as in a column of a shell not shown on a phone.
+    if (!r.width && !r.height) { tag.style.display = 'none'; return; }
     tag.textContent = id === '@user' ? 'User menu' : (BLOCKS[node.dataset.type] || {}).label || '';
     Object.assign(tag.style, { display: 'block', left: `${Math.max(0, r.left - 2)}px`, top: `${Math.max(0, r.top - 22)}px` });
   };
@@ -203,6 +273,14 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
       // A tab of page tabs picks that tab, and shows it.
       const tab = e.target.closest('[data-tab-for]');
       if (tab) { latest.current.onSelect(tab.dataset.tabFor); return; }
+      // A row or a back button of a column shell goes where it would go in
+      // the file, and picks the block it is in.
+      if (colsClick(d, e.target, openCols.current, latest.current.selected)) {
+        const back = e.target.closest('[data-cols-back]');
+        const sel = back ? latest.current.selected : e.target.closest('[data-bid]').dataset.bid;
+        layoutCols(d, sel && d.querySelector(`[data-bid="${sel}"]`), openCols.current);
+        if (back) return;
+      }
       const b = e.target.closest('[data-bid]');
       latest.current.onSelect(b ? b.dataset.bid : null);
     }, true);
@@ -351,7 +429,7 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
   // or in the inspector.
   useEffect(() => {
     if (!doc) return;
-    doc.querySelectorAll('.is-selected').forEach((n) => n.classList.remove('is-selected'));
+    doc.querySelectorAll('.is-picked').forEach((n) => n.classList.remove('is-picked'));
     const node = selected && doc.querySelector(`[data-bid="${selected}"]`);
     // The user menu is shown open while it is picked, to see what is in it.
     doc.querySelectorAll('details[data-bid]').forEach((m) => { m.open = m.dataset.bid === selected; });
@@ -366,14 +444,15 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
       panels.forEach((p) => { p.hidden = p !== want; });
       box.querySelectorAll(':scope > .oui-tabs > [data-tab-for]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tabFor === want.dataset.bid)));
     });
+    layoutCols(doc, node, openCols.current);
     if (node) {
-      node.classList.add('is-selected');
+      node.classList.add('is-picked');
       const r = node.getBoundingClientRect();
       const view = doc.defaultView;
       if (r.bottom < 0 || r.top > view.innerHeight) node.scrollIntoView({ block: 'center' });
     }
     placeTag(doc);
-  }, [doc, project, pageId, selected]);
+  }, [doc, project, pageId, selected, device, box.w]);
 
   const width = DEVICES[device] || Math.max(box.w, DESKTOP_MIN);
   const scale = box.w ? Math.min(1, box.w / width) : 1;

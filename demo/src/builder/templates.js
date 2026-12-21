@@ -102,6 +102,97 @@ export const TEMPLATES = {
       ]),
     ],
   },
+  columns3: {
+    label: 'Settings in three columns',
+    icon: 'layoutSidebar',
+    hint: 'Sections, their views, the settings: as on a phone',
+    page: { title: 'Settings', icon: 'settings' },
+    blocks: () => {
+      const shell = make('colshell', { side: true, sideTitle: 'Settings', listTitle: 'General' });
+      const pane = (name, kids) => fill(make('colpane', { name }), 'body', kids);
+      const group = (props) => make('colgroup', props);
+      shell.slots.side = [
+        group({ items: 'General | settings | gray | | general\nNetwork | network | blue | 2 | network\nStorage | storage | violet | 61% | storage', selected: '1' }),
+        group({ caption: 'People', items: 'Users | user | green | 3 | users\nNotifications | notifications | amber | 1 | notify', selected: '' }),
+      ];
+      shell.slots.list = [
+        pane('general', [group({ title: 'General', items: 'About | about | gray | | about\nDate and time | clock | blue | Berlin | time\nLanguage | globe | green | English | language', selected: '1' })]),
+        pane('network', [group({ title: 'Network', items: 'Adapters | ethernet | blue | 2 up | adapters\nFirewall | lock | red | On | firewall', selected: '1' })]),
+        pane('storage', [group({ title: 'Storage', items: 'Disks | disks | violet | 4 | disks\nBackup | backup | green | Last night | backup', selected: '1' })]),
+        pane('users', [group({ title: 'Users', items: 'Alex Morgan | user | green | Admin | about\nSam Lee | user | green | | about\nGuest | user | gray | Off | about', selected: '1' })]),
+        pane('notify', [group({ title: 'Notifications', items: 'Email | notifications | amber | 1 to check | about', selected: '1' })]),
+      ];
+      shell.slots.main = [
+        pane('about', [
+          card({ title: 'About', subtitle: 'This system' }, [
+            columns([
+              make('tile', { label: 'Name', value: 'office-01' }),
+              make('tile', { label: 'Version', value: '1.1.4' }),
+              make('tile', { label: 'Up for', value: '12 days' }),
+            ], { min: 'sm' }),
+          ]),
+        ]),
+        pane('time', [
+          card({ title: 'Date and time' }, [
+            fill(make('form', { submit: 'Save', icon: 'check', message: 'Saved.' }), 'body', [
+              make('select', { label: 'Time zone', name: 'zone', options: 'Europe/Berlin\nEurope/London\nAmerica/New_York', value: 'Europe/Berlin' }),
+              make('switch', { label: 'Set the clock from the internet', name: 'ntp', checked: true }),
+            ]),
+          ]),
+        ]),
+        pane('language', [card({ title: 'Language' }, [make('radios', { label: 'The app speaks', name: 'lang', options: 'en | English\nde | Deutsch\nfr | Français', value: 'en' })])]),
+        pane('adapters', [
+          make('statuscard', { title: 'eth0', subtitle: '1 Gbit/s · 192.168.1.20', state: 'run' }),
+          make('statuscard', { title: 'eth1', subtitle: 'No cable', state: 'pause' }),
+        ]),
+        pane('firewall', [card({ title: 'Firewall' }, [make('switch', { label: 'Firewall on', name: 'firewall', checked: true })])]),
+        pane('disks', [card({ title: 'Disks' }, [make('progress', { label: 'Used', value: '61' })])]),
+        pane('backup', [fill(make('statuscard', { title: 'Backup', subtitle: 'Every night at 2:00', state: 'busy' }), 'body', [make('text', { text: 'Copying 1,204 files.' })])]),
+      ];
+      return [shell];
+    },
+  },
+  machines: {
+    label: 'Machine list',
+    icon: 'server',
+    hint: 'Machines with state and rings, one picked in detail',
+    page: { title: 'Machines', icon: 'server' },
+    blocks: () => {
+      const shell = make('colshell', { side: false, listTitle: 'Machines' });
+      const pane = (name, kids) => fill(make('colpane', { name }), 'body', kids);
+      const detail = (props, kids) => fill(make('detail', props), 'body', kids);
+      const facts = (a, b, c) => columns([
+        make('tile', { label: 'CPU', value: a }), make('tile', { label: 'Memory', value: b }), make('tile', { label: 'Disk', value: c }),
+      ], { min: 'sm' });
+      shell.slots.list = [
+        make('machines', { selected: '0' }),
+        make('colgroup', { caption: 'More', items: 'Templates | layers | gray | 3 | overview\nNetworks | network | blue | 2 | overview', selected: '' }),
+      ];
+      shell.slots.main = [
+        pane('overview', [
+          columns([
+            make('stat', { label: 'Running', value: '2' }),
+            make('stat', { label: 'Paused', value: '1' }),
+            make('stat', { label: 'Stopped', value: '1' }),
+          ], { min: 'sm' }),
+          card({ title: 'Load', subtitle: 'All machines together' }, [
+            columns([make('ring', { label: 'CPU', value: '55' }), make('ring', { label: 'Memory', value: '52', sub: '31 of 60 GB' })], { min: 'sm' }),
+          ]),
+        ]),
+        pane('web-01', [detail({}, [facts('23%', '3.3 of 8 GB', '41 GB')])]),
+        pane('db-01', [detail({ title: 'db-01', subtitle: 'Ubuntu 24.04 · 8 vCPU · 32 GB' }, [facts('87%', '20 of 32 GB', '410 GB')])]),
+        pane('win11', [detail({
+          title: 'win11', subtitle: 'Windows 11 · 4 vCPU · 16 GB', state: 'pause',
+          actions: 'Resume | start | primary | Resuming.\nStop | stop | | Stopping.\nDelete | trash | danger | Deleted.',
+        }, [make('notice', { tone: 'warning', text: 'Paused since 09:12.' })])]),
+        pane('backup', [detail({
+          title: 'backup', subtitle: 'Debian 13 · 2 vCPU · 4 GB', state: '',
+          actions: 'Start | start | primary | Starting.\nDelete | trash | danger | Deleted.',
+        }, [make('text', { text: 'Stopped.', tone: 'muted' })])]),
+      ];
+      return [shell];
+    },
+  },
 };
 
 export const newPage = (template, title) => {
@@ -155,7 +246,7 @@ export const starterProject = () => {
     top: 'user',
     user: newUserMenu(pages[2].id),
     nav: 'auto',
-    mark: 'bar',
+    mark: 'raised',
     lang: 'en',
     api: '',
     pages,

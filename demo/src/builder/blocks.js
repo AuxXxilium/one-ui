@@ -115,6 +115,63 @@ const stateAttrs = (p) => (p.state === 'server'
   }
   : { 'data-oui-state': p.state || null });
 
+// The columns layout's parts (one-ui/columns): rows with a glyph tile in one
+// of six muted hues or a state dot, a short status on the right and a
+// chevron on a phone; the selected row raised with a bar in its hue down its
+// whole left edge (the owner's navigation mark, 2026-12-21).
+export const HUE_NAMES = ['gray', 'blue', 'green', 'red', 'amber', 'violet'];
+const HUES = [['gray', 'Grey'], ['blue', 'Blue'], ['green', 'Green'], ['red', 'Red'], ['amber', 'Amber'], ['violet', 'Violet']];
+const hueOf = (hue) => (HUE_NAMES.includes(hue) ? hue : 'gray');
+const DOT_STATES = { run: 'Running', pause: 'Paused', error: 'Failed', busy: 'Starting', stop: 'Stopped' };
+
+const glyphTile = (c, ic, hue, lg) => el('span', { class: `oui-glyph-tile oui-glyph-${lg ? 'lg' : 'md'} oui-hue-${hueOf(hue)}`, 'aria-hidden': 'true' }, c.icon(ic));
+
+const colRow = (c, { label, sub, status, icon: ic, hue, dot, dotTitle, end, opens, selected }) => el('button', {
+  type: 'button',
+  class: ['oui-col-row', selected && 'is-selected', hue && HUE_NAMES.includes(hue) && `oui-hue-${hue}`].filter(Boolean).join(' '),
+  'data-oui-row': true,
+  'data-opens': opens || null,
+  'aria-current': selected ? 'page' : null,
+},
+dot && el('span', { class: `oui-dot oui-dot-${dot}`, title: dotTitle || null }),
+ic && glyphTile(c, ic, hue),
+el('span', { class: 'oui-col-text' }, el('span', { class: 'oui-col-label' }, label || 'Row'), sub && el('span', { class: 'oui-col-sub' }, sub)),
+status && el('span', { class: 'oui-col-status' }, status),
+end,
+el('span', { class: 'oui-col-chev' }, c.icon('chevronRight')));
+
+const colHead = (title) => title && el('div', { class: 'oui-col-head' }, el('h2', { class: 'oui-col-title' }, title));
+
+const colFilter = (c) => el('label', { class: 'oui-col-search' }, c.icon('search'),
+  el('input', { type: 'search', placeholder: 'Filter', 'aria-label': 'Filter', 'data-col-filter': true }));
+
+// CPU or memory as a small ring, its name and figure in the tooltip, as
+// MiniRing draws it; red when high. Only a figure that is known.
+const miniRing = (pct, color, label) => {
+  const r = 11;
+  const len = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const text = `${label} ${Math.round(p)}%`;
+  return el('span', { class: 'oui-mini-ring', title: text, 'aria-label': text, role: 'img' }, raw(
+    `<svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="${r}" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/>`
+    + `<circle cx="14" cy="14" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)}" stroke-dashoffset="${(len * (1 - p / 100)).toFixed(2)}" transform="rotate(-90 14 14)"/></svg>`,
+  ));
+};
+const known = (v) => v !== '' && v != null && Number.isFinite(Number(v));
+const usageRings = (cpu, ram) => (known(cpu) || known(ram)) && el('span', { class: 'oui-rings' },
+  known(cpu) && miniRing(cpu, Number(cpu) > 85 ? '#ef4444' : '#3b82f6', 'CPU'),
+  known(ram) && miniRing(ram, Number(ram) > 90 ? '#ef4444' : '#a855f7', 'RAM'));
+
+// The status corner of a thing that runs: only running and attention, never
+// green or grey on a plain setting (its switch says it).
+const runStateFields = () => {
+  const [, ...rest] = stateFields();
+  return [choose('state', 'Status corner', [
+    ['', 'None'], ['run', 'Green: running'], ['pause', 'Amber: paused, needs a look'], ['error', 'Red: failed'],
+    ['busy', 'Blue, breathing: starting, working'], ['server', 'From the server'],
+  ], { hint: 'Only for the state of something that runs, and for attention. A plain setting gets none: its switch says it.' }), ...rest];
+};
+
 const TONES = [['info', 'Accent (information)'], ['success', 'Green (done, fine)'], ['warning', 'Amber (needs a look)'], ['error', 'Red (failed)']];
 
 const ROW_SLOTS = ['button', 'badge', 'segmented'];
@@ -232,6 +289,204 @@ export const BLOCKS = {
       'aria-label': p.label || null,
       hidden: c.index > 0,
     }),
+  },
+
+  // ------------------------------------------------------------ columns
+  // The columns layout (one-ui/columns, Ignis since 2026-12-20): sections |
+  // list | content, the sections as glyphs alone on a tablet, one column at
+  // a time on a phone with a back button and a swipe from the left edge. The
+  // file's script (runtime.js) does the switching; the canvas lays it out
+  // for the width it is seen at.
+  colshell: {
+    label: 'Column shell', icon: 'layoutSidebar', group: 'Columns',
+    hint: 'Sections | list | content, like the settings of a phone',
+    pageOnly: true,
+    props: { side: true, sideTitle: 'Settings', listTitle: 'Back', height: 'fill', narrowBelow: '768', railBelow: '1100' },
+    slots: {
+      side: { accepts: ['colgroup'], empty: 'Drop a grouped list: the sections' },
+      list: { empty: 'Drop a grouped list, a machine list or column views' },
+      main: { empty: 'Drop what a row shows' },
+    },
+    fields: [
+      toggle('side', 'Sections column', { hint: 'Off: two columns, the app itself being the section.' }),
+      text('sideTitle', 'Name of the sections', { show: (p) => p.side, hint: 'On the back button of the list, on a phone.' }),
+      text('listTitle', 'Back from the content says', { hint: 'On a phone; the script puts the picked section’s name there once one is picked.' }),
+      choose('height', 'Height', [['fill', 'The window’s'], ['520', 'Low (520 px)'], ['720', 'Tall (720 px)']]),
+      choose('narrowBelow', 'One column at a time below', [['640', '640 px'], ['768', '768 px (phones)'], ['1024', '1024 px']]),
+      choose('railBelow', 'Sections as glyphs alone below', [['0', 'Never'], ['1100', '1100 px (tablets)'], ['1400', '1400 px']], { show: (p) => p.side }),
+    ],
+    render: (p, c) => {
+      const back = (label, which) => el('div', { class: 'oui-cols-back' },
+        el('button', { type: 'button', class: 'oui-back-btn', 'data-cols-back': which }, c.icon('chevronLeft'), el('span', null, label || 'Back')));
+      return el('div', c.attrs({
+        class: 'oui-cols oui-cols-made',
+        'data-cols': true,
+        'data-narrow': '0',
+        'data-view': 'all',
+        'data-list': '1',
+        'data-narrow-below': p.narrowBelow || '768',
+        'data-rail-below': p.side ? p.railBelow || '0' : null,
+        style: p.height === 'fill' ? 'height: calc(100dvh - 7.5rem); min-height: 26rem' : `height: ${Number(p.height) || 520}px`,
+      }),
+      p.side && c.slot('side', 'aside', { class: 'oui-cols-side', 'aria-label': p.sideTitle || null }),
+      el('div', { class: 'oui-cols-list' },
+        p.side && back(p.sideTitle, 'side'),
+        c.slot('list', 'div', { class: 'oui-cols-list-body oui-col-stack' })),
+      el('div', { class: 'oui-cols-main' },
+        back(p.listTitle, 'list'),
+        c.slot('main', 'div', { class: 'oui-col-flow' })));
+    },
+  },
+  colpane: {
+    label: 'Column view', icon: 'layers', group: 'Columns',
+    hint: 'What a row opens: put it in the list or the content of a column shell',
+    onlyIn: 'colshell',
+    props: { name: 'general' },
+    slots: { body: { empty: 'Drop what this view shows' } },
+    fields: [text('name', 'Name', { hint: 'A row whose “opens” is this name shows it, and hides the other views beside it. The first is shown at first.' })],
+    render: (p, c) => c.container('body', 'div', {
+      class: 'oui-col-pane',
+      'data-pane': p.name || null,
+      hidden: c.index > 0,
+    }),
+  },
+  colgroup: {
+    label: 'Grouped list', icon: 'list', group: 'Columns',
+    hint: 'Rows on an inset ground, a short status on the right',
+    props: {
+      title: '', caption: '',
+      items: 'General | settings | gray | | general\nNetwork | network | blue | 2 adapters | network\nStorage | storage | violet | 61% | storage',
+      selected: '1', filter: false,
+    },
+    fields: [
+      text('title', 'Title above', { placeholder: 'None', hint: 'The list’s name; large on a phone.' }),
+      text('caption', 'Caption of the group', { placeholder: 'None', hint: 'Small capitals above the rows.' }),
+      area('items', 'Rows', {
+        rows: 6, mono: true,
+        hint: `One a line: Name | icon | hue | status | opens. The hue is ${HUE_NAMES.join(', ')}; the status a few words on the right; opens the name of a column view.`,
+      }),
+      text('selected', 'Marked row', { placeholder: 'None', hint: 'Its number, 1 for the first. The script moves the mark to the row picked.' }),
+      toggle('filter', 'A filter field above'),
+    ],
+    render: (p, c) => {
+      const sel = Number(p.selected) || 0;
+      return el('div', c.attrs({ class: 'oui-col-block' }),
+        colHead(p.title),
+        p.filter && colFilter(c),
+        p.caption && el('div', { class: 'oui-col-caption' }, p.caption),
+        el('div', { class: 'oui-col-group', role: 'navigation', 'aria-label': p.title || p.caption || null },
+          lines(p.items).map((l, i) => {
+            const [label, ic, hue, status, opens] = l.split('|').map((x) => x.trim());
+            return colRow(c, { label, icon: ic, hue, status, opens, selected: i + 1 === sel });
+          })),
+        p.filter && el('div', { class: 'oui-col-none', hidden: true, 'data-col-none': true }, 'Nothing matches.'));
+    },
+  },
+  machines: {
+    label: 'Machine list', icon: 'server', group: 'Columns',
+    hint: 'Things that run: a state dot, a line of what each has, CPU and RAM rings',
+    props: {
+      title: 'Machines', all: 'All machines', allIcon: 'resources', allOpens: 'overview',
+      items: 'web-01 | run | 4 vCPU · 8 GB · Debian 13 | 23 | 41 | web-01\ndb-01 | run | 8 vCPU · 32 GB · Ubuntu 24.04 | 87 | 64 | db-01\nwin11 | pause | 4 vCPU · 16 GB · Windows 11 | | | win11\nbackup | stop | 2 vCPU · 4 GB · Debian 13 | | | backup',
+      selected: '0', filter: 'auto',
+    },
+    fields: [
+      text('title', 'Title above', { placeholder: 'None' }),
+      text('all', 'The “All” row', { placeholder: 'None', hint: 'First, with how many there are: the overview.' }),
+      icon('allIcon', 'Its icon', { show: (p) => p.all }),
+      text('allOpens', 'It opens', { placeholder: 'overview', show: (p) => p.all, hint: 'The name of a column view.' }),
+      area('items', 'Machines', {
+        rows: 6, mono: true,
+        hint: 'One a line: Name | state | what it has | CPU % | RAM % | opens. The state is run, pause, error, busy or stop; the rings show for a running one with figures.',
+      }),
+      text('selected', 'Marked row', { hint: '0 for the “All” row, 1 for the first machine; empty for none.' }),
+      choose('filter', 'A filter field', [['auto', 'From 4 machines'], ['on', 'Always'], ['off', 'Never']]),
+    ],
+    render: (p, c) => {
+      const rows = lines(p.items).map((l) => l.split('|').map((x) => x.trim()));
+      const sel = p.selected === '' || p.selected == null ? -1 : Number(p.selected) || 0;
+      const filter = p.filter === 'on' || (p.filter !== 'off' && rows.length >= 4);
+      return el('div', c.attrs({ class: 'oui-col-block' }),
+        colHead(p.title),
+        filter && colFilter(c),
+        el('div', { role: 'navigation', 'aria-label': p.title || null },
+          p.all && el('div', { class: 'oui-col-group' }, colRow(c, {
+            label: p.all, icon: p.allIcon, hue: 'blue', status: String(rows.length), opens: p.allOpens, selected: sel === 0,
+          })),
+          rows.length > 0 && el('div', { class: 'oui-col-group' }, rows.map(([name, state, sub, cpu, ram, opens], i) => {
+            const st = DOT_STATES[state] ? state : 'stop';
+            return colRow(c, {
+              label: name, sub, dot: st, dotTitle: DOT_STATES[st], opens, selected: sel === i + 1,
+              end: st === 'run' && usageRings(cpu, ram),
+            });
+          }))),
+        filter && el('div', { class: 'oui-col-none', hidden: true, 'data-col-none': true }, 'Nothing matches.'));
+    },
+  },
+  icontile: {
+    label: 'Icon tile', icon: 'apps', group: 'Columns',
+    hint: 'A glyph in one of six muted hues on a neutral tile',
+    props: { icon: 'network', hue: 'blue', size: 'lg', label: '', sub: '' },
+    fields: [
+      icon(),
+      choose('hue', 'Hue', HUES, { hint: 'Muted: the glyph alone is coloured. Related things share one.' }),
+      choose('size', 'Size', [['md', 'As in a list'], ['lg', 'Large']]),
+      text('label', 'Words beside it', { placeholder: 'None' }),
+      text('sub', 'Line under them', { placeholder: 'None', show: (p) => p.label }),
+    ],
+    render: (p, c) => {
+      const tile = glyphTile(c, p.icon, p.hue, p.size === 'lg');
+      if (!p.label) return el('span', c.attrs({ class: 'oui-col-tile' }), tile);
+      return el('div', c.attrs({ class: 'oui-col-tile' }), tile,
+        el('span', { class: 'oui-col-text' }, el('span', { class: 'oui-col-label' }, p.label), p.sub && el('span', { class: 'oui-col-sub' }, p.sub)));
+    },
+  },
+  detail: {
+    label: 'Detail view', icon: 'monitor', group: 'Columns',
+    hint: 'A thing’s views as tabs first, its card with the status corner, its actions in one row below',
+    props: {
+      tabs: 'Overview\nHardware\nSnapshots\nLogs', title: 'web-01', subtitle: 'Debian 13 · 4 vCPU · 8 GB', state: 'run',
+      actions: 'Console | terminal | primary | The console opens.\nRestart | refresh | | Restarting.\nStop | stop | | Stopping.\nDelete | trash | danger | Deleted.',
+      stateSource: '', stateField: '', stateRefresh: '',
+    },
+    slots: { body: { empty: 'Drop what the card shows' } },
+    fields: [
+      area('tabs', 'Views', { mono: true, hint: 'One a line, as tabs above the card; the first is picked. Empty for none.' }),
+      text('title', 'Title'),
+      text('subtitle', 'Line under it'),
+      ...runStateFields(),
+      area('actions', 'Actions', {
+        rows: 5, mono: true,
+        hint: 'One a line: Words | icon | look | says. The look is primary, danger or empty (grey); says is shown in a toast. One row under the card that never wraps.',
+      }),
+    ],
+    render: (p, c) => {
+      const tabs = lines(p.tabs);
+      const acts = lines(p.actions).map((l) => l.split('|').map((x) => x.trim()));
+      return el('div', c.attrs({ class: 'oui-col-flow' }),
+        tabs.length > 0 && el('div', { class: 'oui-detail-top' }, el('div', { class: 'oui-detail-tabs' },
+          el('div', { class: 'oui-segmented', role: 'tablist' }, tabs.map((t, i) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(i === 0) }, t))))),
+        el('section', { class: 'oui-card', ...stateAttrs(p) },
+          (p.title || p.subtitle) && el('div', { class: 'oui-card-header' },
+            el('div', null, p.title && el('h3', null, p.title), p.subtitle && el('p', null, p.subtitle))),
+          c.slot('body', 'div', { class: 'oui-card-body oui-stack' })),
+        acts.length > 0 && el('div', { class: 'oui-action-row' }, acts.map(([label, ic, look, says]) => el('button', {
+          type: 'button',
+          class: ['oui-btn', ['primary', 'danger', 'success', 'warning', 'outline', 'ghost'].includes(look) && `oui-btn-${look}`].filter(Boolean).join(' '),
+          'data-toast': says || null,
+        }, ic && c.icon(ic), label))));
+    },
+  },
+  statuscard: {
+    label: 'Status card', icon: 'activity', group: 'Columns',
+    hint: 'A card for something that runs: the status corner says running, paused, failed or starting',
+    props: { title: 'Backup', subtitle: 'Every night at 2:00', state: 'busy', stateSource: '', stateField: '', stateRefresh: '' },
+    slots: { body: { optional: true, empty: 'Drop what the card shows' } },
+    fields: [text('title', 'Title'), text('subtitle', 'Line under it'), ...runStateFields()],
+    render: (p, c) => el('section', c.attrs({ class: 'oui-card', ...stateAttrs(p) }),
+      (p.title || p.subtitle) && el('div', { class: 'oui-card-header' },
+        el('div', null, p.title && el('h3', null, p.title), p.subtitle && el('p', null, p.subtitle))),
+      c.slot('body', 'div', { class: 'oui-card-body oui-stack' })),
   },
 
   // ------------------------------------------------------------ content
@@ -665,7 +920,7 @@ export const BLOCKS = {
   },
 };
 
-export const GROUPS = ['Layout', 'Content', 'Data', 'Forms', 'Actions'];
+export const GROUPS = ['Layout', 'Columns', 'Content', 'Data', 'Forms', 'Actions'];
 
 export const uid = () => `b${Math.random().toString(36).slice(2, 9)}`;
 

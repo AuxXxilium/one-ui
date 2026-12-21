@@ -21,7 +21,7 @@
   "scripts": {
     "build": "node demo/build.mjs",
     "render": "node demo/build.mjs && node demo/render.mjs",
-    "test": "node test/columns.test.mjs"
+    "test": "node test/columns.test.mjs && node test/builder.test.mjs"
   },
   "author": "AuxXxilium",
   "contributors": [

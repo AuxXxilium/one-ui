@@ -5,6 +5,8 @@ import { svgOf } from './icons';
 import plainCss from '../../../plain/one-ui-plain.css?raw';
 import plainJs from '../../../plain/one-ui-plain.js?raw';
 import runtimeJs from './runtime.js?raw';
+import columnsCss from '../../../src/columns.css?raw';
+import columnsMadeCss from './columns-made.css?raw';
 
 // A project made in the page builder, as markup: the canvas's (one line, with
 // the attributes the canvas finds blocks by) and the file people download
@@ -95,7 +97,8 @@ const renderNav = (project, ctx, activeId) => {
   }, p.icon && raw(svgOf(p.icon)), el('span', null, p.title));
   const loose = project.pages.filter((p) => !p.section);
   const sections = [...new Set(project.pages.filter((p) => p.section).map((p) => p.section))];
-  return el('nav', { class: project.mark === 'corner' ? 'oui-nav oui-nav-corner' : 'oui-nav', 'aria-label': ctx.t('Pages') },
+  const mark = { corner: ' oui-nav-corner', raised: ' oui-nav-raised' }[project.mark] || '';
+  return el('nav', { class: `oui-nav${mark}`, 'aria-label': ctx.t('Pages') },
     loose.map(link),
     sections.map((s) => [el('div', { class: 'oui-nav-section' }, s), project.pages.filter((p) => p.section === s).map(link)]));
 };
@@ -236,6 +239,19 @@ export const pageMarkup = (project, pageId) => {
   return `${pretty(renderPage(page, ctx, false))}\n`;
 };
 
+// The columns layout's stylesheet (one-ui/columns.css) with the builder's own
+// additions, for a file that has a column block in it. Without the rules the
+// plain stylesheet has of its own: its dots and its rings (the dial), which
+// columns.css draws differently.
+export const COLUMNS_CSS = `${columnsCss
+  .replace(/^\.oui-dot \{[^\n]*\n/m, '')
+  .replace(/^\.dark \.oui-dot \{[^\n]*\n/m, '')
+  .replace(/^\.oui-ring \{[^\n]*\n/m, '')
+  .trim()}\n\n${columnsMadeCss.trim()}`;
+const COLUMN_TYPES = new Set(['colshell', 'colpane', 'colgroup', 'machines', 'icontile', 'detail', 'statuscard']);
+const hasColumns = (blocks) => blocks.some((b) => COLUMN_TYPES.has(b.type) || Object.values(b.slots || {}).some(hasColumns));
+export const usesColumns = (project) => project.pages.some((p) => hasColumns(p.blocks || []));
+
 // A script inside the file must not end its own <script> early.
 const inScript = (s) => s.replace(/<\/(script)/gi, '<\\/$1');
 
@@ -274,6 +290,7 @@ export const documentOf = (made, { inline = true } = {}) => {
     inline
       ? `    <script ${colourAttr}="${escAttr(accent)}">\n${inScript(plainJs)}\n    </script>`
       : `    <script src="one-ui-plain.js" ${colourAttr}="${escAttr(accent)}"></script>`,
+    usesColumns(project) ? `    <style>\n/* One UI columns: one-ui/columns.css with the page builder's additions. */\n${COLUMNS_CSS}\n    </style>` : null,
     '</head>',
     `<body class="${bodyClass(project)}">`,
     '',
@@ -286,7 +303,7 @@ export const documentOf = (made, { inline = true } = {}) => {
     '</body>',
     '</html>',
     '',
-  ].join('\n');
+  ].filter((l) => l != null).join('\n');
 };
 
 // The project saved in a file documentOf wrote, or null.
@@ -302,4 +319,4 @@ export const projectIn = (html) => {
 };
 
 // For the canvas's frame: One UI's stylesheet, as in the file.
-export const PLAIN_CSS = plainCss;
+export const PLAIN_CSS = `${plainCss}\n${COLUMNS_CSS}`;

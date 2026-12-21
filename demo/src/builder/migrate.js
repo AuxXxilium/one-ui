@@ -14,7 +14,11 @@ import { menuEntry, newUserMenu, VERSION } from './templates';
 //                     nav, api. Later in v1: top (user menu or appearance
 //                     button), colours, mark, user, status corners, sliders.
 //   v2 (2026-12-14)   page tabs, rings, chips; lang; the user menu's badge
-//                     and the entries' counts.
+//                     and the entries' counts. Later in v2 (2026-12-21): the
+//                     columns layout's elements (colshell, colpane, colgroup,
+//                     machines, icontile, detail, statuscard) and the page
+//                     list's raised mark; new types and a new value only, so
+//                     a v2 project opens as it was and needs no step.
 //
 // Change VERSION (templates.js) and add a step whenever a saved project would mean
 // something else, or could not be drawn, without one.

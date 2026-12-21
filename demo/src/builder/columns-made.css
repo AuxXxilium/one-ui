@@ -1,0 +1,21 @@
+/* The page builder's columns (blocks.js: colshell, colgroup, machines,
+   icontile, detail, statuscard), on top of src/columns.css, in the files the
+   builder writes and on its canvas. Plain markup without Preact: the slots
+   are elements of their own, icons are bare <svg>s sized here, and the
+   back buttons are always there, shown only while the shell is narrow. */
+.oui-col-stack { display: flex; flex-direction: column; gap: .75rem; }
+.oui-col-flow, .oui-col-pane { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.oui-cols-list .oui-col-pane { gap: .75rem; }
+.oui-cols-side { gap: .75rem; }
+.oui-col-pane[hidden], .oui-col-none[hidden], .oui-col-row[hidden] { display: none; }
+.oui-cols:not([data-narrow="1"]) .oui-cols-back { display: none; }
+.oui-back-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.oui-col-chev svg { display: block; width: 14px; height: 14px; }
+.oui-col-search > svg { width: 15px; height: 15px; }
+.oui-col-search input, .oui-col-search input:focus { width: auto; height: auto; border: 0; box-shadow: none; outline: 0; background: transparent; }
+.oui-col-head h2.oui-col-title { margin: 0; }
+.oui-mini-ring { display: inline-flex; align-items: center; }
+.oui-mini-ring svg { display: block; }
+.oui-col-tile { display: inline-flex; align-items: center; gap: .65rem; min-width: 0; }
+.oui-col-tile .oui-col-text { min-width: 0; }
+.oui-col-row .oui-dot { width: .55rem; height: .55rem; }
