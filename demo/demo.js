@@ -2842,6 +2842,21 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 /* Rings. */
 .oui-ring { display: inline-flex; align-items: center; }
 .oui-rings { display: inline-flex; align-items: center; gap: .25rem; flex-shrink: 0; }
+.oui-rings-card { gap: .75rem; }
+/* A card's ring: its name and figure beside it. */
+.oui-ring-card { gap: .375rem; font-size: 11px; line-height: 1.25; color: #6b7280; }
+.dark .oui-ring-card { color: #9ca3af; }
+.oui-ring-card svg { display: block; flex-shrink: 0; }
+.oui-ring-figure { display: inline-block; min-width: 2.25rem; font-weight: 600; color: #1f2937; font-variant-numeric: tabular-nums; }
+.dark .oui-ring-figure { color: #e5e7eb; }
+/* An overview's ring: fills its cell up to 7rem, the figure inside. */
+.oui-ring-large { flex-direction: column; gap: .375rem; min-width: 0; }
+.oui-ring-large-box { position: relative; width: 100%; max-width: 7rem; aspect-ratio: 1; }
+.oui-ring-large-svg { display: block; width: 100%; height: 100%; }
+.oui-ring-large-figure { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.125rem; font-weight: 600; color: #1f2937; font-variant-numeric: tabular-nums; }
+.dark .oui-ring-large-figure { color: #f3f4f6; }
+.oui-ring-large-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: #6b7280; }
+.dark .oui-ring-large-label { color: #9ca3af; }
 
 /* A thing's content: its views as tabs and the page's controls in one row,
    its actions in one row under its card that never wraps. */

@@ -218,25 +218,56 @@ export const Dot = ({ state = 'stop', title }) => (
   <span className={`oui-dot oui-dot-${state}`} title={title} aria-hidden={title ? undefined : 'true'} />
 );
 
-// CPU or memory as a small ring, its name and figure in the tooltip. A
-// value not known (pct null: not measured yet, or never reported) is an
-// empty grey ring, `note` saying why in the tooltip ("measuring …", "the
-// guest reports no value"), so nothing jumps when the value comes.
-export const MiniRing = ({ pct, color = '#3b82f6', label = '', size = 20, note = '' }) => {
+// CPU or memory as a ring, its name and figure in the tooltip. A value not
+// known (pct null: not measured yet, or never reported) is an empty grey
+// ring, `note` saying why in the tooltip ("measuring …", "the guest
+// reports no value"), so nothing jumps when the value comes.
+// `variant`: 'small' (the ring alone, 20 px: a list's row), 'card' (26 px,
+// its name and figure beside it, "–" while not known: a thing's card) or
+// 'large' (fills its grid cell up to 7rem, the figure inside and the name
+// under it: an overview). `format(pct)` writes the figure (the app's
+// locale), default "12%".
+const pctText = (p) => `${Math.round(p)}%`;
+export const MiniRing = ({ pct, color = '#3b82f6', label = '', size, note = '', variant = 'small', format = pctText }) => {
   const r = 11;
   const c = 2 * Math.PI * r;
-  const known = pct !== null && pct !== undefined && pct !== '' && !Number.isNaN(Number(pct));
+  const known = pct !== null && pct !== undefined && pct !== '' && Number.isFinite(Number(pct));
   const p = known ? Math.max(0, Math.min(100, Number(pct))) : 0;
-  const text = known ? `${label} ${Math.round(p)}%`.trim() : `${label}${label ? ': ' : ''}${note || '–'}`;
+  const figure = known ? format(Math.round(p)) : '–';
+  const text = known ? `${label} ${figure}`.trim() : `${label}${label ? ': ' : ''}${note || '–'}`;
+  const sw = variant === 'large' ? 2.5 : variant === 'card' ? 3.5 : 4;
+  const svg = (props) => (
+    <svg viewBox="0 0 28 28" aria-hidden="true" {...props}>
+      <circle cx="14" cy="14" r={r} fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width={sw} />
+      {known && (
+        <circle cx="14" cy="14" r={r} fill="none" stroke={color} stroke-width={sw} stroke-linecap="round"
+          stroke-dasharray={c} stroke-dashoffset={c * (1 - p / 100)} transform="rotate(-90 14 14)" />
+      )}
+    </svg>
+  );
+  const cls = `oui-ring oui-ring-${variant}${known ? '' : ' is-empty'}`;
+  if (variant === 'large') {
+    return (
+      <span className={cls} title={text} aria-label={text} role="img">
+        <span className="oui-ring-large-box">
+          {svg({ className: 'oui-ring-large-svg' })}
+          <b className="oui-ring-large-figure">{figure}</b>
+        </span>
+        <span className="oui-ring-large-label">{label}</span>
+      </span>
+    );
+  }
+  if (variant === 'card') {
+    return (
+      <span className={cls} title={text} aria-label={text} role="img">
+        {svg({ width: size || 26, height: size || 26 })}
+        <span>{label}<br /><b className="oui-ring-figure">{figure}</b></span>
+      </span>
+    );
+  }
   return (
-    <span className={`oui-ring${known ? '' : ' is-empty'}`} title={text} aria-label={text} role="img">
-      <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
-        <circle cx="14" cy="14" r={r} fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4" />
-        {known && (
-          <circle cx="14" cy="14" r={r} fill="none" stroke={color} stroke-width="4" stroke-linecap="round"
-            stroke-dasharray={c} stroke-dashoffset={c * (1 - p / 100)} transform="rotate(-90 14 14)" />
-        )}
-      </svg>
+    <span className={cls} title={text} aria-label={text} role="img">
+      {svg({ width: size || 20, height: size || 20 })}
     </span>
   );
 };
@@ -245,15 +276,18 @@ export const MiniRing = ({ pct, color = '#3b82f6', label = '', size = 20, note =
 // when high). Always both while it runs (`running`, or either value known):
 // a value not there yet or never is an empty grey ring with `cpuNote` /
 // `memNote` in its tooltip (default: measuring …). A stopped thing: none.
+// `variant` and `format` as MiniRing's; `className` replaces the pair's own
+// (oui-rings, or oui-rings-card for cards).
 export const UsageRings = ({
   cpu, mem, cpuLabel = 'CPU', memLabel = 'RAM', running, cpuNote = 'measuring …', memNote = 'measuring …',
+  variant = 'small', format, className,
 }) => {
   const has = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
   if (running === false || (!running && !has(cpu) && !has(mem))) return null;
   return (
-    <span className="oui-rings">
-      <MiniRing pct={has(cpu) ? cpu : null} color={cpu > 85 ? '#ef4444' : '#3b82f6'} label={cpuLabel} note={cpuNote} />
-      <MiniRing pct={has(mem) ? mem : null} color={mem > 90 ? '#ef4444' : '#a855f7'} label={memLabel} note={memNote} />
+    <span className={className || (variant === 'card' ? 'oui-rings oui-rings-card' : 'oui-rings')}>
+      <MiniRing variant={variant} format={format} pct={has(cpu) ? cpu : null} color={cpu > 85 ? '#ef4444' : '#3b82f6'} label={cpuLabel} note={cpuNote} />
+      <MiniRing variant={variant} format={format} pct={has(mem) ? mem : null} color={mem > 90 ? '#ef4444' : '#a855f7'} label={memLabel} note={memNote} />
     </span>
   );
 };
