@@ -1,9 +1,13 @@
 {
   "name": "one-ui",
-  "version": "1.1.12",
+  "version": "1.2.0",
   "description": "A UI to rule them all: a Tailwind preset, Preact components and a plain-CSS version.",
   "type": "module",
   "main": "src/index.js",
+  "sideEffects": [
+    "*.css",
+    "./plain/*"
+  ],
   "exports": {
     ".": "./src/index.js",
     "./theme": "./src/theme.js",
@@ -13,6 +17,7 @@
     "./wallpapers": "./src/wallpapers.js",
     "./icons": "./src/icons.jsx",
     "./one-ui.css": "./src/one-ui.css",
+    "./css/*": "./src/css/*",
     "./columns": "./src/columns.jsx",
     "./columns.css": "./src/columns.css",
     "./plain/one-ui-plain.css": "./plain/one-ui-plain.css",
@@ -21,7 +26,7 @@
   "scripts": {
     "build": "node demo/build.mjs",
     "render": "node demo/build.mjs && node demo/render.mjs",
-    "test": "node test/columns.test.mjs && node test/builder.test.mjs"
+    "test": "node test/columns.test.mjs && node test/components.test.mjs && node test/builder.test.mjs"
   },
   "author": "AuxXxilium",
   "contributors": [

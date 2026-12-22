@@ -163,7 +163,8 @@
 
   // src/toast.js
   var TOAST_MS = 3e3;
-  var MAX = 3;
+  var stay = TOAST_MS;
+  var most = 3;
   var seq = 0;
   var list = [];
   var subs = /* @__PURE__ */ new Set();
@@ -178,9 +179,9 @@
     seq += 1;
     const id = seq;
     list = list.filter((x) => x.message !== message);
-    list = [...list, { id, message, kind }].slice(-MAX);
+    list = [...list, { id, message, kind }].slice(-most);
     emit();
-    setTimeout(() => dismissToast(id), TOAST_MS);
+    setTimeout(() => dismissToast(id), stay);
   };
   var subscribeToasts = (fn) => {
     subs.add(fn);
