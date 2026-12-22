@@ -53,22 +53,21 @@ export const NavBadges = ({ item }) => {
 // open: full width with labels, or a narrow column of icons (and nothing at
 // all on a phone).
 //
-// The current page is a white pill lifted off the wash, its icon in the
-// accent and an accent bar down its left edge; its label keeps the colour
-// every row has (the owner, 2026-12-17). The bar is an inset shadow so
-// it follows the pill's rounded corners. Everything else is transparent until
-// hovered, so the sidebar reads as part of the ground, not a second panel.
+// The current page is a white pill lifted off the wash, its icon on a tile
+// filled in the accent, the glyph in the accent's contrast colour; its label
+// keeps the colour every row has. No bar and no edge: edges belong to the
+// status corner alone (the owner's navigation mark, 2026-12-22, "filled
+// tile"). Everything else is transparent until hovered, so the sidebar reads
+// as part of the ground, not a second panel. The pill is a .panel, so it
+// turns glass with the cards.
 //
-// The pill is a .panel, so it turns glass with the cards. The bar is drawn on
-// an ::after covering the pill rather than on the pill itself: glass lays its
-// tint on a layer over everything the box draws, and a bar under it would
-// come out washed.
-//
+// mark="raised" makes the pill a translucent step deeper than the ground
+// instead of card-coloured, as the columns layout's selected row;
 // mark="corner" marks the current page with the status corner's shape in the
-// accent (one-ui.css .nav-corner) instead of the bar.
-const BAR = 'after:absolute after:inset-0 after:rounded-[inherit] after:pointer-events-none after:shadow-[inset_4px_0_0_0_rgb(var(--accent-500)/0.65)] dark:after:shadow-[inset_4px_0_0_0_rgb(var(--accent-400)/0.65)]';
+// accent (one-ui.css .nav-corner) instead of the filled tile.
+const TILE = 'rounded-lg bg-[rgb(var(--accent-500))] dark:bg-[rgb(var(--accent-400))] text-[rgb(var(--accent-on))]';
 
-const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCollapsedSections', footer, mark = 'bar' }) => {
+const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCollapsedSections', footer, mark = 'tile' }) => {
   const [collapsed, setCollapsed] = useState(() => loadCollapsed(storageKey));
 
   const toggleSection = useCallback((section) => {
@@ -89,7 +88,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
 
   const itemClass = (isActive) => `group w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors duration-150 ${
     isActive
-      ? `panel relative shadow-[0_1px_2px_0_rgb(0_0_0/0.05)] ${mark === 'corner' ? 'nav-corner' : BAR}`
+      ? (mark === 'raised' ? 'relative bg-black/[0.06] dark:bg-white/10' : `panel relative shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]${mark === 'corner' ? ' nav-corner' : ''}`)
       : 'hover:bg-white/60 dark:hover:bg-white/5'
   } ${open ? '' : 'justify-center'}`;
 
@@ -105,7 +104,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
         <span
           className={`relative flex items-center justify-center shrink-0 w-8 h-8 transition-colors ${
             isActive
-              ? 'text-blue-600 dark:text-blue-400'
+              ? (mark === 'corner' ? 'text-blue-600 dark:text-blue-400' : TILE)
               : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200'
           }`}
         >

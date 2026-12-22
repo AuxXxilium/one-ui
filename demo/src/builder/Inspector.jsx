@@ -215,7 +215,7 @@ export const AppPanel = ({ project, onApp, onUser, onRestart }) => (
         { key: 'colours', label: 'Visitors can pick another colour', type: 'toggle', hint: 'In the appearance choices, kept in their browser. Off: the app is always in this colour.' },
         { key: 'top', label: 'Top right', type: 'select', options: [['user', 'A user menu'], ['look', 'A light and dark button'], ['none', 'Nothing']], hint: 'The user menu holds the appearance choices too, one step in.' },
         { key: 'nav', label: 'Page list', type: 'select', options: [['auto', 'When there is more than one page'], ['always', 'Always'], ['never', 'Never']] },
-        { key: 'mark', label: 'Current page marked by', type: 'select', options: [['raised', 'A raised row with a bar down its left edge'], ['bar', 'A card-coloured row with a bar'], ['corner', 'A corner in the colour']], show: (p) => p.nav !== 'never' },
+        { key: 'mark', label: 'Current page marked by', type: 'select', options: [['raised', 'A raised row, its icon on a filled tile'], ['bar', 'A card-coloured row, its icon on a filled tile'], ['corner', 'A corner in the colour']], show: (p) => p.nav !== 'never' },
         { key: 'lang', label: 'Language of its own words', type: 'select', options: LANGS, hint: 'The appearance choices, the user menu’s button and the buttons of a question. Your pages say what you write on them.' },
         { key: 'api', label: 'Server address', type: 'text', placeholder: 'Empty: the server the page is on', hint: 'Put before every address that starts with /. API_BASE in the file.' },
       ]}

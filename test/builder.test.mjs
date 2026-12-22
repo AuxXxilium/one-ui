@@ -92,7 +92,7 @@ try {
   ok(await f.$eval('[data-type="colgroup"]', (e) => !!e.closest('.oui-cols-side')), 'the grouped list sits in the sections');
   ok(await f.$eval('[data-type="machines"]', (e) => !!e.closest('[data-type="colpane"]')), 'the machine list sits in the column view');
   ok((await f.$$('[data-type="machines"] .oui-mini-ring')).length === 4, 'canvas: rings for the two running machines');
-  ok(await f.$eval('[data-type="colgroup"] .oui-col-row.is-selected', (e) => getComputedStyle(e).boxShadow.includes('inset')), 'canvas: the marked row has its bar');
+  ok(await f.$eval('[data-type="colgroup"] .oui-col-row.is-selected', (e) => getComputedStyle(e).boxShadow === 'none' && getComputedStyle(e.querySelector('.oui-glyph-tile')).backgroundColor.startsWith('rgb(')), 'canvas: the marked row has no bar, its tile filled in its hue');
 
   // The two templates, as pages.
   for (const tpl of ['Settings in three columns', 'Machine list']) {
@@ -170,7 +170,7 @@ try {
   ok(!(await shown(`${S} .oui-back-btn`)), '1700: no back buttons');
   ok(await shown(`${S} [data-pane="general"]`) && !(await shown(`${S} [data-pane="network"]`)), '1700: the marked section’s view');
   ok(await shown(`${S} [data-pane="about"]`), '1700: the marked row’s content');
-  ok(await app.$eval(`${S} .oui-cols-side .oui-col-row.is-selected`, (e) => getComputedStyle(e).boxShadow.includes('inset')), '1700: the selection mark’s bar');
+  ok(await app.$eval(`${S} .oui-cols-side .oui-col-row.is-selected`, (e) => getComputedStyle(e).boxShadow === 'none' && getComputedStyle(e.querySelector('.oui-glyph-tile')).backgroundColor.startsWith('rgb(')), '1700: the selection mark’s filled tile, no bar');
   await app.click(`${S} .oui-cols-side [data-opens="network"]`);
   ok(await shown(`${S} [data-pane="network"]`) && !(await shown(`${S} [data-pane="general"]`)), '1700: a section opens its view');
   ok(await app.$eval(`${S} .oui-cols-side [data-opens="network"]`, (e) => e.classList.contains('is-selected')), '1700: the mark moves');

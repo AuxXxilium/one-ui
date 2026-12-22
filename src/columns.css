@@ -58,7 +58,6 @@
 .oui-cols[data-narrow="1"] .oui-cols-list-body { margin: .75rem .75rem .75rem; padding: .5rem .5rem 1.5rem; }
 .oui-cols[data-narrow="1"] .oui-col-title { font-size: 1.875rem; line-height: 1.15; font-weight: 700; white-space: normal; }
 .oui-cols[data-narrow="1"] .oui-col-group > .oui-col-row { padding: .625rem .75rem; font-size: 16px; }
-.oui-cols[data-narrow="1"] .oui-col-row.is-selected { background: transparent; font-weight: 500; }
 .oui-cols[data-narrow="1"] .oui-col-chev { display: block; }
 .oui-cols[data-narrow="1"] .oui-col-search input { font-size: 16px; }
 .oui-cols[data-narrow="1"] .oui-glyph-tile { width: 1.875rem; height: 1.875rem; }
@@ -95,26 +94,28 @@
 .dark .oui-col-status { color: #a1a1aa; }
 .oui-col-chev { display: none; flex-shrink: 0; opacity: .45; }
 /* The selected row, in the sections and in the lists alike (owner,
-   2026-12-21: one navigation mark everywhere, the loaders' -- Arc's and
-   Arx's selected Update/Loader): a step deeper than the ground with a bar in
-   the row's hue down its whole left edge (inset, so it follows the rounding
-   and takes no width; the accent where a row has none); no other edge.
-   Translucent, so solid, glass and a wallpaper get the same step. Status
-   indicators are another thing and keep their corner. */
+   2026-12-22, variant F "filled tile": one navigation mark everywhere, the
+   loaders included): a step deeper than the ground, no bar and no edge (edges
+   and corners belong to the status corner alone), and the row's glyph tile
+   filled in the row's hue (the accent where a row has none, as machine rows),
+   the glyph in a contrasting colour. A row without a glyph gets the step
+   alone; on a tablet rail the filled tile alone shows it. Translucent, so
+   solid, glass and a wallpaper get the same step. */
 .oui-col-row.is-selected {
   border-radius: .6rem; background: rgb(0 0 0 / .06); color: #18181b;
-  --nav-mark: color-mix(in srgb, var(--hue, rgb(var(--accent-500))) 65%, transparent);
-  box-shadow: inset 4px 0 0 0 var(--nav-mark);
+  --nav-mark: var(--hue, rgb(var(--accent-500)));
 }
 .dark .oui-col-row.is-selected {
   background: rgb(255 255 255 / .1); color: #fff;
-  --nav-mark: color-mix(in srgb, var(--hue, rgb(var(--accent-400))) 65%, transparent);
+  --nav-mark: var(--hue, rgb(var(--accent-400)));
 }
+.oui-col-row.is-selected .oui-glyph-tile { background: var(--nav-mark); color: #fff; }
+.oui-col-row.is-selected:not([class*="oui-hue-"]) .oui-glyph-tile { color: rgb(var(--accent-on)); }
+/* On the tablet rail the filled tile alone shows it. */
+.oui-cols-side.is-rail .oui-col-row.is-selected, .dark .oui-cols-side.is-rail .oui-col-row.is-selected { background: transparent; }
 .oui-col-row.is-selected .oui-col-label { font-weight: 600; }
 .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-700)); }
 .dark .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-300)); }
-.oui-cols[data-narrow="1"] .oui-col-row.is-selected { box-shadow: none; }
-.oui-cols[data-narrow="1"] .oui-cols-side .oui-col-row.is-selected { background: transparent; color: inherit; }
 
 /* Groups: inset, a divider between rows. */
 .oui-col-group { border-radius: .8rem; background: rgb(0 0 0 / .035); overflow: hidden; }

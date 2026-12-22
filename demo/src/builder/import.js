@@ -402,7 +402,7 @@ const fromMarkup = (doc) => {
     }
   }
   const nav = doc.querySelector('.oui-nav');
-  project.mark = nav && has(nav, 'oui-nav-corner') ? 'corner' : 'bar';
+  project.mark = nav && has(nav, 'oui-nav-corner') ? 'corner' : nav && has(nav, 'oui-nav-raised') ? 'raised' : 'bar';
   project.nav = has(body, 'oui-app-single') && pages.length > 1 ? 'never' : 'auto';
   const theme = doc.querySelector('script[data-accent], script[data-default-accent]');
   if (theme) {
