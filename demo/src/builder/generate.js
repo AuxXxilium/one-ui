@@ -97,7 +97,7 @@ const renderNav = (project, ctx, activeId) => {
   }, p.icon && raw(svgOf(p.icon)), el('span', null, p.title));
   const loose = project.pages.filter((p) => !p.section);
   const sections = [...new Set(project.pages.filter((p) => p.section).map((p) => p.section))];
-  const mark = { corner: ' oui-nav-corner', raised: ' oui-nav-raised' }[project.mark] || '';
+  const mark = NAV_MARK[markOf(project)];
   return el('nav', { class: `oui-nav${mark}`, 'aria-label': ctx.t('Pages') },
     loose.map(link),
     sections.map((s) => [el('div', { class: 'oui-nav-section' }, s), project.pages.filter((p) => p.section === s).map(link)]));
@@ -223,7 +223,13 @@ const renderBody = (project, ctx, pageId) => {
   ];
 };
 
-export const bodyClass = (project) => (showNav(project) ? 'oui-app' : 'oui-app oui-app-single');
+// The selection mark, for the page list and the columns' rows alike: the
+// filled tile (default), raised with a bar, a card-coloured row with a bar,
+// or a corner. Projects from before the choice keep the value they saved.
+export const MARKS = ['tile', 'raised', 'bar', 'corner'];
+const markOf = (project) => (MARKS.includes(project.mark) ? project.mark : 'bar');
+const NAV_MARK = { tile: ' oui-nav-tile', raised: ' oui-nav-raised', bar: '', corner: ' oui-nav-corner' };
+export const bodyClass = (project) => `${showNav(project) ? 'oui-app' : 'oui-app oui-app-single'} oui-mark-${markOf(project)}`;
 
 const context = (project, edit) => ({
   edit, slugs: slugs(project), ids: new Set(), t: sayer(project.lang),

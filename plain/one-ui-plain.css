@@ -1345,9 +1345,8 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 .dark .oui-nav-section { color: #71717a; }
 /* Everything but the current page is transparent until hovered, so the
    page list reads as part of the ground; the current one is a card-coloured
-   pill with its icon on a tile filled in the accent (the navigation mark,
-   owner 2026-12-22: no bar, no edge; edges belong to the status corner),
-   its label in the colour every row has. */
+   pill with the accent bar down its left edge, its label in the colour every
+   row has. */
 .oui-nav a {
     display: flex;
     align-items: center;
@@ -1369,28 +1368,20 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 .oui-nav a[aria-current="page"] {
     font-weight: 600;
     background: var(--oui-surface);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), inset 4px 0 0 rgb(var(--accent-500) / 0.65);
     -webkit-backdrop-filter: var(--oui-blur);
     backdrop-filter: var(--oui-blur);
 }
-.dark .oui-nav a[aria-current="page"] { box-shadow: none; }
-/* The current page's icon on a filled tile, the glyph in the accent's
-   contrast colour; the tile reaches out around the icon without moving it. */
-.oui-nav a[aria-current="page"] svg {
-    box-sizing: content-box;
-    padding: 0.3rem;
-    margin: -0.3rem;
-    border-radius: 0.45rem;
-    background: rgb(var(--accent-500));
-    color: rgb(var(--accent-on));
+.dark .oui-nav a[aria-current="page"] {
+    box-shadow: inset 4px 0 0 rgb(var(--accent-400) / 0.65);
 }
-.dark .oui-nav a[aria-current="page"] svg { background: rgb(var(--accent-400)); color: rgb(var(--accent-on)); }
+.oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-600)); }
+.dark .oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-400)); }
 /* <nav class="oui-nav oui-nav-corner">: the current page marked by the
-   status corner's shape in the accent instead of the filled tile. */
+   status corner's shape in the accent instead of the bar. */
 .oui-nav-corner a { position: relative; }
-.oui-nav-corner a[aria-current="page"] svg,
-.dark .oui-nav-corner a[aria-current="page"] svg { padding: 0; margin: 0; background: none; color: rgb(var(--accent-600)); }
-.dark .oui-nav-corner a[aria-current="page"] svg { color: rgb(var(--accent-400)); }
+.oui-nav-corner a[aria-current="page"] { box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.dark .oui-nav-corner a[aria-current="page"] { box-shadow: none; }
 .oui-nav-corner a[aria-current="page"]::after {
     --oui-mark: rgb(var(--accent-500));
     content: '';
@@ -1408,16 +1399,41 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 }
 .dark .oui-nav-corner a[aria-current="page"]::after { --oui-mark: rgb(var(--accent-400)); }
 /* <nav class="oui-nav oui-nav-raised">: the navigation mark of the columns
-   layout and the loaders (owner, 2026-12-22, "filled tile"): the current
-   page a step deeper than the ground, its icon on the filled tile; no card
-   fill, no shadow, no bar. */
+   layout and the loaders (owner, 2026-12-21): the current page a step deeper
+   than the ground, with a bar in the accent down its whole left edge; no
+   card fill, no shadow. */
 .oui-nav-raised a[aria-current="page"] {
+    background: rgb(0 0 0 / 0.06);
+    box-shadow: inset 4px 0 0 0 rgb(var(--accent-500) / 0.65);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.dark .oui-nav-raised a[aria-current="page"] {
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 4px 0 0 0 rgb(var(--accent-400) / 0.65);
+}
+/* <nav class="oui-nav oui-nav-tile">: the navigation mark of the columns
+   layout, the loaders and Ignis (owner, 2026-12-22, "filled tile"): the
+   current page a step deeper than the ground, its icon on a tile filled in
+   the accent, the glyph in the accent's contrast colour; no card fill, no
+   bar, no edge (edges belong to the status corner). The tile reaches out
+   around the icon without moving it. The page builder's default. */
+.oui-nav-tile a[aria-current="page"] {
     background: rgb(0 0 0 / 0.06);
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
-.dark .oui-nav-raised a[aria-current="page"] { background: rgb(255 255 255 / 0.1); }
+.dark .oui-nav-tile a[aria-current="page"] { background: rgb(255 255 255 / 0.1); box-shadow: none; }
+.oui-nav-tile a[aria-current="page"] svg {
+    box-sizing: content-box;
+    padding: 0.3rem;
+    margin: -0.3rem;
+    border-radius: 0.45rem;
+    background: rgb(var(--accent-500));
+    color: rgb(var(--accent-on));
+}
+.dark .oui-nav-tile a[aria-current="page"] svg { background: rgb(var(--accent-400)); color: rgb(var(--accent-on)); }
 .oui-sidebar > .oui-credits { margin: 0; padding: 0.75rem 0.75rem 0; text-align: center; }
 
 .oui-main {
@@ -1445,6 +1461,8 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
     .oui-nav a svg { width: 1rem; height: 1rem; }
     .oui-nav a[aria-current="page"],
     .dark .oui-nav a[aria-current="page"] { box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+    .oui-nav-tile a[aria-current="page"],
+    .dark .oui-nav-tile a[aria-current="page"] { box-shadow: none; }
     .oui-main,
     .oui-app-single .oui-main { padding: 0.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); overflow: visible; }
     .oui-main-credits { display: block; }

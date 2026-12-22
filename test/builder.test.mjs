@@ -126,8 +126,36 @@ try {
   await wait(300);
   const html = await page.$eval('[role="dialog"] pre', (e) => e.textContent);
   ok(html.startsWith('<!DOCTYPE html>') && html.includes('One UI columns'), 'the file has the columns stylesheet');
-  ok(html.includes('<nav class="oui-nav oui-nav-raised" aria-label'), 'the page list has the raised mark');
+  ok(html.includes('<nav class="oui-nav oui-nav-tile" aria-label') && /<body class="oui-app oui-mark-tile">/.test(html), 'the page list and the rows have the filled tile (the default)');
   writeFileSync(join(dir, 'builder-export.html'), html);
+  // Each selection mark, in the file and on its rows.
+  const MARKS = { tile: ['oui-nav oui-nav-tile', 'filled'], raised: ['oui-nav oui-nav-raised', 'bar'], bar: ['oui-nav', 'bar'], corner: ['oui-nav oui-nav-corner', 'corner'] };
+  for (const [m, [navCls, look]] of Object.entries(MARKS)) {
+    await clickButton('Close', '[role="dialog"]');
+    await (await frame()).click('.oui-titlebar');
+    await wait(200);
+    await page.select('#insp-mark', m);
+    await wait(300);
+    const row = await (await frame()).$eval('.oui-col-row.is-selected:has(.oui-glyph-tile)', (e) => {
+      const cs = getComputedStyle(e); const tile = e.querySelector('.oui-glyph-tile');
+      return { shadow: cs.boxShadow, tile: tile ? getComputedStyle(tile).backgroundColor : '', corner: getComputedStyle(e, '::before').content !== 'none' };
+    });
+    const seen = look === 'filled' ? row.shadow === 'none' && row.tile.startsWith('rgb(') && !row.corner
+      : look === 'bar' ? row.shadow.includes('inset') && !row.tile.startsWith('rgb(') : row.corner && !row.tile.startsWith('rgb(');
+    ok(seen, `mark ${m}: the canvas row (${look})`);
+    ok(await clickButton('Code'), `Code (mark ${m})`);
+    await wait(300);
+    const code = await page.$eval('[role="dialog"] pre', (e) => e.textContent);
+    ok(code.includes(`<nav class="${navCls}" aria-label`) && code.includes(`oui-mark-${m}">`), `mark ${m}: in the file`);
+    if (m === 'raised') writeFileSync(join(dir, 'builder-export-raised.html'), code);
+  }
+  await clickButton('Close', '[role="dialog"]');
+  await (await frame()).click('.oui-titlebar');
+  await wait(200);
+  await page.select('#insp-mark', 'tile');
+  await wait(200);
+  ok(await clickButton('Code'), 'Code, the filled tile again');
+  await wait(300);
   // The same app without its page list: a shell is then the whole width.
   await clickButton('Close', '[role="dialog"]');
   await (await frame()).click('.oui-titlebar');
@@ -137,7 +165,7 @@ try {
   ok(await clickButton('Code'), 'Code, without the page list');
   await wait(300);
   const whole = await page.$eval('[role="dialog"] pre', (e) => e.textContent);
-  ok(!whole.includes('<nav class="oui-nav oui-nav-raised" aria-label'), 'no page list');
+  ok(!/<nav class="oui-nav[^"]*" aria-label/.test(whole) && whole.includes('oui-mark-tile">'), 'no page list, the rows keep the mark');
   writeFileSync(join(dir, 'builder-export-whole.html'), whole);
   await page.close();
 

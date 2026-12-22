@@ -118,7 +118,8 @@ const stateAttrs = (p) => (p.state === 'server'
 // The columns layout's parts (one-ui/columns): rows with a glyph tile in one
 // of six muted hues or a state dot, a short status on the right and a
 // chevron on a phone; the selected row raised with its glyph tile filled in
-// its hue, no bar or edge (the owner's navigation mark, 2026-12-22).
+// its hue, no bar or edge (the owner's navigation mark, 2026-12-22), or as
+// the app's mark says (generate.js MARKS, a class on <body>).
 export const HUE_NAMES = ['gray', 'blue', 'green', 'red', 'amber', 'violet'];
 const HUES = [['gray', 'Grey'], ['blue', 'Blue'], ['green', 'Green'], ['red', 'Red'], ['amber', 'Amber'], ['violet', 'Violet']];
 const hueOf = (hue) => (HUE_NAMES.includes(hue) ? hue : 'gray');

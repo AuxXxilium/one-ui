@@ -19,3 +19,21 @@
 .oui-col-tile { display: inline-flex; align-items: center; gap: .65rem; min-width: 0; }
 .oui-col-tile .oui-col-text { min-width: 0; }
 .oui-col-row .oui-dot { width: .55rem; height: .55rem; }
+/* The selection mark (The app > Selected page and row marked by), on
+   <body>: columns.css draws the filled tile (oui-mark-tile, the default);
+   "Raised" and "Left bar" put the bar in the row's hue down its left edge
+   instead (the loaders' mark until 2026-12-21), "A corner" the status
+   corner's shape in the row's hue; their tiles stay neutral. */
+.oui-mark-raised .oui-col-row.is-selected .oui-glyph-tile, .oui-mark-bar .oui-col-row.is-selected .oui-glyph-tile,
+.oui-mark-corner .oui-col-row.is-selected .oui-glyph-tile { background: rgb(0 0 0 / .055); color: var(--hue); }
+.dark .oui-mark-raised .oui-col-row.is-selected .oui-glyph-tile, .dark .oui-mark-bar .oui-col-row.is-selected .oui-glyph-tile,
+.dark .oui-mark-corner .oui-col-row.is-selected .oui-glyph-tile { background: rgb(255 255 255 / .08); }
+.oui-mark-raised .oui-col-row.is-selected, .oui-mark-bar .oui-col-row.is-selected { box-shadow: inset 4px 0 0 0 color-mix(in srgb, var(--nav-mark) 65%, transparent); }
+.oui-mark-raised .oui-cols[data-narrow="1"] .oui-col-row.is-selected, .oui-mark-bar .oui-cols[data-narrow="1"] .oui-col-row.is-selected { box-shadow: none; }
+.oui-mark-corner .oui-col-row.is-selected { position: relative; }
+.oui-mark-corner .oui-col-row.is-selected::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border-top: 3px solid var(--nav-mark); border-left: 3px solid var(--nav-mark);
+  -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); mask-composite: intersect;
+}

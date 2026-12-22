@@ -246,7 +246,7 @@ export const starterProject = () => {
     top: 'user',
     user: newUserMenu(pages[2].id),
     nav: 'auto',
-    mark: 'raised',
+    mark: 'tile',
     lang: 'en',
     api: '',
     pages,

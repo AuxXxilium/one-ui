@@ -402,7 +402,8 @@ const fromMarkup = (doc) => {
     }
   }
   const nav = doc.querySelector('.oui-nav');
-  project.mark = nav && has(nav, 'oui-nav-corner') ? 'corner' : nav && has(nav, 'oui-nav-raised') ? 'raised' : 'bar';
+  const bodyMark = (String(body.getAttribute('class') || '').match(/\boui-mark-(tile|raised|bar|corner)\b/) || [])[1];
+  project.mark = bodyMark || (nav && has(nav, 'oui-nav-corner') ? 'corner' : nav && has(nav, 'oui-nav-raised') ? 'raised' : nav && has(nav, 'oui-nav-tile') ? 'tile' : 'bar');
   project.nav = has(body, 'oui-app-single') && pages.length > 1 ? 'never' : 'auto';
   const theme = doc.querySelector('script[data-accent], script[data-default-accent]');
   if (theme) {

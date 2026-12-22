@@ -19,6 +19,10 @@ import { menuEntry, newUserMenu, VERSION } from './templates';
 //                     machines, icontile, detail, statuscard) and the page
 //                     list's raised mark; new types and a new value only, so
 //                     a v2 project opens as it was and needs no step.
+//                     Later in v2 (2026-12-22): mark 'tile' (the filled
+//                     tile), the default for new projects, and the mark
+//                     covers the columns' rows too; saved values keep
+//                     their look, so again no step.
 //
 // Change VERSION (templates.js) and add a step whenever a saved project would mean
 // something else, or could not be drawn, without one.
