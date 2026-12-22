@@ -195,6 +195,116 @@ export const ColumnsShell = ({
   );
 };
 
+// ---- a list that comes from inside the page
+
+// Where the page itself knows its list - its tabs, its machines - it hands
+// the list out from inside (<ColumnContent>), and whoever holds the page puts
+// it where the list goes: an app's own frame, or a window of the desktop
+// (WindowColumns). From Ignis.
+//
+//   the page     <ColumnContent><GroupedList … /></ColumnContent>
+//                draws nothing where it stands
+//   the frame    const [slot] = useState(createColumnSlot);
+//                const filled = useColumnFilled(slot);
+//                <ColumnHost.Provider value={{ slot, … }}>
+//                  {filled && <nav><ColumnSlot slot={slot} /></nav>}  {page}
+//                </ColumnHost.Provider>
+//
+// useColumnHost() is what the frame provides (whatever it adds beside
+// `slot`), or null where nobody takes a list: a page then shows its own tabs.
+export const ColumnHost = createContext(null);
+export const useColumnHost = () => {
+  const host = useContext(ColumnHost);
+  return host && host.slot ? host : null;
+};
+
+export const createColumnSlot = () => {
+  let list = [];
+  const subs = new Set();
+  const tell = () => subs.forEach((fn) => fn());
+  return {
+    set: (key, node) => {
+      const at = list.findIndex((x) => x.key === key);
+      if (at === -1) list = [...list, { key, node }];
+      else if (list[at].node === node) return;
+      else list = list.map((x) => (x.key === key ? { key, node } : x));
+      tell();
+    },
+    drop: (key) => { list = list.filter((x) => x.key !== key); tell(); },
+    get: () => list,
+    subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); },
+  };
+};
+
+const useSlot = (slot, read) => {
+  const [value, setValue] = useState(() => read(slot));
+  useLayoutEffect(() => {
+    const on = () => setValue(() => read(slot));
+    on();
+    return slot.subscribe(on);
+  }, [slot]);
+  return value;
+};
+const slotFilled = (slot) => slot.get().length > 0;
+const slotList = (slot) => slot.get();
+export const useColumnFilled = (slot) => useSlot(slot, slotFilled);
+export const ColumnSlot = ({ slot }) => (
+  <Fragment>{useSlot(slot, slotList).map((x) => <Fragment key={x.key}>{x.node}</Fragment>)}</Fragment>
+);
+
+let slotKeys = 0;
+export const ColumnContent = ({ children }) => {
+  const host = useColumnHost();
+  const slot = host && host.slot;
+  const key = useRef(0);
+  if (!key.current) { slotKeys += 1; key.current = slotKeys; }
+  useLayoutEffect(() => { if (slot) slot.set(key.current, children); });
+  useLayoutEffect(() => (slot ? () => slot.drop(key.current) : undefined), [slot]);
+  return null;
+};
+
+// A window's page with its list on the left inside the window, as the
+// sections sit in an app's own frame: rows on the window's ground, no box, no
+// dividers. By the window's width, not the screen's: from `wideAt` px the
+// list with names, from `railAt` the glyphs alone (their names in the
+// tooltip, a state dot on the tile's corner), below one level at a time with
+// a back button. A page that hands out no list has the window to itself.
+//
+//   width     the window's, in px
+//   page      { id, label }: the list's name for a screen reader and on the
+//             back button; handed on to the page (useColumnHost().page)
+//   pageRef, pageClass   the scrolling page
+//
+// The host it provides: { slot, page, win: true, drill, show('list'|'main') };
+// drill says one level at a time. The level is the window's own, never the
+// address.
+export const WindowColumns = ({ width, page, wideAt = 860, railAt = 600, pageRef, pageClass = '', children }) => {
+  const [slot] = useState(createColumnSlot);
+  const filled = useColumnFilled(slot);
+  const [level, show] = useState('list');
+  const size = width >= wideAt ? 'wide' : width >= railAt ? 'rail' : 'drill';
+  const drill = size === 'drill';
+  return (
+    <ColumnHost.Provider value={{ slot, page, win: true, drill, show }}>
+      <div className="oui-wcols" data-size={size} data-list={filled ? '1' : '0'} data-view={drill && filled ? level : 'all'}>
+        <nav className="oui-wcol scrollbar-thin" aria-label={page && page.label}>
+          <ColumnSlot slot={slot} />
+        </nav>
+        <div ref={pageRef} className={`oui-win-page ${pageClass}`}>
+          {drill && filled && (
+            <div className="oui-wback">
+              <button type="button" onClick={() => show('list')} className="oui-back-btn">
+                <Icon icon={ICONS.chevronLeft} size={18} />{page && page.label}
+              </button>
+            </div>
+          )}
+          {children}
+        </div>
+      </div>
+    </ColumnHost.Provider>
+  );
+};
+
 // ---- glyphs, hues, dots, rings
 
 // Muted hues for glyphs ("colourful but not too colourful"): the glyph alone
@@ -329,13 +439,16 @@ export const ColumnHead = ({ title, children }) => (
 // narrow. `href` makes it a link (a middle click opens it elsewhere);
 // otherwise a button. Picking it in a narrow shell goes to `next`: the
 // content ('main', default), the list ('list', a row of the sections) or
-// nowhere (null).
+// nowhere (null). `size` 'lg' the larger glyph tile (an app's sections);
+// `external` a link that opens in a new tab, with its mark.
 export const NavRow = ({
   href, selected, onPick, icon, glyph, html, hue, label, sub, status, title, end, dot, dotTitle, next = 'main',
+  size, external = false,
 }) => {
   const cols = useColumns();
   const pick = (e) => {
     if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (e.button && e.button !== 0))) return;
+    if (external) return;
     if (e) e.preventDefault();
     if (onPick) onPick();
     if (cols && cols.narrow && next) cols.show(next);
@@ -343,14 +456,14 @@ export const NavRow = ({
   const inner = (
     <Fragment>
       {dot && <Dot state={dot} title={dotTitle} />}
-      {(icon || glyph || html) && <GlyphTile icon={icon} html={html} hue={hue}>{glyph}</GlyphTile>}
+      {(icon || glyph || html) && <GlyphTile icon={icon} html={html} hue={hue} size={size}>{glyph}</GlyphTile>}
       <span className="oui-col-text">
         <span className="oui-col-label">{label}</span>
         {sub && <span className="oui-col-sub">{sub}</span>}
       </span>
       {status != null && status !== '' && <span className="oui-col-status">{status}</span>}
       {end}
-      <Icon icon={ICONS.chevronRight} size={14} className="oui-col-chev" />
+      {external ? <Icon icon={ICONS.external} size={13} className="oui-col-ext" /> : <Icon icon={ICONS.chevronRight} size={14} className="oui-col-chev" />}
     </Fragment>
   );
   const common = {
@@ -361,10 +474,11 @@ export const NavRow = ({
     className: `oui-col-row${selected ? ' is-selected' : ''}${hue ? ` ${hueClass(hue)}` : ''}`,
     onClick: pick,
   };
-  return href ? <a href={href} {...common}>{inner}</a> : <button type="button" {...common}>{inner}</button>;
+  return href ? <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} {...common}>{inner}</a> : <button type="button" {...common}>{inner}</button>;
 };
 
-// A group of rows on an inset ground, with an optional caption above.
+// A group of rows on an inset ground, with an optional caption above (on a
+// rail of glyphs alone a thin line in its place).
 export const NavGroup = ({ label, children }) => (
   <Fragment>
     {label && <div className="oui-col-caption">{label}</div>}
@@ -408,11 +522,12 @@ export const GroupedList = ({ groups, value, onPick, title, head, before, after,
   </Fragment>
 );
 
-// A filter field for a long list.
-export const ListFilter = ({ value, onInput, placeholder = 'Filter', label }) => (
+// A filter field for a long list, or a search. onKeyDown for Enter, Escape
+// and the way into the list below.
+export const ListFilter = ({ value, onInput, onKeyDown, placeholder = 'Filter', label }) => (
   <div className="oui-col-search">
     <Icon icon={ICONS.search} size={15} />
-    <input type="search" value={value} onInput={(e) => onInput(e.currentTarget.value)}
+    <input type="search" value={value} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={onKeyDown}
       placeholder={placeholder} aria-label={label || placeholder} />
   </div>
 );

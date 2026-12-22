@@ -5,6 +5,9 @@
 export { default as AppShell } from './components/AppShell';
 export { default as AccountMenu } from './components/AccountMenu';
 export { default as Desktop } from './components/desktop/Desktop';
+export { Clock, MonthCalendar } from './components/Clock';
+export { readDesktop, writeDesktop, emptyDesktop } from './components/desktop/state';
+export { default as TopBar } from './components/TopBar';
 export { InWindow } from './components/desktop/context';
 export { default as RestartScreen } from './components/RestartScreen';
 export { default as Sidebar, NavBadges, badgesOf } from './components/Sidebar';

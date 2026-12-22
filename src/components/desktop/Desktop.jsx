@@ -1,9 +1,8 @@
 import { h, Fragment } from 'preact';
 import { useState, useEffect, useRef, useCallback } from 'preact/hooks';
 import Window, { rectOf, clampRect, MIN_W, MIN_H } from './Window';
-import Taskbar from './Taskbar';
+import Taskbar, { drawIcon, tileClass, tileStyle } from './Taskbar';
 import ContextMenu from '../ContextMenu';
-import { Icon } from '../../icons';
 import { wallpapers, wallpaperOf } from '../../wallpapers';
 import { readDesktop, writeDesktop, APP_MIME } from './state';
 
@@ -19,8 +18,10 @@ import { readDesktop, writeDesktop, APP_MIME } from './state';
 // app's whole frame on its own.
 //
 //   apps          the pages: AppShell's nav items, { id, label, icon,
-//                 subtitle?, section?, href? }. One with href opens that
-//                 address in a new tab from the launcher instead of a window.
+//                 subtitle?, section?, sectionLabel?, color?, href? }. One
+//                 with href opens that address in a new tab from the launcher
+//                 instead of a window. color (a hex value) is what its tile
+//                 and its section's name are drawn in, the accent without.
 //   renderApp     (id, open) => the page; `open(id)` opens another page
 //   title, logo   the launcher's button
 //   tray          the app's own controls at the right of the taskbar
@@ -29,12 +30,31 @@ import { readDesktop, writeDesktop, APP_MIME } from './state';
 //                 offers the wallpapers too.
 //   storageKey    where the windows, icons and pins are kept
 //                 ('oneui_desktop'); one per user in an app with sign-in
+//   store         in place of storageKey, for an app that keeps them itself
+//                 (on its server): { read() => state, write(state),
+//                 subscribe?(fn) => unsubscribe }, fn taking the parts that
+//                 changed elsewhere. State as emptyDesktop (state.js); what
+//                 else it holds is handed back untouched
 //   defaultIcons  the apps on a first desktop; every page by default
 //   initialApp    opened on arrival when no window is open
-//   onFocusChange (id) the app whose window is in front
+//   onFocusChange (id) the app whose window is in front; onFront the same,
+//                 and null when none is
 //   onHelp        (id) adds a "?" to each window and Help to its menu
+//   glyph         (app, size) => an app's glyph, for icons of another kind
+//                 than ICONS' (an extension's emoji)
+//   appItems      (app, { open, close, reload }) => more entries for an app's
+//                 menu (restart it, stop it)
+//   desktopItems  () => more entries at the end of the desktop's own menu
+//   onWallpaper   the menu's Wallpaper entry opens the app's own chooser
+//   notices       what the app has to say, over everything at the top centre
+//   onWindowFocus (z) a window came to the front, on that layer
+//   brand         ({ open, onClick, title }) => the launcher's button, in
+//                 place of the logo and the title
 //   clock         the taskbar's clock and calendar (on by default);
-//                 onClockSettings adds a button there to the app's settings
+//                 onClockSettings adds a button there to the app's settings.
+//                 An app with a clock of its own puts it in `tray` (<Clock>)
+//   showDesktopButton   false: none at the bar's end; the menus and
+//                 Alt+Shift+D do it
 //   openRef       a ref the desktop puts its open(id) in, for the app
 //   footer        a line for the desktop's corner and the launcher's foot:
 //                 AppShell puts the One UI credit there
@@ -56,7 +76,7 @@ const TEXT = {
   reload: 'Reload page', pinnedNames: 'Show names of pinned apps', cascade: 'Cascade windows', tile: 'Tile windows',
   view: 'View', large: 'Large icons', medium: 'Medium icons', small: 'Small icons', hideIcons: 'Hide desktop icons',
   showIcons: 'Show desktop icons', arrange: 'Sort and arrange', autoArrange: 'Auto arrange icons', sortName: 'Sort icons by name',
-  wallpaper: 'Wallpaper', ownPicture: 'Your own picture…', closeAll: 'Close all windows', newName: 'New name',
+  wallpaper: 'Wallpaper', chooseWallpaper: 'Wallpaper…', yourPicture: 'Your picture', ownPicture: 'Your own picture…', closeAll: 'Close all windows', newName: 'New name', actions: 'Actions',
 };
 
 // The app a drag carries, under APP_MIME, so nothing else dropped on the
@@ -109,16 +129,28 @@ const layoutIcons = (ids, auto, iconPos, cols, rows) => {
   return at;
 };
 
+// More entries of the app's own, after a rule of their own.
+const withRule = (items) => {
+  const list = (items || []).filter(Boolean);
+  return list.length ? ['separator', ...list] : [];
+};
+
 const DEFAULT_W = 1120;
 const DEFAULT_H = 740;
 const CASCADE = 30;
 
+// A guess until the desktop is measured (`measured` false then): the windows
+// are fitted to the real size only. Fitted to the guess, one taller than 720
+// or wider than 1280 was cut to it at each load, and kept so.
 const useAreaSize = (ref) => {
-  const [size, setSize] = useState({ w: 1280, h: 720 });
+  const [size, setSize] = useState({ w: 1280, h: 720, measured: false });
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    // A desktop not laid out (hidden) measures 0: not a size to fit to.
+    const measure = () => {
+      if (el.clientWidth > 0 && el.clientHeight > 0) setSize({ w: el.clientWidth, h: el.clientHeight, measured: true });
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', measure);
@@ -133,14 +165,24 @@ const useAreaSize = (ref) => {
 
 const Desktop = ({
   apps: allApps = [], renderApp, title, logo, tray, wallpaper, storageKey = 'oneui_desktop',
-  defaultIcons, initialApp, onFocusChange, onHelp, clock = true, onClockSettings, openRef, footer, text: words,
+  store, defaultIcons, initialApp, onFocusChange, onHelp, clock = true, onClockSettings, openRef, footer, text: words,
+  glyph = drawIcon, appItems, desktopItems, onWallpaper, notices, onFront, onWindowFocus, brand, showDesktopButton = true,
 }) => {
   const text = { ...TEXT, ...words };
+  // Those that name an app are functions of its name; without them, put
+  // together from the words above.
+  if (!text.helpFor) text.helpFor = (name) => `${text.help}: ${name}`;
+  if (!text.newNameFor) text.newNameFor = (name) => `${text.newName}: ${name}`;
+  if (!text.closeHint) text.closeHint = (name) => `${name} - ${text.middleClick}`;
+  const keep = store || {
+    read: () => readDesktop(storageKey, defaultIcons || windowed.map((a) => a.id)),
+    write: (s) => writeDesktop(storageKey, s),
+  };
   const apps = allApps.filter((a) => a && a.id);
   const windowed = apps.filter((a) => !a.href);
   const areaRef = useRef(null);
   const area = useAreaSize(areaRef);
-  const [state, setState] = useState(() => readDesktop(storageKey, defaultIcons || windowed.map((a) => a.id)));
+  const [state, setState] = useState(() => keep.read());
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [renaming, setRenaming] = useState(null);
@@ -161,11 +203,17 @@ const Desktop = ({
 
   // Saved a moment after the last change, not on every pointer move of a drag.
   useEffect(() => {
-    const timer = setTimeout(() => writeDesktop(storageKey, state), 300);
+    const timer = setTimeout(() => keep.write(state), 300);
     return () => clearTimeout(timer);
   }, [state, storageKey]);
 
-  useEffect(() => { if (onFocusChange && focusedId) onFocusChange(focusedId); }, [focusedId]);
+  // What changed elsewhere (another browser of the same account).
+  useEffect(() => (store && store.subscribe ? store.subscribe((part) => setState((s) => ({ ...s, ...part }))) : undefined), [store]);
+
+  useEffect(() => {
+    if (onFront) onFront(focusedId);
+    if (onFocusChange && focusedId) onFocusChange(focusedId);
+  }, [focusedId]);
 
   const onContextMenu = (itemsFor) => (e) => {
     const items = (typeof itemsFor === 'function' ? itemsFor() : itemsFor) || [];
@@ -182,6 +230,10 @@ const Desktop = ({
     setState((s) => {
       const w = s.wins.find((x) => x.id === id);
       if (!w) return s;
+      // Said even when it was on top already: something of the app's own may
+      // have been raised over it. Windows are on even layers, so the one
+      // below is free.
+      if (onWindowFocus) onWindowFocus(10 + 2 * s.stack.filter((x) => x !== id && s.wins.some((v) => v.id === x)).length);
       if (s.stack[s.stack.length - 1] === id && !w.min) return s;
       const next = raise(s, id);
       return w.min ? { ...next, wins: next.wins.map((x) => (x.id === id ? { ...x, min: false } : x)) } : next;
@@ -359,6 +411,7 @@ const Desktop = ({
 
   // Windows kept on the desktop when the browser shrinks.
   useEffect(() => {
+    if (!area.measured) return;
     setState((s) => {
       let changed = false;
       const next = s.wins.map((w) => {
@@ -368,7 +421,9 @@ const Desktop = ({
       });
       return changed ? { ...s, wins: next } : s;
     });
-  }, [area.w, area.h]);
+  }, [area.w, area.h, area.measured]);
+
+  const reload = (id) => setReloads((r) => ({ ...r, [id]: (r[id] || 0) + 1 }));
 
   // One menu for an app wherever it is right-clicked - its icon, its tile in
   // the launcher, its pill on the taskbar, its window's title bar.
@@ -378,6 +433,13 @@ const Desktop = ({
     onClick: () => setState((s) => ({ ...s, pinnedNames: !s.pinnedNames })),
   });
   const appMenu = (id, where) => () => {
+    const link = apps.find((a) => a.id === id && a.href);
+    if (link) {
+      return [
+        { label: text.open, icon: 'external', onClick: () => open(id) },
+        where === 'desktop' && { label: text.removeDesktop, icon: 'trash', onClick: () => toggleShortcut(id) },
+      ];
+    }
     const app = appOf(id);
     if (!app) return [];
     const w = wins.find((x) => x.id === id);
@@ -394,10 +456,11 @@ const Desktop = ({
         ? { label: text.addDesktop, icon: 'plus', onClick: () => setState((s) => ({ ...s, shortcuts: s.shortcuts.concat(id), hideIcons: false })) }
         : { label: text.removeDesktop, icon: 'trash', onClick: () => toggleShortcut(id) },
       { label: state.pinned.indexOf(id) === -1 ? text.pin : text.unpin, icon: 'pin', onClick: () => togglePin(id) },
-      where === 'desktop' && { label: text.rename, icon: 'edit', onClick: () => setRenaming(id) },
+      where === 'desktop' && { label: text.rename, icon: 'rename', onClick: () => setRenaming(id) },
       where === 'desktop' && state.names[id] && { label: text.ownName, icon: 'refresh', onClick: () => rename(id, '') },
-      onHelp && { label: `${text.help}: ${app.label}`, icon: 'help', onClick: () => onHelp(id) },
-      w && { label: text.reload, icon: 'refresh', onClick: () => setReloads((r) => ({ ...r, [id]: (r[id] || 0) + 1 })) },
+      onHelp && { label: text.helpFor(app.label), icon: 'help', onClick: () => onHelp(id) },
+      w && { label: text.reload, icon: 'refresh', onClick: () => reload(id) },
+      ...withRule(appItems && appItems(app, { open: () => open(id), close: () => close(id), reload: () => reload(id) })),
       where === 'taskbar' && 'separator',
       where === 'taskbar' && pinnedNamesItem(),
       w && 'separator',
@@ -414,7 +477,7 @@ const Desktop = ({
   ];
 
   // The icon grid in pixels: a cell, the room around it, and how many fit.
-  const shortcuts = state.shortcuts.map(appOf).filter(Boolean);
+  const shortcuts = state.shortcuts.map((id) => apps.find((a) => a.id === id)).filter(Boolean);
   const rem = remPx();
   const cw = ICON_CELL[state.iconSize].w * rem;
   const ch = ICON_CELL[state.iconSize].h * rem;
@@ -486,15 +549,17 @@ const Desktop = ({
       { label: text.cascade, icon: 'layers', onClick: cascade, disabled: !visible.length },
       { label: text.tile, icon: 'apps', onClick: tile, disabled: !visible.length },
     ] },
-    control && { label: text.wallpaper, icon: 'image', items: [
+    onWallpaper && { label: text.chooseWallpaper, icon: 'image', onClick: onWallpaper },
+    !onWallpaper && control && { label: text.wallpaper, icon: 'image', items: [
       ...wallpapers().map((w) => ({ label: w.label, checked: control.id === w.id, onClick: () => control.set(w.id) })),
-      control.custom && { label: control.customLabel || 'Your picture', checked: control.id === 'custom', onClick: () => control.set('custom') },
+      control.custom && { label: control.customLabel || text.yourPicture, checked: control.id === 'custom', onClick: () => control.set('custom') },
       'separator',
       { label: text.ownPicture, icon: 'upload', onClick: control.choose },
     ] },
     'separator',
     { label: text.showDesktop, icon: 'showDesktop', onClick: showDesktop },
     { label: text.closeAll, icon: 'close', onClick: closeAll, disabled: !wins.length },
+    ...withRule(desktopItems && desktopItems()),
   ];
 
   return (
@@ -517,7 +582,9 @@ const Desktop = ({
         pinnedNames={state.pinnedNames}
         onBarMenu={onContextMenu(taskbarMenu)}
         onClosePill={close}
-        onShowDesktop={showDesktop}
+        onShowDesktop={showDesktopButton ? showDesktop : null}
+        glyph={glyph}
+        brand={brand}
         tray={tray}
         footer={footer}
       />
@@ -575,15 +642,15 @@ const Desktop = ({
                   title={app.subtitle || app.label}
                   className={`group w-full h-full flex flex-col items-center justify-center ${size.gap} p-2 rounded-xl text-center hover:bg-white/40 dark:hover:bg-white/10 focus:bg-blue-500/15 focus:outline-hidden transition-colors`}
                 >
-                  <span className={`${size.tile} shrink-0 rounded-2xl bg-linear-to-br from-blue-400 to-blue-600 text-on-accent shadow-md shadow-black/15 flex items-center justify-center transition-transform group-hover:scale-105`}>
-                    <Icon icon={app.icon} size={size.glyph} />
+                  <span className={`${size.tile} shrink-0 rounded-2xl ${tileClass(app)} shadow-md shadow-black/15 flex items-center justify-center transition-transform group-hover:scale-105`} style={tileStyle(app)}>
+                    {glyph(app, size.glyph)}
                   </span>
                   {renaming === app.id ? (
                     <input
                       ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.select(); } }}
                       defaultValue={labelOf(app)}
                       maxLength={40}
-                      aria-label={`${text.newName}: ${app.label}`}
+                      aria-label={text.newNameFor(app.label)}
                       onClick={(e) => e.stopPropagation()}
                       onKeyDown={(e) => {
                         e.stopPropagation();
@@ -625,6 +692,7 @@ const Desktop = ({
               onBusy={setBusy}
               onHelp={onHelp ? () => onHelp(w.id) : null}
               onTitleMenu={onContextMenu(appMenu(w.id, 'title'))}
+              glyph={glyph}
             >
               <Fragment key={reloads[w.id] || 0}>{renderApp(w.id, open)}</Fragment>
             </Window>
@@ -641,9 +709,13 @@ const Desktop = ({
             />
           );
         })()}
+
+        {notices && (
+          <div className="absolute z-[46] top-3 left-1/2 -translate-x-1/2 w-[min(42rem,calc(100%-2rem))] space-y-2">{notices}</div>
+        )}
       </div>
 
-      <ContextMenu menu={menu} onClose={() => setMenu(null)} />
+      <ContextMenu menu={menu} onClose={() => setMenu(null)} label={text.actions} />
     </div>
   );
 };

@@ -12,10 +12,15 @@
 
 /* The sections. */
 .oui-cols-side { display: flex; flex-direction: column; flex-shrink: 0; width: 16.5rem; overflow-y: auto; padding: 1rem .5rem 1rem .75rem; transition: width .2s ease; }
+/* Taller than its room it scrolls; nothing in it gets shorter. */
+.oui-cols-side > * { flex-shrink: 0; }
 .oui-cols-side.is-rail { width: 4.5rem; padding-left: .5rem; padding-right: .5rem; }
-.oui-cols-side.is-rail .oui-col-text, .oui-cols-side.is-rail .oui-col-status, .oui-cols-side.is-rail .oui-col-caption,
+.oui-cols-side.is-rail .oui-col-text, .oui-cols-side.is-rail .oui-col-status, .oui-cols-side.is-rail .oui-col-ext,
 .oui-cols-side.is-rail .oui-col-search, .oui-cols-side.is-rail .oui-col-head { display: none; }
 .oui-cols-side.is-rail .oui-col-row { justify-content: center; padding: .45rem; }
+/* A group's caption is a thin line there. */
+.oui-cols-side.is-rail .oui-col-caption { height: 1px; padding: 0; margin: .5rem .75rem; background: rgb(0 0 0 / .08); font-size: 0; overflow: hidden; }
+.dark .oui-cols-side.is-rail .oui-col-caption { background: rgb(255 255 255 / .08); }
 /* Wide, the sections are plain rows on the app's ground; narrow, a grouped
    list like the others. */
 .oui-cols-side .oui-col-group { background: transparent; overflow: visible; }
@@ -93,6 +98,7 @@
 .oui-col-status { flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; color: #71717a; }
 .dark .oui-col-status { color: #a1a1aa; }
 .oui-col-chev { display: none; flex-shrink: 0; opacity: .45; }
+.oui-col-ext { flex-shrink: 0; opacity: .5; }
 /* The selected row, in the sections and in the lists alike (owner,
    2026-12-22, variant F "filled tile": one navigation mark everywhere, the
    loaders included): a step deeper than the ground, no bar and no edge (edges
@@ -233,3 +239,28 @@
 @media (prefers-reduced-motion: reduce) {
   .oui-state-start::after, .oui-state-busy::after { animation: none; }
 }
+
+/* A page's list inside a window (WindowColumns, columns.jsx; the rows are
+   columns.css): on the left, as an app's sections sit in its own frame. By the
+   window's width: wide with names, medium the glyphs alone, narrow one level
+   at a time. Never collapsible, and without a title: the title bar names it. */
+.oui-wcol { flex-shrink: 0; width: 16rem; overflow-y: auto; overscroll-behavior: contain; padding: .25rem .25rem 1rem .75rem; }
+.oui-wcols[data-list="1"] > .oui-wcol { display: block; }
+.oui-wcol .oui-col-head { display: none; }
+.oui-wcol .oui-col-group, .dark .oui-wcol .oui-col-group { background: transparent; overflow: visible; border-radius: 0; }
+.oui-wcol .oui-col-group > .oui-col-row { border-radius: .6rem; padding: .375rem .5rem; }
+.oui-wcol .oui-col-group > .oui-col-row + .oui-col-row { border-top: 0; margin-top: 1px; }
+.oui-wcol .oui-col-group + .oui-col-group { margin-top: .5rem; }
+.oui-wcol .oui-col-caption { padding: .6rem .5rem .25rem; }
+/* The glyphs alone, a state dot on the tile's corner. */
+.oui-wcols[data-size="rail"] > .oui-wcol { width: 4.75rem; padding: .25rem .5rem 1rem; }
+.oui-wcols[data-size="rail"] .oui-wcol :is(.oui-col-search, .oui-col-caption) { display: none; }
+.oui-wcols[data-size="rail"] .oui-wcol .oui-col-row { position: relative; justify-content: center; padding: .45rem; }
+.oui-wcols[data-size="rail"] .oui-wcol .oui-col-row > :not(.oui-glyph-tile):not(.oui-dot) { display: none; }
+.oui-wcols[data-size="rail"] .oui-wcol .oui-col-row > .oui-dot { position: absolute; top: .3rem; left: .3rem; width: .5rem; height: .5rem; }
+/* One level at a time. */
+.oui-wcols[data-view="list"] > .oui-wcol { width: 100%; padding-right: .75rem; }
+.oui-wcols[data-view="list"] > .oui-win-page { display: none; }
+.oui-wcols[data-view="main"] > .oui-wcol { display: none; }
+.oui-wcols[data-size="drill"] .oui-wcol .oui-col-chev { display: block; }
+.oui-wback { margin: 0 0 .5rem; }

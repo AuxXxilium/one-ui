@@ -1,0 +1,101 @@
+import { h, render } from 'preact';
+import { useState } from 'preact/hooks';
+import {
+  Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Chips, Segmented, StepSlider, MenuButton, useContextMenu,
+  Toaster, ToastProgress, toast, Desktop, Clock,
+} from '../src/index';
+import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
+import { applyAccent, applyDark } from '../src/theme';
+
+// The controls and the desktop, for test/components.test.mjs: ?view=desktop
+// the window manager, else the controls.
+const q = new URLSearchParams(location.search);
+applyAccent('blue');
+applyDark(false);
+const log = (x) => { window.LOG = [...(window.LOG || []), x]; };
+
+const de = { Refresh: 'Neu laden', Close: 'Schließen', Next: 'Weiter' };
+const tr = (s) => de[s] || s;
+const rule = (glyph, name) => isPlainAction(glyph, name, tr);
+
+const Controls = () => {
+  const [outer, setOuter] = useState(false);
+  const [inner, setInner] = useState(false);
+  const [on, setOn] = useState(false);
+  const [step, setStep] = useState('b');
+  const { onContextMenu, contextMenu } = useContextMenu({ label: 'Aktionen' });
+  const items = [
+    { label: 'One', icon: 'edit', onClick: () => log('one') },
+    { label: 'Two', onClick: () => log('two') },
+    { label: 'More', items: [{ label: 'Deep', onClick: () => log('deep') }] },
+  ];
+  return (
+    <div style="padding:20px">
+      <IconOnly.Provider value={rule}>
+        <Button id="b-refresh" icon="refresh">Neu laden</Button>
+        <Button id="b-check" icon="refresh">Nach Updates suchen</Button>
+        <Button id="b-keep" icon="refresh" keepLabel>Neu laden</Button>
+        <Button id="b-save" icon="check">Speichern</Button>
+      </IconOnly.Provider>
+      <Button id="b-plain" icon="refresh">Refresh</Button>
+      <Button id="b-square" icon="refresh" iconOnly>Refresh</Button>
+      <Button id="open" onClick={() => setOuter(true)}>Open</Button>
+      <label id="lab"><Toggle checked={on} onChange={(e) => setOn(e.currentTarget.checked)} /> label</label>
+      <ToggleSwitch checked={on} onChange={setOn} label="switch" />
+      <span id="on">{String(on)}</span>
+      <div style="width:220px;overflow:hidden" id="clip"><MenuButton items={items} label="Mehr" /></div>
+      <div id="row" onContextMenu={onContextMenu(() => items)}>row</div>
+      {contextMenu}
+      <div style="--oui-field-h:30px;width:300px" id="steps"><StepSlider items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]} value={step} onChange={setStep} /></div>
+      <Card id="card" title="Title" subtitle={<Chips items={[{ label: '3 up' }]} />} actions={<Button>Act</Button>}>body</Card>
+      <Segmented items={[{ id: 1, label: 'x', icon: 'edit' }]} value={1} onChange={() => {}} />
+      <Button id="toast" onClick={() => { toast('Saved'); toast('Broken', 'error'); }}>Toast</Button>
+      <Toaster position="top" top>{q.get('busy') ? <ToastProgress icon="upload" title="big.iso" pct={40} position="top" /> : null}</Toaster>
+      <Modal isOpen={outer} onClose={() => setOuter(false)} title="Outer" cancelLabel="Abbrechen" closeLabel="Zu" confirmLabel="Los"
+        onConfirm={() => { log('confirm'); return new Promise((r) => { window.settle = r; }); }}>
+        <IconOnly.Provider value={rule}><Button id="in" icon="refresh" onClick={() => setInner(true)}>Neu laden</Button></IconOnly.Provider>
+        <Modal isOpen={inner} onClose={() => setInner(false)} title="Inner" closeLabel="Zu">inner</Modal>
+      </Modal>
+    </div>
+  );
+};
+
+const Page = ({ id }) => {
+  const host = useColumnHost();
+  const [tab, setTab] = useState('a');
+  if (id === 'plain') return <p>no list</p>;
+  return (
+    <div>
+      <ColumnContent>
+        <GroupedList title="Views" value={tab} next={null} onPick={(t) => { setTab(t); if (host.drill) host.show('main'); }}
+          groups={[{ items: [{ id: 'a', label: 'First', icon: 'edit' }, { id: 'b', label: 'Second', icon: 'edit' }] }]} />
+      </ColumnContent>
+      <p className="shown">{tab}</p>
+    </div>
+  );
+};
+
+const state = {
+  wins: [{ id: 'sys', x: 40, y: 20, w: 900, h: 400 }, { id: 'plain', x: 500, y: 450, w: 500, h: 300 }],
+  stack: ['plain', 'sys'], shortcuts: ['sys', 'plain'], geo: {}, pinned: [], names: {}, iconSize: 'md', hideIcons: false, pinnedNames: true, autoArrange: true, iconPos: {}, own: 'kept',
+};
+const store = { read: () => state, write: (s) => { window.STORED = s; }, subscribe: (fn) => { window.PUSH = fn; return () => {}; } };
+const Desk = () => (
+  <div style="height:100vh">
+    <Desktop
+      apps={[{ id: 'sys', label: 'System', icon: 'settings', color: '#ff0000', section: 'Host', sectionLabel: 'Rechner' }, { id: 'plain', label: 'Plain', icon: 'info' }]}
+      renderApp={(id) => <Page id={id} />}
+      store={store}
+      title="Demo"
+      clock={false}
+      showDesktopButton={false}
+      tray={<Clock locale="de-DE" firstDay={1} text={{ today: 'Heute', nextMonth: 'Weiter' }} calendar={{ day: new Date(), onDay: (d) => log(`day ${d.getDate()}`), marks: (d) => d.getDate() === 10 }}>under</Clock>}
+      text={{ close: 'Schließen', closeHint: (n) => `${n} zu` }}
+      appItems={(app, { close }) => [{ label: `Stop ${app.label}`, onClick: close }]}
+      onHelp={(id) => log(`help ${id}`)}
+      notices={<b id="notice">notice</b>}
+    />
+  </div>
+);
+
+render(q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));

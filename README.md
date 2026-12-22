@@ -236,6 +236,13 @@ Inside a window the title bar already shows the page's icon and name, so `PageHe
 | `logo` | A smaller logo for the taskbar than the title bar's. |
 | `openRef` | A ref the desktop puts its `open(id)` in, so the app can open a window itself. |
 | `text` | The words, for an app in another language. |
+| `store` | `{ read, write, subscribe }` in place of `storageKey`, for an app that keeps the desktop on its server. |
+| `glyph` | `(app, size) => …`, for icons of another kind than One UI's. A page's `color` (a hex value) colours its tile. |
+| `appItems`, `desktopItems` | More entries for a page's menu and for the desktop's own. |
+| `notices` | What the app has to say, over everything at the top. |
+| `brand`, `clock={false}`, `showDesktopButton={false}` | The launcher's button drawn by the app; the bar without its clock or its Show desktop button. |
+
+`<Clock>` is the bar's clock with its calendar on its own: `locale`, `time`, `firstDay`, a `note` under the date, days that can be picked and marked (`calendar={{ day, onDay, marks, onMonth }}`), and children under the month. `<TopBar start end>` is the bar itself, for an app whose classic layout should have the same one.
 
 `<Desktop apps={NAV} renderApp={…} />` also works on its own, without AppShell. Then put the [credit](#credits-required) in its `footer`.
 
@@ -298,6 +305,7 @@ Each element below has a picture, what it is for, and the shortest code that use
 | `account` | Who is signed in. Adds the **user menu** to the top right, in place of the sun/moon button; see [User menu](#user-menu) below. |
 | `credits` | The One UI credit at the bottom of the sidebar, or at the bottom of the page on a phone. On by default. Only turn it off if you show `<Credits />` somewhere else. |
 | `overlays` | The [toasts](#toast), the [lightbox and the music player](#lightbox-and-music-player), which every page reaches with `toast()` and `openMedia()`. On by default; `false` if your app places them itself. |
+| `text` | The frame's own words, for an app in another language: `{ pages, openMenu, closeMenu, sidebarNames, sidebarIcons }`. |
 | `mediaText` | The words of the lightbox and the player, for an app in another language. |
 | `wallpaper` | What `useWallpaper()` gives you: the wallpaper, and the choice of it in the appearance menu. See [Wallpapers](#wallpapers). |
 | `layout`, `renderPage` | What `useLayout()` gives you, and `(id) => page`: the choice of Classic or Desktop, and the windows. See [Desktop](#desktop). |
@@ -399,6 +407,9 @@ The current page is a white pill with its icon on a tile filled in the accent, t
 |---|---|
 | `title`, `subtitle`, `icon` | The title bar. Leave them out for a plain box. |
 | `actions` | Buttons on the right of the title bar. |
+| `pills` | The card's state (`<Chips>`, a `<StatusBadge>`), on the right before `actions`. A subtitle that is a `<Chips>` row is taken as the pills. |
+| `flush` | No padding round the content, for a toolbar or a table that runs edge to edge. |
+| `fill` | As tall as the box around it, for cards side by side of the same height. |
 | `iconTone` | Colours the icon to show a state, e.g. `"text-red-500"` for failed. `iconSpin` makes it turn. |
 | `glass` | Makes only this card see-through. |
 | `state` | The [status corner](#status-corner): `"ok"`, `"warn"`, `"error"`, `"busy"` or `"stop"`. |
@@ -446,7 +457,7 @@ Use green and grey only for things that run or protect. A reading with a plain "
 <InfoTile label="Customer" value="Mira Holt" mono={false} />
 ```
 
-Values are shown in a typewriter font, which suits codes and numbers. Use `mono={false}` for normal words. `TILE` is the same grey box as a class, for your own content: `<div className={`${TILE} p-3`}>…</div>`.
+Values are shown in a typewriter font, which suits codes and numbers. Use `mono={false}` for normal words. `tone` colours the value, `extra` puts a quieter note after it, `truncate` keeps both on one line. `FactTile` is the same with a glyph in front (`icon`), a status dot on it (`badge`), a small `caption` above the `value`, and a button when it has an `onClick`. `TILE` is the same grey box as a class, for your own content: `<div className={`${TILE} p-3`}>…</div>`.
 
 ### Button
 
@@ -472,7 +483,17 @@ Values are shown in a typewriter font, which suits codes and numbers. Use `mono=
 | `size` | `xs`, `sm` *(default)*, `md`, `lg`. `sm` is right almost everywhere. |
 | `icon` | An icon in front of the text. Add `spin` to make it turn while something is working. |
 | `iconOnly` | Shows only the icon. The text becomes the tooltip and what screen readers say. |
+| `keepLabel` | Keeps the words where buttons show their icon alone by rule (below). |
+| `gap={false}` | No gap of its own, when the children bring theirs. |
 | `disabled` | Greys the button out. |
+
+**Icon alone by rule, not one by one.** Inside `<IconOnly.Provider value={(glyph, name) => …}>` a button whose icon says it all shows only the icon; its name becomes the tooltip. `isPlainAction(glyph, name, tr)` is a ready rule: Refresh with the arrows, Delete with the bin, any Add with the plus, and never a check mark or an arrow on a longer name. `tr` turns the English names into the app's language.
+
+```jsx
+<IconOnly.Provider value={(glyph, name) => isPlainAction(glyph, name, tr)}><App /></IconOnly.Provider>
+```
+
+Buttons in a dialog always keep their words.
 
 ### StatusBadge
 
@@ -487,7 +508,7 @@ Values are shown in a typewriter font, which suits codes and numbers. Use `mono=
 
 ### Segmented
 
-**Choose one view out of a few.** The chosen one is lifted out as a white pill, and a number can follow each choice.
+**Choose one view out of a few.** The chosen one is lifted out as a white pill, a number can follow each choice, and an `icon` can stand before it.
 
 ```jsx
 <Segmented value={filter} onChange={setFilter} items={[
@@ -553,7 +574,7 @@ The tabs have their own narrow column beside the box. The first one starts where
 <ToggleSwitch size="sm" checked={live} onChange={setLive}>Live</ToggleSwitch>
 ```
 
-`label` is read out by screen readers when there is no visible text beside it. Text placed inside is drawn beside the switch and can be clicked too. `size="sm"` is the small one, for a toolbar.
+`label` is read out by screen readers when there is no visible text beside it. Text placed inside is drawn beside the switch and can be clicked too. `size="sm"` is the small one, for a toolbar. `<Toggle checked onChange={(e) => …} />` is the switch alone, a real checkbox underneath, for a label you lay out yourself.
 
 **Switch or checkbox?** A switch turns something on or off. Picking items from a list - who can edit, which files to delete - stays a checkbox.
 
@@ -575,7 +596,7 @@ The tabs have their own narrow column beside the box. The first one starts where
 
 `Slider` is for **any value in a range**. The value stands beside it (`showValue={false}` leaves only the bubble over the knob while it moves); `ends` writes the lowest and highest value under the track's ends. `onInput` fires while dragging, `onChange` when let go.
 
-`StepSlider` is for **one of a few fixed points, in order**: a level, a time. It is drawn as a long switch with a dot for each point. Up to five points, every name stands under the track; with more, or when the names would run into each other at the width there is, only the picked one stands beside it (`names="all"` or `names="value"` decides it yourself). Its track sits on the line of a field beside it.
+`StepSlider` is for **one of a few fixed points, in order**: a level, a time. It is drawn as a long switch with a dot for each point. Up to five points, every name stands under the track; with more, or when the names would run into each other at the width there is, only the picked one stands beside it (`names="all"` or `names="value"` decides it yourself). Its track sits on the line of a field beside it (`--oui-field-h`, 28 px, for an app whose fields are of another height).
 
 **StepSlider or Segmented?** Points that are steps on one scale (low to high, short to long) are a StepSlider. Choices that are simply different (List, Grid) stay a Segmented or a drop-down.
 
@@ -592,7 +613,7 @@ useVisiblePoll(load, 5000, live);
 </PageHeader>
 ```
 
-`every` (seconds) goes into the tooltip; `busy` turns the arrows and holds the button. `label` and `refreshLabel` change the words.
+`every` (seconds) goes into the tooltip; `busy` turns the arrows and holds the button. `label`, `refreshLabel` and `everyLabel` change the words.
 
 ### Form fields
 
@@ -646,7 +667,7 @@ const [start, setStart] = useState('08:30');
 
 ### Modal
 
-**A dialog over the page.** Escape, the ✕ or a click outside closes it.
+**A dialog over the page.** Escape, the ✕ or a click outside closes it. With one dialog over another, Escape closes the top one. On a phone it takes the whole screen.
 
 ![A confirmation dialog](docs/renders/dialog-confirm.png)
 
@@ -665,9 +686,13 @@ const [start, setStart] = useState('08:30');
 
 | Option | Meaning |
 |---|---|
-| `size` | `sm`, `md` *(default)*, `lg`, `xl`. |
+| `size` | `sm`, `md` *(default)*, `lg`, `xl`, or `full` for a log or a console. |
 | `footer` | Your own buttons for the bottom bar, or `false` for no bottom bar. By default it shows a Close button. |
-| `onConfirm`, `confirmLabel`, `confirmVariant`, `confirmIcon` | Turns the bottom bar into Cancel + a confirm button. Both carry an icon beside their word: Cancel an x, the confirm button `confirmIcon` (a check unless you give the action's own, e.g. `trash` for Delete). |
+| `onConfirm`, `confirmLabel`, `confirmVariant`, `confirmIcon` | Turns the bottom bar into Cancel + a confirm button. Both carry an icon beside their word: Cancel an x, the confirm button `confirmIcon` (a check unless you give the action's own, e.g. `trash` for Delete). When `onConfirm` returns a promise the button waits for it, and a second click does nothing. |
+| `confirmDisabled` | The confirm button off, for a form still incomplete. |
+| `headerExtra`, `hideClose` | Controls beside the title; no ✕, for a header with a Cancel of its own. |
+| `scrollBody={false}` | For content that manages its own height. |
+| `cancelLabel`, `closeLabel`, `successLabel` | The words, for an app in another language. |
 
 A long dialog scrolls inside. When it holds a list that scrolls by itself (`overflow-y-auto`), such as files to pick from, the dialog grows to fit and only the list scrolls, so there is never one scrollbar beside another.
 
@@ -688,7 +713,7 @@ toast('Saved.');                     // with a green tick
 toast('4 files synced.', 'info');    // a neutral note, in the highlight colour
 ```
 
-`AppShell` already shows them; an app with its own frame puts `<Toaster />` in once. **Errors are not toasts:** one that vanishes is easily missed, so an error stays on the page beside what failed, as a `<Notice tone="error">`. `useNotice()` does both for a form: a confirmation becomes a toast, an error `{ ok: false, text }` is kept for the page to show.
+`AppShell` already shows them; an app with its own frame puts `<Toaster />` in once. `<Toaster position="top" top>` shows them at the top middle and above a modal `<dialog>` too; `setToastTimes({ ms, max })` says how long one stays and how many show. `<ToastProgress icon title detail pct />` as a child is something under way, with its bar. **Errors are not toasts:** one that vanishes is easily missed, so an error stays on the page beside what failed, as a `<Notice tone="error">`. `useNotice()` does both for a form: a confirmation becomes a toast, an error `{ ok: false, text }` is kept for the page to show.
 
 ```jsx
 const [error, setNotice] = useNotice();
@@ -770,7 +795,16 @@ const [menu, setMenu] = useState(null);
 <ContextMenu menu={menu} onClose={() => setMenu(null)} />
 ```
 
-An item is `{ label, onClick, icon, danger, disabled, title }`, or `'separator'` for a line between groups. Picking one closes the menu before its action runs, so a dialog it opens is not drawn under the menu. Leave an item out with `canEdit && { … }`: empty entries are skipped.
+An item is `{ label, onClick, icon, danger, disabled, title }`, or `'separator'` for a line between groups. Picking one closes the menu before its action runs, so a dialog it opens is not drawn under the menu. Leave an item out with `canEdit && { … }`: empty entries are skipped. Opened from the keyboard the first item is marked, and Escape gives the focus back.
+
+**For a list of rows** one menu does for all, on a right-click and on a long press:
+
+```jsx
+const { onContextMenu, onLongPress, contextMenu } = useContextMenu();
+
+<tr onContextMenu={onContextMenu(() => itemsOf(row))} {...onLongPress(() => itemsOf(row))}>…</tr>
+{contextMenu}
+```
 
 - **A second menu:** `{ label: 'Move to', icon: 'swap', items: [ … ] }` opens beside the entry on hover, a click or →, and ← goes back. It flips to the left near the right edge.
 - **A ticked entry:** `checked: true` or `false` shows a tick in the icon column while it is on.
@@ -844,7 +878,7 @@ An item is `{ name, url, kind, download }`, where `kind` is `image`, `video` or 
 <Ring label="Cores given" pct={148} tone="text-blue-500" sub="of 16" size={64} />
 ```
 
-`tone` replaces the warning colours where a high figure is normal. Above 100 the ring is full and the figure says how far. `value` replaces the text inside.
+`tone` replaces the warning colours where a high figure is normal. Above 100 the ring is full and the figure says how far. `value` replaces the text inside, `format` writes the figure in the app's language.
 
 ![Chips and rings](docs/renders/components-amber.png)
 
@@ -910,11 +944,12 @@ import 'one-ui/columns.css';
 - `GroupedList` - views as groups of rows (`{ label?, items: [{ id, label, sub?, status?, icon?, glyph?, hue? }] }`) with a short status on the right; as the sections column pass `next="list"`.
 - `ItemList` - things that run: an "All" row first, each thing with its state `dot` (`run`, `pause`, `error`, `busy`, `stop`), a line of what it has (`sub`) and its rings (`end`, e.g. `<UsageRings running cpu mem />`: while it runs always both, CPU left and RAM right; a value not measured yet or never reported is an empty grey ring, `cpuNote` / `memNote` saying why in the tooltip, so nothing jumps when it comes; `variant="card"` for a thing's card, the name and figure beside each ring and a dash while not known, `format` for the figure in the app's locale), a filter once the list is long, other views below.
 - `GlyphTile`, `HUES` - a glyph on a neutral tile in one of six muted hues (`blue green red amber violet gray`); the selected row's tile is filled in the row's hue (the accent where the row has none), the glyph in a contrasting colour.
+- `ColumnContent` - for a page that knows its list itself: it hands the list out from inside, and whoever holds the page puts it where the list goes. In a window of the [desktop](#desktop) it stands on the left inside the window without any more to do (names, glyphs alone or one level at a time, by the window's width). An app with a frame of its own holds it with `createColumnSlot()`, `<ColumnHost.Provider value={{ slot }}>` and `<ColumnSlot slot={slot} />`.
 - `DetailTop` (a thing's views as tabs first, the page's controls at the end), `ActionRow` (its actions in one row that never wraps; show the glyphs alone when `useColumns().narrow`).
 - The selected row (the navigation mark, the same in the sections, the lists, the tablet rail and the phone's drill-down): a step deeper than the ground and its glyph tile filled; no bar and no edge, so edges and corners always mean a status. A row without a glyph gets the step alone.
 - `stateEdge(state)` - the status corner of a card. Only for the state of things that run or matter, and for attention (`warn`, `error`, `busy`) anywhere; never green or grey on a plain on/off setting.
 
-`npm test` checks the layout in headless Chrome (`test/columns.test.mjs`), and the page builder's column elements, from the palette to the file it writes at 1700, 900 and 393 px (`test/builder.test.mjs`, after `npm run build`).
+`npm test` checks the layout in headless Chrome (`test/columns.test.mjs`), the controls and the desktop (`test/components.test.mjs`), and the page builder's column elements, from the palette to the file it writes at 1700, 900 and 393 px (`test/builder.test.mjs`, after `npm run build`).
 
 ### Tables
 
@@ -931,7 +966,7 @@ import 'one-ui/columns.css';
 
 ![All icons](docs/renders/icons.png)
 
-There are 117 line icons, all drawn the same way so they sit well together and take the colour of whatever they are in. Use them by name:
+There are 120 line icons, all drawn the same way so they sit well together and take the colour of whatever they are in. Use them by name:
 
 ```jsx
 <Icon icon="refresh" />                        // 16 px, in the text colour
@@ -941,7 +976,7 @@ There are 117 line icons, all drawn the same way so they sit well together and t
 <IconLabel icon="download">Download</IconLabel>   // icon + text with the right gap
 ```
 
-The names are shown in the picture above and on the demo's **Icons** page. Every component's `icon` option takes the same names.
+An app adds its own, or redraws one, with `Object.assign(ICONS, { … })` before it renders; every component then uses its drawings. The names are shown in the picture above and on the demo's **Icons** page. Every component's `icon` option takes the same names.
 
 ### Credits
 
@@ -1084,7 +1119,9 @@ The file carries the One UI credit at the foot of its page list, as the [NOTICE]
 
 ```
 src/                  The preset (Preact + Tailwind)
-  one-ui.css            colours, dark mode, glass, tables, scrollbars
+  one-ui.css            colours, dark mode, scrollbars, and the parts in css/
+  css/                  surfaces (glass), controls, tables, desktop: each also on its own
+  columns.jsx, .css     the columns layout
   theme.js              the five colours and the light/dark/glass switches
   useTheme.js           all of the above for a Preact app, remembered
   useVisiblePoll.js     poll only while the page is on screen
@@ -1100,7 +1137,7 @@ src/                  The preset (Preact + Tailwind)
                         AutoRefresh, Segmented, Modal, Toaster, CopyField, TimePicker,
                         Feedback (Loading, Empty, Notice, ProgressBar), ContextMenu
                         (and MenuButton), MediaViewer, MiniPlayer, StatsWidget,
-                        RestartScreen, AccountMenu, Credits
+                        RestartScreen, AccountMenu, Clock, TopBar, Credits
   components/desktop/   Desktop, Window, Taskbar
   index.js              everything, from one place: import { Card } from 'one-ui'
 plain/                The plain version

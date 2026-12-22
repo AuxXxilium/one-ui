@@ -1,6 +1,7 @@
 import { h } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { Icon } from '../../icons';
+import { WindowColumns } from '../../columns';
 import { InWindow } from './context';
 
 // One window of the desktop: a page of the app - what the sidebar opens in the
@@ -83,18 +84,41 @@ const HANDLES = [
 const Window = ({
   win, app, z, focused, area, areaRef, text,
   onFocus, onChange, onClose, onMinimize, onToggleMax, onSnapPreview, onBusy, onHelp, onTitleMenu,
-  children,
+  glyph, children,
 }) => {
   const drag = useRef(null);
   const pageRef = useRef(null);
+  const frameRef = useRef(null);
+  const raf = useRef(0);
   const rect = rectOf(win, area);
+
+  // While a window is moved or resized, the frame is placed straight on its
+  // element, once per frame, and the desktop's state learns the result when
+  // the button is let go. Through the state, every pointer move drew every
+  // open window's page again (from Ignis: half a processor core for a drag).
+  // Preact compares its own last values, not the element's, so a redraw in
+  // between (the snap preview, onBusy) leaves the frame where the drag put it.
+  const placeSoon = (d) => {
+    if (raf.current) return;
+    raf.current = requestAnimationFrame(() => {
+      raf.current = 0;
+      const el = frameRef.current;
+      if (!el || !d.next) return;
+      el.style.left = `${d.next.x}px`;
+      el.style.top = `${d.next.y}px`;
+      el.style.width = `${d.next.w}px`;
+      el.style.height = `${d.next.h}px`;
+    });
+  };
+  const placeNow = () => { if (raf.current) { cancelAnimationFrame(raf.current); raf.current = 0; } };
+  useEffect(() => placeNow, []);
 
   // The wheel over the frame - its title bar, an edge - scrolls its page, so
   // the wheel always moves the window under the pointer. Over the page itself
   // the browser already scrolls what is under the pointer.
   const onFrameWheel = (e) => {
     const page = pageRef.current;
-    if (!page || e.ctrlKey || page.contains(e.target)) return;
+    if (!page || e.ctrlKey || page.contains(e.target) || (e.target.closest && e.target.closest('.oui-wcol'))) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? page.clientHeight : 1;
     page.scrollBy({ top: e.deltaY * unit, left: e.deltaX * unit });
     e.preventDefault();
@@ -140,6 +164,7 @@ const Window = ({
     const p = local(e);
     const dx = p.x - d.start.x;
     const dy = p.y - d.start.y;
+    let first = false;
     if (!d.moved) {
       // A few pixels before it counts, so a click on the title bar - or the
       // first half of a double-click - does not unsnap a window.
@@ -152,21 +177,27 @@ const Window = ({
         const frac = (d.start.x - d.rect.x) / d.rect.w;
         d.rect = { x: Math.round(d.start.x - frac * win.w), y: 0, w: win.w, h: win.h };
         d.snapped = false;
+        first = true;
       }
     }
     const next = clampRect({ ...d.rect, x: d.rect.x + dx, y: d.rect.y + dy }, area);
     const snap = snapAt(p);
     if (snap !== d.snap) { d.snap = snap; onSnapPreview(snap); }
-    onChange({ x: next.x, y: next.y, w: next.w, h: next.h, snap: undefined });
+    d.next = { x: next.x, y: next.y, w: next.w, h: next.h };
+    // Out of a snap once through the state, so its corners and resize handles
+    // come back as the drag starts; then straight on the frame.
+    if (first) onChange({ ...d.next, snap: undefined });
+    else placeSoon(d);
   };
 
   const onTitleUp = () => {
     const d = drag.current;
     drag.current = null;
     if (!d || !d.moved) return;
+    placeNow();
     onBusy(false);
     onSnapPreview(null);
-    if (d.snap) onChange({ snap: d.snap });
+    if (d.next || d.snap) onChange({ ...(d.next || {}), snap: d.snap || undefined });
   };
 
   // --- resizing, by the edges
@@ -199,13 +230,17 @@ const Window = ({
       y = d.rect.y + d.rect.h - h;
       if (y < 0) { h += y; y = 0; }
     }
-    onChange({ x, y, w, h, snap: undefined });
+    d.next = { x, y, w, h };
+    placeSoon(d);
   };
 
   const onHandleUp = () => {
-    if (!drag.current) return;
+    const d = drag.current;
+    if (!d) return;
     drag.current = null;
+    placeNow();
     onBusy(false);
+    if (d.next) onChange({ ...d.next, snap: undefined });
   };
 
   // A maximised window loses its rounding, where it meets the desktop's edges.
@@ -213,6 +248,7 @@ const Window = ({
 
   return (
     <section
+      ref={frameRef}
       data-win={win.id}
       role="dialog"
       aria-label={app.label}
@@ -243,7 +279,7 @@ const Window = ({
       >
         <div className={`flex items-center gap-2 min-w-0 ${focused ? '' : 'opacity-60'}`}>
           <span className="w-6 h-6 shrink-0 rounded-lg bg-linear-to-br from-blue-400 to-blue-600 text-on-accent flex items-center justify-center">
-            <Icon icon={app.icon} size={14} />
+            {glyph(app, 14)}
           </span>
           <span className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{app.label}</span>
         </div>
@@ -265,11 +301,12 @@ const Window = ({
 
       {/* The page, scrolling on its own. oui-win-page makes it the container
           sm: md: lg: xl: measure inside a window (one-ui.css), so a narrow
-          window lays its page out narrow. overscroll-contain: at its top or
-          bottom the wheel stops here rather than passing to the desktop. */}
-      <div ref={pageRef} className="oui-win-page flex-1 min-h-0 overflow-auto overscroll-contain px-4 sm:px-5 pb-5 pt-1">
+          window lays its page out narrow. At its top or bottom the wheel
+          stops here rather than passing to the desktop. A page that hands
+          out its list (ColumnContent) has it on the left inside the window. */}
+      <WindowColumns width={rect.w} page={{ id: app.id, label: app.label }} pageRef={pageRef} pageClass="scrollbar-thin px-4 sm:px-5 pb-5 pt-1">
         <InWindow.Provider value={true}>{children}</InWindow.Provider>
-      </div>
+      </WindowColumns>
 
       {!square && HANDLES.map(([dir, cls]) => (
         <div

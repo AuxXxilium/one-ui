@@ -1,0 +1,138 @@
+// Checks the controls (buttons that are their glyph alone, dialogs over
+// dialogs, menus, switches, toasts) and the desktop with a list inside its
+// windows, in headless Chrome.
+//   npm test                       (CHROME_PATH to choose the browser)
+import * as esbuild from 'esbuild';
+import puppeteer from 'puppeteer-core';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const pw = join(homedir(), '.cache/ms-playwright');
+const pwChrome = existsSync(pw) ? readdirSync(pw).filter((d) => /^chromium-\d+$/.test(d))
+  .map((d) => join(pw, d, 'chrome-linux64/chrome')).find((p) => existsSync(p)) : null;
+const candidates = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  pwChrome,
+];
+const executablePath = candidates.find((p) => p && existsSync(p));
+if (!executablePath) { console.error('No Chrome found. Set CHROME_PATH.'); process.exit(1); }
+
+const dir = resolve('test/.out');
+mkdirSync(dir, { recursive: true });
+await esbuild.build({
+  entryPoints: ['test/components-fixture.jsx'], bundle: true, outfile: join(dir, 'components.js'), format: 'iife',
+  jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment', target: ['es2020'], logLevel: 'warning',
+  loader: { '.js': 'jsx' },
+});
+writeFileSync(join(dir, 'components.html'), `<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="${pathToFileURL(resolve('demo/demo.css')).href}">
+<link rel="stylesheet" href="${pathToFileURL(resolve('src/columns.css')).href}">
+</head><body><div id="app"></div><script src="components.js"></script></body></html>`);
+const url = (qs) => `${pathToFileURL(join(dir, 'components.html')).href}?${qs}`;
+
+let failed = 0;
+const ok = (cond, what) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${what}`); if (!cond) failed += 1; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const browser = await puppeteer.launch({ executablePath, headless: 'new', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewport({ width: 1300, height: 800 });
+  await page.goto(url('view=controls'));
+  const text = (sel) => page.$eval(sel, (e) => e.textContent.trim());
+  const count = (sel) => page.$$eval(sel, (e) => e.length);
+
+  // Buttons
+  ok(await text('#b-refresh') === '' && await page.$eval('#b-refresh', (e) => e.title === 'Neu laden' && e.getAttribute('aria-label') === 'Neu laden'), 'IconOnly rule: a plain action in the app\'s language shows its glyph, named');
+  ok(await text('#b-check') !== '' && await text('#b-save') !== '', 'IconOnly rule: other names and other glyphs keep their words');
+  ok(await text('#b-keep') === 'Neu laden', 'keepLabel keeps the words');
+  ok(await text('#b-plain') === 'Refresh', 'without the rule every button keeps its words');
+  ok(await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return r('#b-square').height === r('#b-plain').height && r('#b-square').width === r('#b-square').height; }), 'a glyph alone is square and as tall as a button with words');
+
+  // Switches
+  await page.click('#lab');
+  ok(await text('#on') === 'true', 'a switch in a label is toggled by the label');
+  await page.click('input[aria-label="switch"]');
+  ok(await text('#on') === 'false', 'ToggleSwitch hands over the new value');
+  ok(await page.$eval('#steps .oui-slider-input', (e) => e.getBoundingClientRect().height) === 54, 'StepSlider follows --oui-field-h');
+  ok(await page.$eval('#card', (e) => !e.querySelector('p') && e.querySelector('.oui-card-head').textContent.includes('3 up')), 'a Chips subtitle is taken as the card\'s pills');
+
+  // Menus
+  await page.click('#clip button');
+  ok(await page.$eval('[role="menu"]', (e) => getComputedStyle(e).position === 'fixed' && e.getAttribute('aria-label') === 'Mehr' && document.activeElement === e), 'the "..." menu is fixed to the window; opened with the pointer no entry is marked');
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+  ok(await page.evaluate(() => document.activeElement.textContent) === 'Two', 'arrow keys move in it');
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowRight'); await wait(50);
+  ok(await page.evaluate(() => document.activeElement.textContent) === 'Deep', 'Right opens the second menu');
+  await page.keyboard.press('Enter'); await wait(50);
+  ok(await page.evaluate(() => window.LOG.join()) === 'deep' && await count('[role="menu"]') === 0, 'Enter picks and closes');
+  await page.focus('#clip button'); await page.keyboard.press('Enter'); await wait(50);
+  ok(await page.evaluate(() => document.activeElement.textContent) === 'One', 'opened from the keyboard the first entry is marked');
+  await page.keyboard.press('Escape'); await wait(50);
+  ok(await page.evaluate(() => document.activeElement.title) === 'Mehr', 'Escape gives the focus back');
+  await page.click('#row', { button: 'right' });
+  ok(await page.$eval('[role="menu"]', (e) => e.getAttribute('aria-label')) === 'Aktionen', 'useContextMenu opens the same items, its label the app\'s');
+  await page.keyboard.press('Escape');
+
+  // Dialogs
+  await page.click('#open'); await wait(50);
+  ok(await page.$$eval('[data-modal] button', (e) => e.map((b) => b.textContent.trim() || b.getAttribute('aria-label')).join()) === 'Zu,Neu laden,Abbrechen,Los', 'a dialog\'s words are the app\'s');
+  await page.click('#in'); await wait(50);
+  await page.keyboard.press('Escape'); await wait(50);
+  ok(await count('[data-modal]') === 1 && await page.evaluate(() => document.body.style.overflow) === 'hidden', 'Escape closes the dialog on top only; the page stays held');
+  const los = () => page.evaluate(() => [...document.querySelectorAll('[data-modal] button')].find((b) => b.textContent.includes('Los')).click());
+  await los(); await los();
+  ok(await page.evaluate(() => window.LOG.filter((x) => x === 'confirm').length) === 1, 'confirm cannot be pressed twice while it is under way');
+  await page.keyboard.press('Escape');
+  ok(await count('[data-modal]') === 1, 'nor does Escape close it then');
+  await page.evaluate(() => window.settle()); await wait(50);
+  await page.keyboard.press('Escape'); await wait(50);
+  ok(await count('[data-modal]') === 0 && await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'closed, the page scrolls again');
+
+  // Toasts
+  await page.click('#toast'); await wait(300);
+  ok(await page.$eval('[role="status"]', (e) => e.matches(':popover-open') && e.getBoundingClientRect().top < 20 && e.querySelectorAll('button').length === 2), 'toasts at the top, in the top layer');
+
+  // Desktop
+  await page.goto(url('view=desktop')); await wait(100);
+  const W = '[data-win="sys"]';
+  const size = () => page.$eval(`${W} .oui-wcols`, (e) => `${e.dataset.size} ${e.dataset.list} ${e.dataset.view}`);
+  ok(await size() === 'wide 1 all', 'a page\'s list stands inside its window');
+  ok(await page.$eval('[data-win="plain"] .oui-wcols', (e) => e.dataset.list === '0' && getComputedStyle(e.querySelector('.oui-wcol')).display === 'none'), 'a page without a list has the window to itself');
+  ok(await page.$eval(`${W} .oui-wcol .oui-col-group`, (e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'its rows are on the window\'s ground');
+  await page.click(`${W} .oui-wcol .oui-col-row:nth-child(2)`); await wait(50);
+  ok(await text(`${W} .shown`) === 'b' && await text(`${W} .is-selected`) === 'Second', 'a row picked there switches the page');
+  // drag the right edge: narrower, one level at a time
+  const box = await page.$eval(W, (e) => { const r = e.getBoundingClientRect(); return { x: r.right - 2, y: r.top + 200 }; });
+  const drag = async (dx) => { await page.mouse.move(box.x, box.y); await page.mouse.down(); await page.mouse.move(box.x + dx, box.y, { steps: 6 }); await page.mouse.up(); await wait(100); box.x += dx; };
+  await drag(-200); ok(await size() === 'rail 1 all', 'narrower: the glyphs alone');
+  await drag(-220); ok(await size() === 'drill 1 list', 'narrow: one level at a time');
+  await page.click(`${W} .oui-wcol .oui-col-row`); await wait(50);
+  ok(await size() === 'drill 1 main' && await text(`${W} .oui-back-btn`) === 'System', 'a row opens the page, its back button names the window');
+  await page.click(`${W} .oui-back-btn`); await wait(400);
+  ok(await size() === 'drill 1 list', 'and back');
+  ok(await page.evaluate(() => window.STORED.own === 'kept' && window.STORED.wins.find((w) => w.id === 'sys').w === 480), 'the app\'s own store gets the new size and keeps what else it holds');
+  await page.click(`${W} > header`, { button: 'right', offset: { x: 150, y: 10 } }); await wait(50);
+  ok(await page.$$eval('[role="menuitem"]', (e) => e.map((b) => b.textContent).join().includes('Stop System')), 'the app\'s own entries in a window\'s menu');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.PUSH({ names: { plain: 'Renamed' } })); await wait(50);
+  ok(await page.evaluate(() => document.body.textContent.includes('Renamed')), 'a change from elsewhere arrives');
+  await page.click('header button[aria-haspopup]'); await wait(50);
+  ok(await page.evaluate(() => document.querySelector('.oui-bar').textContent.includes('Rechner')), 'the launcher names a section in the app\'s language');
+  await page.keyboard.press('Escape');
+  await page.click('.oui-bar .tabular-nums'); await wait(50);
+  ok(await page.evaluate(() => { const g = document.querySelector('.oui-bar .grid-cols-7'); return g && g.firstElementChild.textContent.startsWith('Mo') && g.querySelectorAll('button').length >= 28; }), 'the clock\'s month starts on Monday, its days can be picked');
+  ok(await count('#notice') === 1 && errors.length === 0, `no page errors${errors.length ? `: ${errors.join('; ')}` : ''}`);
+} finally {
+  await browser.close();
+}
+if (failed) { console.error(`${failed} failed`); process.exit(1); }
+console.log('all passed');
