@@ -6,7 +6,8 @@ import {
 import { applyAccent, applyDark } from '../src/theme';
 
 // The columns layout with made-up machines, for test/columns.test.mjs:
-// ?side=1 adds the sections column, ?dark=1 the dark look.
+// ?side=1 adds the sections column, ?named=1 says the app's header names
+// the list, ?dark=1 the dark look.
 const q = new URLSearchParams(location.search);
 applyAccent('blue');
 applyDark(q.get('dark') === '1');
@@ -41,6 +42,7 @@ const MachineList = ({ view, sel, setView, setSel }) => {
   return (
     <ItemList
       title="Arc VMM"
+      head={<button type="button" id="newvm" title="New machine" aria-label="New machine" style="width:28px;height:28px">+</button>}
       all={{ label: 'All machines', icon: 'server', count: String(VMS.length), selected: view === 'machines' && !sel, onPick: () => { setView('machines'); setSel(''); } }}
       rows={VMS.map((v) => ({ ...v, end: v.cpu != null ? <UsageRings cpu={v.cpu} mem={v.mem} /> : null }))}
       selected={view === 'machines' ? sel : ''}
@@ -72,7 +74,7 @@ const App = () => {
   const vm = VMS.find((v) => v.id === sel);
   return (
     <div style="height:100vh;display:flex">
-      <ColumnsShell side={side} list={list} sideTitle="Apps" listTitle="Arc VMM">
+      <ColumnsShell side={side} list={list} sideTitle="Apps" listTitle="Arc VMM" named={q.get('named') === '1'}>
         <div id="content">{vm ? <Detail vm={vm} /> : <h1 id="page">{view}</h1>}</div>
       </ColumnsShell>
     </div>

@@ -65,6 +65,14 @@ try {
   if (shots) await page.screenshot({ path: join(shots, 'wide-light.png') });
 
   // Three columns; a tablet: the sections as glyphs alone.
+  // An app whose header names the list (ColumnsShell named): no title over it while wide.
+  await page.goto(url('side=0&named=1'));
+  ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return getComputedStyle(t).display === 'none' && nav.getAttribute('aria-label') === 'Arc VMM'; }), 'named, wide: no title over the list, its aria-label stays');
+  ok(await page.$eval('.oui-cols-list', (e) => { const b = e.querySelector('#newvm').getBoundingClientRect(); const f = e.querySelector('.oui-col-search').getBoundingClientRect(); return Math.abs((b.top + b.height / 2) - (f.top + f.height / 2)) < 5 && b.left >= f.right; }), 'named, wide: the + beside the filter, on its line');
+  await page.setViewport({ width: 390, height: 800 });
+  await page.goto(url('side=0&named=1'));
+  ok(await page.$eval('.oui-cols-list .oui-col-title', (e) => getComputedStyle(e).display !== 'none'), 'named, narrow: the list keeps its title');
+  await page.setViewport({ width: 1400, height: 800 });
   await page.goto(url('side=1'));
   ok(await shown(page, '.oui-cols-side') && !(await page.$('.oui-cols-side.is-rail')), 'wide, three columns: sections with names');
   ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return (!t || getComputedStyle(t).display === 'none') && (!nav || !!nav.getAttribute('aria-label')); }), 'wide, three columns: no title over the list (the section names it), its aria-label stays');

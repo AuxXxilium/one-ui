@@ -67,10 +67,12 @@ const useWidth = (ref) => {
 // on: 'list' (default) or 'main'. `sideTitle` / `listTitle` name the levels
 // on the back buttons. `history`: each level drilled into is an entry in the
 // browser's history, so Back goes up a level (off for a page that keeps its
-// own history).
+// own history). `named`: the app's own header (or the window's title bar)
+// already names the list, so the list shows no title of its own while the
+// shell is wide, as beside a sections column with names (columns.css).
 export const ColumnsShell = ({
   side, list, children, narrowBelow = 768, railBelow = 1100, rail: railChosen = false,
-  start = 'list', sideTitle = '', listTitle = '', history = true, className = '', mainRef, mainClass = '',
+  start = 'list', sideTitle = '', listTitle = '', history = true, className = '', mainRef, mainClass = '', named = false,
 }) => {
   const ref = useRef(null);
   const width = useWidth(ref);
@@ -170,6 +172,7 @@ export const ColumnsShell = ({
         ref={ref}
         className={`oui-cols ${className}`}
         data-narrow={narrow ? '1' : '0'}
+        data-named={named ? '1' : undefined}
         data-view={shown || 'all'}
         data-list={list ? '1' : '0'}
       >

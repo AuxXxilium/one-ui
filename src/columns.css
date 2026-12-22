@@ -122,15 +122,16 @@
    2026-12-22; the list's aria-label still does for a screen reader). The
    first row starts at the top, level with the content; the list's head
    actions ("+") sit on the filter's line at its right, or at the right end
-   of the first row's line, clear of its count. With no sections column, on
-   the icon rail and on a phone the title stays: nothing else names it. */
-.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list .oui-cols-list-body { position: relative; }
-.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list .oui-col-title { display: none; }
-.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list .oui-col-head { position: absolute; top: .25rem; right: .375rem; z-index: 1; padding: 0; }
-.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list .oui-col-head:not(:has(.oui-col-head-end)) { display: none; }
-.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list .oui-col-head:not(:has(+ .oui-col-search)) { top: .4rem; }
-.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list .oui-col-head:has(.oui-col-head-end) + .oui-col-search { margin-right: 2.5rem; }
-.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list .oui-col-head:has(.oui-col-head-end) + [role="navigation"] > .oui-col-group:first-child > .oui-col-row:first-child { padding-right: 2.75rem; }
+   of the first row's line, clear of its count. The same for an app whose
+   own header names the list (ColumnsShell named, data-named="1"). Else,
+   on the icon rail and on a phone the title stays: nothing else names it. */
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-cols-list-body { position: relative; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-title { display: none; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head { position: absolute; top: .25rem; right: .375rem; z-index: 1; padding: 0; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:not(:has(.oui-col-head-end)) { display: none; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:not(:has(+ .oui-col-search)) { top: .4rem; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:has(.oui-col-head-end) + .oui-col-search { margin-right: 2.5rem; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:has(.oui-col-head-end) + [role="navigation"] > .oui-col-group:first-child > .oui-col-row:first-child { padding-right: 2.75rem; }
 
 /* Groups: inset, a divider between rows. */
 .oui-col-group { border-radius: .8rem; background: rgb(0 0 0 / .035); overflow: hidden; }
