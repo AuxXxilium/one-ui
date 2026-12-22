@@ -2751,8 +2751,8 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 }
 .oui-col-row.is-selected .oui-glyph-tile { background: var(--nav-mark); color: #fff; }
 .oui-col-row.is-selected:not([class*="oui-hue-"]) .oui-glyph-tile { color: rgb(var(--accent-on)); }
-/* On the tablet rail the filled tile alone shows it. */
-.oui-cols-side.is-rail .oui-col-row.is-selected, .dark .oui-cols-side.is-rail .oui-col-row.is-selected { background: transparent; }
+/* On the tablet rail the row shrinks to its tile, the step around it. */
+.oui-cols-side.is-rail .oui-col-row { width: auto; }
 .oui-col-row.is-selected .oui-col-label { font-weight: 600; }
 .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-700)); }
 .dark .oui-col-row.is-selected .oui-col-status { color: rgb(var(--accent-300)); }
@@ -2763,6 +2763,11 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 .oui-col-group + .oui-col-group, .oui-col-group + .oui-col-caption { margin-top: .75rem; }
 .oui-col-group > .oui-col-row { border-radius: 0; padding: .5rem .65rem; }
 .oui-col-group > .oui-col-row.is-selected { border-radius: .6rem; }
+/* A row with a status corner keeps its rounding, selected or not and on a
+   phone too, so the corner line follows it (the ::after inherits it). */
+.oui-col-group > .oui-col-row.oui-state-edge,
+.oui-cols[data-narrow="1"] .oui-col-group > .oui-col-row.oui-state-edge,
+.oui-cols[data-narrow="1"] .oui-cols-side .oui-col-group > .oui-col-row.oui-state-edge { border-radius: .6rem; }
 .oui-col-group > .oui-col-row + .oui-col-row { border-top: 1px solid rgb(0 0 0 / .06); }
 .dark .oui-col-group > .oui-col-row + .oui-col-row { border-top-color: rgb(255 255 255 / .06); }
 .oui-col-caption { padding: .25rem .6rem .3rem; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #71717a; }
