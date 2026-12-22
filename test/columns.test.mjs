@@ -55,6 +55,7 @@ try {
   await page.goto(url('side=0'));
   ok(await shown(page, '.oui-cols-list') && await shown(page, '.oui-cols-main'), 'wide: list and content side by side');
   ok(!(await page.$('.oui-cols-side')), 'wide, two columns: no sections column');
+  ok(await page.$eval('.oui-cols-list .oui-col-title', (e) => getComputedStyle(e).display !== 'none'), 'wide, two columns: the list keeps its title');
   ok((await page.$$('.oui-dot')).length === 4, 'machine rows carry a state dot each');
   ok((await page.$$('.oui-ring')).length === 2, 'the running machine has two rings');
   ok(await page.$eval('.oui-col-row.is-selected .oui-col-label', (e) => e.textContent) === 'All machines', '"All" selected first');
@@ -66,10 +67,12 @@ try {
   // Three columns; a tablet: the sections as glyphs alone.
   await page.goto(url('side=1'));
   ok(await shown(page, '.oui-cols-side') && !(await page.$('.oui-cols-side.is-rail')), 'wide, three columns: sections with names');
+  ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return (!t || getComputedStyle(t).display === 'none') && (!nav || !!nav.getAttribute('aria-label')); }), 'wide, three columns: no title over the list (the section names it), its aria-label stays');
   await page.setViewport({ width: 960, height: 800 });
   await new Promise((r) => setTimeout(r, 150));
   ok(!!(await page.$('.oui-cols-side.is-rail')), 'tablet: the sections as glyphs alone');
   ok(await shown(page, '.oui-cols-list'), 'tablet: the list stays');
+  ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); return !t || getComputedStyle(t).display !== 'none'; }), 'tablet: the list keeps its title beside the rail');
   if (shots) await page.screenshot({ path: join(shots, 'tablet-rail.png') });
 
   // Narrow: drill-down.
