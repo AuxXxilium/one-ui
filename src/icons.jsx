@@ -142,6 +142,27 @@ export const ICONS = {
   about: <Fragment><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></Fragment>,
   docs: <Fragment><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></Fragment>,
   globe: <Fragment><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></Fragment>,
+
+  // What an app or extension names itself with (Ignis's extensions, their
+  // manifests' "icon").
+  shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
+  shieldCheck: <Fragment><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></Fragment>,
+  sparkles: <Fragment><path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z" /><path d="M19 3v4M17 5h4" /><path d="M19 17v4M17 19h4" /></Fragment>,
+  smartphone: <Fragment><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></Fragment>,
+  chat: <Fragment><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" /></Fragment>,
+  fileText: <Fragment><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h6" /></Fragment>,
+  filePen: <Fragment><path d="M12 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v3" /><path d="M14 3v5h5" /><path d="M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16 21.4l-3.5.9.9-3.5z" /></Fragment>,
+  gamepad: <Fragment><path d="M6 11h4" /><path d="M8 9v4" /><path d="M15 12h.01" /><path d="M18 10h.01" /><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59l-.9 7.27A2.5 2.5 0 0 0 4.28 18.7c.9.1 1.75-.36 2.2-1.13L8 15h8l1.52 2.57c.45.77 1.3 1.23 2.2 1.13a2.5 2.5 0 0 0 2.48-2.84l-.9-7.27A4 4 0 0 0 17.32 5z" /></Fragment>,
+  git: <Fragment><circle cx="6" cy="6" r="2.5" /><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="8" r="2.5" /><path d="M6 8.5v7" /><path d="M18 10.5c0 4-4 4-9.6 6.3" /></Fragment>,
+  radio: <Fragment><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4" /><path d="M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2" /></Fragment>,
+  remoteDesktop: <Fragment><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /><path d="M8 10.5h7M12.5 8l2.5 2.5-2.5 2.5" /></Fragment>,
+  folderShare: <Fragment><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z" /><path d="M12 15v3" /><circle cx="12" cy="20" r="2" /><path d="M3 20h7M14 20h7" /></Fragment>,
+  sync: <Fragment><path d="M20 12a8 8 0 0 0-14.3-4.9L4 9" /><path d="M4 4v5h5" /><path d="M4 12a8 8 0 0 0 14.3 4.9L20 15" /><path d="M20 20v-5h-5" /></Fragment>,
+  tv: <Fragment><rect x="2" y="7" width="20" height="13" rx="2" /><path d="M17 2l-5 5-5-5" /></Fragment>,
+  battery: <Fragment><rect x="2" y="7" width="17" height="10" rx="2" /><path d="M22 11v2" /><path d="M6 11v2M10 11v2" /></Fragment>,
+  eye: <Fragment><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Fragment>,
+  mail: <Fragment><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></Fragment>,
+  wifi: <Fragment><path d="M2 8.8a15 15 0 0 1 20 0" /><path d="M5 12.3a10 10 0 0 1 14 0" /><path d="M8.5 15.8a5 5 0 0 1 7 0" /><circle cx="12" cy="19" r="1" /></Fragment>,
 };
 
 // One icon. `icon` is a name from ICONS or a glyph of its own. aria-hidden
