@@ -868,6 +868,18 @@ An item is `{ name, url, kind, download }`, where `kind` is `image`, `video` or 
 
 `joined` puts the figures of one thing in one pill, divided by thin lines; separate things stay separate pills. An item takes `status` (like StatusBadge), `icon` (`flip` turns it over), `mono` for a code, `tone` for a colour of its own that is not a status, and `title`. `small` is the size for a box's title line.
 
+### Fold
+
+**A group of a list, folded away until it is wanted**: what most visits do not come for. Its caption is the button and says how many it holds; `badges` (items like Chips') stay in sight while it is closed, so nothing that needs someone is hidden by folding.
+
+```jsx
+<Fold title="Runtimes" count={5} store="my-app-runtimes" badges={[updates > 0 && { label: `${updates} updates`, status: 'warning' }]}>
+  {rows}
+</Fold>
+```
+
+`store` remembers open or closed in the browser, `defaultOpen` is what a first visit gets, and `forceOpen` shows it open without changing that: a search with a hit inside.
+
 ### Ring
 
 **A share of a whole, as a dial**, the same one StatsWidget draws. Green, then amber from 70 % and red from 90 %.
@@ -1133,7 +1145,7 @@ src/                  The preset (Preact + Tailwind)
   styles.js             inputClass, labelClass, hintClass
   icons.jsx             the icons, Icon, IconTile, IconLabel
   components/           AppShell, Sidebar, AppearanceMenu, PageHeader, PageTabs, SideTabs, Card,
-                        TabbedCard, Button, StatusBadge, Chips, Ring, ToggleSwitch,
+                        TabbedCard, Button, StatusBadge, Chips, Fold, Ring, ToggleSwitch,
                         AutoRefresh, Segmented, Modal, Toaster, CopyField, TimePicker,
                         Feedback (Loading, Empty, Notice, ProgressBar), ContextMenu
                         (and MenuButton), MediaViewer, MiniPlayer, StatsWidget,

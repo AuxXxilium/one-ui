@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Chips, Segmented, StepSlider, MenuButton, useContextMenu,
-  Toaster, ToastProgress, toast, Desktop, Clock,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -49,6 +49,8 @@ const Controls = () => {
       <div style="--oui-field-h:30px;width:300px" id="steps"><StepSlider items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]} value={step} onChange={setStep} /></div>
       <Card id="card" title="Title" subtitle={<Chips items={[{ label: '3 up' }]} />} actions={<Button>Act</Button>}>body</Card>
       <Segmented items={[{ id: 1, label: 'x', icon: 'edit' }]} value={1} onChange={() => {}} />
+      <div id="fold"><Fold title="Runtimes" count={2} store="t-fold" badges={[{ label: '1 update', status: 'warning' }, false]}><p id="folded">inside</p></Fold></div>
+      <div id="fold-forced"><Fold title="Found" forceOpen><p id="forced">inside</p></Fold></div>
       <Button id="toast" onClick={() => { toast('Saved'); toast('Broken', 'error'); }}>Toast</Button>
       <Toaster position="top" top>{q.get('busy') ? <ToastProgress icon="upload" title="big.iso" pct={40} position="top" /> : null}</Toaster>
       <Modal isOpen={outer} onClose={() => setOuter(false)} title="Outer" cancelLabel="Abbrechen" closeLabel="Zu" confirmLabel="Los"

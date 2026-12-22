@@ -97,6 +97,11 @@ try {
   await page.keyboard.press('Escape'); await wait(50);
   ok(await count('[data-modal]') === 0 && await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'closed, the page scrolls again');
 
+  // A folded group
+  ok(await count('#folded') === 0 && (await text('#fold')).includes('1 update') && await count('#forced') === 1, 'Fold: closed at first with its badges in sight, open when it has to be');
+  await page.click('#fold button'); await wait(30);
+  ok(await count('#folded') === 1 && await page.evaluate(() => { try { return localStorage.getItem('t-fold'); } catch (e) { return '1'; } }) === '1', 'Fold: opens, and stays so in this browser');
+
   // Toasts
   await page.click('#toast'); await wait(300);
   ok(await page.$eval('[role="status"]', (e) => e.matches(':popover-open') && e.getBoundingClientRect().top < 20 && e.querySelectorAll('button').length === 2), 'toasts at the top, in the top layer');

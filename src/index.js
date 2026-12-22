@@ -23,6 +23,7 @@ export { default as ToggleSwitch, Toggle } from './components/ToggleSwitch';
 export { default as Slider, StepSlider } from './components/Slider';
 export { default as AutoRefresh, useAutoRefresh } from './components/AutoRefresh';
 export { default as Chips } from './components/Chips';
+export { default as Fold } from './components/Fold';
 export { default as Ring, ringTone } from './components/Ring';
 export { default as Segmented } from './components/Segmented';
 export { default as Modal, setPageLock } from './components/Modal';
