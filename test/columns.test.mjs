@@ -68,7 +68,7 @@ try {
   // An app whose header names the list (ColumnsShell named): no title over it while wide.
   await page.goto(url('side=0&named=1'));
   ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return getComputedStyle(t).display === 'none' && nav.getAttribute('aria-label') === 'Arc VMM'; }), 'named, wide: no title over the list, its aria-label stays');
-  ok(await page.$eval('.oui-cols-list', (e) => { const b = e.querySelector('#newvm').getBoundingClientRect(); const f = e.querySelector('.oui-col-search').getBoundingClientRect(); return Math.abs((b.top + b.height / 2) - (f.top + f.height / 2)) < 5 && b.left >= f.right; }), 'named, wide: the + beside the filter, on its line');
+  ok(await page.$eval('.oui-cols-list', (e) => { const b = e.querySelector('#newvm').getBoundingClientRect(); const f = e.querySelector('.oui-col-search').getBoundingClientRect(); return Math.abs((b.top + b.height / 2) - (f.top + f.height / 2)) < 2 && b.left >= f.right; }), 'named, wide: the + beside the filter, centred on its line');
   await page.setViewport({ width: 390, height: 800 });
   await page.goto(url('side=0&named=1'));
   ok(await page.$eval('.oui-cols-list .oui-col-title', (e) => getComputedStyle(e).display !== 'none'), 'named, narrow: the list keeps its title');

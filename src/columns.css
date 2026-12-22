@@ -124,13 +124,16 @@
    actions ("+") sit on the filter's line at its right, or at the right end
    of the first row's line, clear of its count. The same for an app whose
    own header names the list (ColumnsShell named, data-named="1"). Else,
-   on the icon rail and on a phone the title stays: nothing else names it. */
+   on the icon rail and on a phone the title stays: nothing else names it.
+   The actions are centred on the filter's line (2.125rem high, 1.3125rem
+   down) or the first row's (1.5625rem), whatever their own height. */
 :is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-cols-list-body { position: relative; }
 :is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-title { display: none; }
-:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head { position: absolute; top: .25rem; right: .375rem; z-index: 1; padding: 0; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head { position: absolute; top: 1.3125rem; right: .375rem; z-index: 1; padding: 0; transform: translateY(-50%); }
 :is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:not(:has(.oui-col-head-end)) { display: none; }
-:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:not(:has(+ .oui-col-search)) { top: .4rem; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:not(:has(+ .oui-col-search)) { top: 1.5625rem; }
 :is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:has(.oui-col-head-end) + .oui-col-search { margin-right: 2.5rem; }
+:is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-search { box-sizing: border-box; height: 2.125rem; padding-top: 0; padding-bottom: 0; }
 :is(.oui-cols:not([data-narrow="1"]) > .oui-cols-side:not(.is-rail) ~ .oui-cols-list, .oui-cols[data-named="1"]:not([data-narrow="1"]) > .oui-cols-list) .oui-col-head:has(.oui-col-head-end) + [role="navigation"] > .oui-col-group:first-child > .oui-col-row:first-child { padding-right: 2.75rem; }
 
 /* Groups: inset, a divider between rows. */
