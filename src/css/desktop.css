@@ -1,0 +1,111 @@
+/* One UI - the desktop (components/desktop): windows, the bar, a page inside
+   a window. Part of one-ui.css; also on its own, after Tailwind. The page in a
+   window is the container `ouiwin`: an app that writes its own sm: md: lg:
+   xl: variants measures against it (see one-ui.css). */
+
+@layer components {
+  /* The desktop (Desktop). A window's ground is the page colour without its
+     wash, so the page's cards lift off it as they lift off the page. Under
+     glass it is see-through over the wallpaper, blurred - on a ::before, for
+     the reason .panel's glass is: backdrop-filter on the window would make
+     it the containing block of every fixed dialog and menu its page opens,
+     and cut them off at its edges. */
+  .oui-win {
+    background-color: #f5f5f7;
+  }
+
+  .dark .oui-win {
+    background-color: #18181b;
+  }
+
+  .glass .oui-win {
+    isolation: isolate;
+    background-color: transparent;
+  }
+
+  .glass .oui-win::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: rgb(245 245 247 / 0.62);
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(28px) saturate(1.6);
+    backdrop-filter: blur(28px) saturate(1.6);
+  }
+
+  .dark.glass .oui-win::before {
+    background-color: rgb(24 24 27 / 0.62);
+    box-shadow: none;
+  }
+
+  /* The page inside a window: the container sm: md: lg: xl: measure. */
+  .oui-win-page {
+    container: ouiwin / inline-size;
+  }
+
+  /* The taskbar, solid or glass with the windows, on a layer for the same
+     reason: the launcher, the clock and the account menu open from it. */
+  .oui-bar {
+    isolation: isolate;
+  }
+
+  .oui-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #f5f5f7;
+  }
+
+  .dark .oui-bar::before {
+    background-color: #18181b;
+  }
+
+  .glass .oui-bar::before {
+    background-color: rgb(255 255 255 / 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+  }
+
+  .dark.glass .oui-bar::before {
+    background-color: rgb(24 24 27 / 0.55);
+  }
+
+  /* While a window is dragged or resized, a frame under the pointer would
+     take the pointer's events and the drag would stop dead over it; and
+     text would be selected all the way across. */
+  .oui-busy iframe {
+    pointer-events: none;
+  }
+
+  .oui-busy {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* A row that scrolls sideways without a bar of its own (the taskbar's
+     windows when it is full). */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Text laid straight on a dark wallpaper: a desktop icon's name. */
+  .oui-on-dark {
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+
+  /* A page beside the list it hands out (WindowColumns; the list itself is in
+     columns.css): without one it has the window to itself. */
+  .oui-wcols { display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; }
+  .oui-win-page { flex: 1 1 0%; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+  .oui-wcol { display: none; }
+}

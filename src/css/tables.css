@@ -1,0 +1,53 @@
+/* One UI - data tables. Part of one-ui.css; also on its own, after Tailwind. */
+
+@layer components {
+  /* Data tables: a quiet sentence-case header, roomy rows and a tint under
+     the row the pointer is on. Add the class to the <table>. A table wider
+     than a phone scrolls sideways within its card, not the page. */
+  :where(div, section):has(> table.data-table) {
+    overflow-x: auto;
+  }
+
+  .data-table th {
+    white-space: nowrap;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+    color: rgb(113 113 122);
+    border-bottom: 1px solid rgb(228 228 231);
+  }
+
+  .data-table td {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .data-table th:first-child,
+  .data-table td:first-child {
+    padding-left: 0.25rem;
+  }
+
+  .data-table th:last-child,
+  .data-table td:last-child {
+    padding-right: 0.25rem;
+  }
+
+  .data-table tbody tr {
+    transition: background-color 120ms;
+  }
+
+  .data-table tbody tr:hover {
+    background-color: rgb(250 250 250);
+  }
+
+  .dark .data-table th {
+    color: rgb(161 161 170);
+    border-bottom-color: rgb(63 63 70);
+  }
+
+  .dark .data-table tbody tr:hover {
+    background-color: rgb(255 255 255 / 0.03);
+  }
+}

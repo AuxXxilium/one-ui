@@ -19,8 +19,10 @@ import { Icon } from '../icons';
 //   joined   the figures of ONE thing as one pill, its segments divided by a
 //            thin rule - ( 13 GB free | 14 GB usable ), ( ↓ 1.5 KB/s | ↑ 5.5 KB/s )
 //            - rather than separate pills that read as separate things. Each
-//            segment keeps its own colour. A list of separate things stays
-//            separate pills.
+//            segment keeps its own colour; a long one (a graphics card's full
+//            name) shortens with "..." rather than running past its card, the
+//            whole of it on hover. A list of separate things stays separate
+//            pills.
 //   small    the size for a box's header line: 10 px, no vertical padding
 //
 // In dark mode the accent's badge is a step lighter than StatusBadge's own:
@@ -48,15 +50,16 @@ const Chips = ({ items, className = '', joined = false, small = false }) => {
   );
   if (joined && list.length > 1) {
     return (
-      <span className={`inline-flex items-stretch rounded-full overflow-hidden font-medium tabular-nums whitespace-nowrap divide-x divide-black/10 dark:divide-white/10 ${
+      <span className={`inline-flex items-stretch max-w-full min-w-0 rounded-full overflow-hidden font-medium tabular-nums whitespace-nowrap divide-x divide-black/10 dark:divide-white/10 ${
         small ? 'text-[10px] leading-[1.34] shrink-0' : 'text-xs'} ${className}`}>
         {list.map((c, i) => (
           <span
             key={`${i}-${c.label}`}
-            title={c.title}
-            className={`inline-flex items-center gap-1 px-2 ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || SEG.default}`}
+            title={c.title || (typeof c.label === 'string' ? c.label : undefined)}
+            className={`inline-flex items-center gap-1 px-2 ${typeof c.label === 'string' && c.label.length > 16 ? 'min-w-0' : 'shrink-0'} ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || SEG.default}`}
           >
-            {inner(c)}
+            {c.icon && <Icon icon={c.icon} size={small ? 10 : 11} className={`shrink-0 ${c.flip ? 'rotate-180' : ''}`} />}
+            <span className="truncate">{c.label}</span>
           </span>
         ))}
       </span>
@@ -77,7 +80,7 @@ const Chips = ({ items, className = '', joined = false, small = false }) => {
           key={`${i}-${c.label}`}
           status={c.status}
           title={c.title}
-          className={`px-2! font-medium! tabular-nums ${c.status === 'info' ? INFO_DARK : ''} ${small ? SMALL_BADGE : ''} ${c.mono ? 'font-mono!' : ''}`}
+          className={`oui-chip px-2! tabular-nums ${c.status === 'info' ? INFO_DARK : ''} ${small ? SMALL_BADGE : ''} ${c.mono ? 'font-mono!' : ''}`}
         >
           {inner(c)}
         </StatusBadge>

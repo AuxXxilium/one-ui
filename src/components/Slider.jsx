@@ -85,7 +85,8 @@ export default function Slider({
 //               each other at the width there is fall back to 'value'.
 //   disabled, className (outer), aria-label / id (passed to the input)
 //
-// The track sits on the line of a field beside it (inputClass: 28 px high).
+// The track sits on the line of a field beside it: --oui-field-h, 28 px as
+// inputClass is, unless the app's fields are of another height.
 export function StepSlider({ items, value, onChange, names, disabled, className = '', ...rest }) {
   const n = items.length;
   const idx = Math.max(0, items.findIndex((it) => it.id === value));
@@ -112,9 +113,11 @@ export function StepSlider({ items, value, onChange, names, disabled, className 
   const all = want && !crowded;
   const at = (i) => (n > 1 ? `calc(12px + (100% - 24px) * ${i / (n - 1)})` : '12px');
   const label = items[idx] ? items[idx].label : '';
+  // The room above and below the 24 px track, to the field's height.
+  const pad = 'calc((var(--oui-field-h, 28px) - 24px) / 2)';
   return (
     <div className={`oui-steps-wrap flex items-start gap-2.5 ${disabled ? 'opacity-50' : ''} ${className}`}>
-      <div className="relative flex-1 min-w-0 py-0.5" style={{ '--p': p }}>
+      <div className="relative flex-1 min-w-0" style={{ '--p': p, paddingBlock: pad }}>
         <div className="relative h-6">
           <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gray-300 dark:bg-gray-600" />
           <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-full bg-blue-600 transition-[width] duration-200"
@@ -140,19 +143,19 @@ export function StepSlider({ items, value, onChange, names, disabled, className 
         <input
           {...rest}
           type="range"
-          className={`oui-slider-input peer absolute top-0 left-0.5 ${all ? 'h-[52px]' : 'h-7'}`}
-          style={{ width: 'calc(100% - 4px)' }}
+          className="oui-slider-input peer absolute top-0 left-0.5"
+          style={{ width: 'calc(100% - 4px)', height: all ? 'calc(var(--oui-field-h, 28px) + 24px)' : 'var(--oui-field-h, 28px)' }}
           min={0} max={Math.max(0, n - 1)} step={1} value={idx} disabled={disabled}
           aria-valuetext={label}
           onInput={(e) => { const it = items[Number(e.currentTarget.value)]; if (it && it.id !== value && onChange) onChange(it.id); }}
         />
         <span aria-hidden="true"
-          className="pointer-events-none absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-[left] duration-200
+          className="pointer-events-none absolute w-5 h-5 rounded-full bg-white shadow transition-[left] duration-200
             peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-gray-800"
-          style={{ left: 'calc(2px + (100% - 24px) * var(--p))' }} />
+          style={{ left: 'calc(2px + (100% - 24px) * var(--p))', top: `calc(${pad} + 2px)` }} />
       </div>
       {!all && (
-        <span className="shrink-0 min-w-[3.5rem] leading-7 text-sm font-medium text-gray-900 dark:text-white">{label}</span>
+        <span className="shrink-0 min-w-[3.5rem] text-sm font-medium text-gray-900 dark:text-white" style={{ lineHeight: 'var(--oui-field-h, 28px)' }}>{label}</span>
       )}
     </div>
   );

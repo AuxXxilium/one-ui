@@ -14,7 +14,8 @@ import { h } from 'preact';
 // are different facts. Above 100 the arc is full and the value says how far.
 //
 //   pct, label, value (the text inside; pct with a % by default), sub (a
-//   second line under the label), title, tone (a text- colour), size (px)
+//   second line under the label), title, tone (a text- colour), size (px),
+//   format(pct) (the figure in the app's locale, default "12%")
 export const ringTone = (pct) => {
   if (pct >= 90) return 'text-red-500';
   if (pct >= 70) return 'text-amber-500';
@@ -24,10 +25,12 @@ export const ringTone = (pct) => {
 const R = 22;
 const C = 2 * Math.PI * R;
 
-const Ring = ({ pct, label, value, sub, title, tone, size = 56 }) => {
+const pctText = (p) => `${p}%`;
+
+const Ring = ({ pct, label, value, sub, title, tone, size = 56, format = pctText }) => {
   const known = pct !== null && pct !== undefined && !Number.isNaN(Number(pct));
   const clamped = known ? Math.max(0, Math.min(100, Number(pct))) : 0;
-  const shown = value !== undefined ? value : known ? `${Math.round(Number(pct))}%` : '—';
+  const shown = value !== undefined ? value : known ? format(Math.round(Number(pct))) : '—';
   return (
     <div className="flex flex-col items-center min-w-0" title={title}>
       <div className="relative shrink-0" style={{ width: `${size}px`, height: `${size}px` }}>

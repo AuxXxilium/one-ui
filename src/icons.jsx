@@ -8,6 +8,9 @@ import { h, Fragment } from 'preact';
 // Every glyph is reachable by name - <Icon icon="refresh" /> - or directly as
 // ICONS.refresh. The page glyphs (main, settings, disks...) are in the same
 // list, so a sidebar entry and a button draw from one set.
+//
+// An app adds its own, or redraws one, with Object.assign(ICONS, {...}) before
+// it renders: the names and every component here then use its drawings.
 export const ICONS = {
   // Interface.
   close: <path d="M18 6L6 18M6 6l12 12" />,
@@ -27,6 +30,9 @@ export const ICONS = {
   moon: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
   copy: <Fragment><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></Fragment>,
   edit: <Fragment><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></Fragment>,
+
+  // Another name for the same thing: a pencil on a line, so it is not `edit`.
+  rename: <Fragment><path d="M4 20h16" /><path d="M14.5 4.5a1.6 1.6 0 0 1 2.3 2.3L8.6 15H6.3v-2.3l8.2-8.2z" /></Fragment>,
 
   // Actions and status.
   refresh: <Fragment><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-7.5-4" /><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 7.5 4" /><path d="M20 3v5h-5" /><path d="M4 21v-5h5" /></Fragment>,
@@ -163,10 +169,10 @@ export const Icon = ({ icon, size = 16, className }) => (
 
 // A glyph on its own small tile, the way a card names itself in its header.
 // The glyph is a neutral dark grey so headers stay quiet whatever accent is
-// picked, unless the caller passes a tone - red for failed, green for done -
-// and spin is for a job still running.
-export const IconTile = ({ icon, tone = 'text-gray-800 dark:text-gray-300', spin = false, className = '' }) => (
-  <span className={`w-9 h-9 shrink-0 rounded-xl bg-white dark:bg-gray-700/70 shadow-xs flex items-center justify-center ${tone} ${className}`}>
+// picked (.oui-icon-tile, css/controls.css), unless the caller passes a tone -
+// red for failed, green for done - and spin is for a job still running.
+export const IconTile = ({ icon, tone, spin = false, className = '' }) => (
+  <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${tone ? `bg-white dark:bg-gray-700/70 shadow-xs ${tone}` : 'oui-icon-tile'} ${className}`}>
     <Icon icon={icon} size={18} className={spin ? 'animate-spin' : undefined} />
   </span>
 );
@@ -178,5 +184,38 @@ export const IconLabel = ({ icon, children, spin = false, className = '' }) => (
     {children}
   </span>
 );
+
+// Ignis's rule for buttons that are their glyph alone (Button's IconOnly): the
+// glyph says on its own what the button does, and the button is called by a
+// plain name for it. An x on "Log out" or the reload arrows on "Check for
+// updates" say less than the words, so a plus or a bin alone goes glyph-only
+// whatever it is called (add and delete, always). Not the check: a lone tick
+// under a form does not say "save".
+export const PLAIN_ICONS = [
+  'refresh', 'plus', 'trash', 'upload', 'download', 'edit', 'rename', 'copy', 'close', 'search', 'start', 'stop',
+  'pause', 'folderPlus', 'external', 'expand', 'minimize', 'maximize', 'restoreWindow', 'chevronDown', 'chevronLeft',
+  'chevronRight', 'more', 'helpCircle',
+];
+export const PLAIN_NAMES = [
+  'Refresh', 'Reload', 'Delete', 'Remove', 'Upload', 'Download', 'Add', 'Create', 'New', 'Edit', 'Rename', 'Copy',
+  'Close', 'Search', 'Start', 'Stop', 'Pause', 'Resume', 'Clear', 'Full screen', 'Expand', 'Collapse', 'More', 'Help',
+  'Select all', 'Done', 'OK', 'Open in a new tab', 'Previous', 'Next',
+];
+const ANY_NAME = ['plus', 'trash'];
+let plainFor = null;
+const plainName = (name, tr) => {
+  const lang = tr ? tr('Close') + tr('Next') : '';
+  if (!plainFor || plainFor.lang !== lang) {
+    plainFor = { lang, set: new Set(PLAIN_NAMES.flatMap((n) => [n, tr ? tr(n) : n]).map((n) => n.toLowerCase())) };
+  }
+  return plainFor.set.has(String(name || '').trim().toLowerCase());
+};
+// icon: the glyph drawn, or its name; names: the button's words, one or
+// several; tr: (English) => the app's language, for PLAIN_NAMES.
+export const isPlainAction = (icon, names, tr) => {
+  const is = (k) => icon === k || icon === ICONS[k];
+  return !!icon && PLAIN_ICONS.some((k) => (typeof icon === 'string' || ICONS[k]) && is(k))
+    && (ANY_NAME.some(is) || [].concat(names).some((n) => plainName(n, tr)));
+};
 
 export default ICONS;

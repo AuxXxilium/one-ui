@@ -10,7 +10,8 @@ import { Icon } from '../icons';
 //
 // AppShell draws one already. An app with its own frame puts <MediaViewer />
 // in once, anywhere. `text` replaces its words: { of, download, close,
-// previous, next }, where `of` is a function (i, n) => '3 of 12'.
+// previous, next }, where `of` is a function (i, n) => '3 of 12'; `className`
+// is for its layer in an app whose own are higher (z-[2400]!).
 const WORDS = {
   of: (i, n) => `${i} of ${n}`,
   download: 'Download',
@@ -23,7 +24,7 @@ const WORDS = {
 // the controls are the lightbox's own.
 const ROUND = 'w-10 h-10 rounded-full flex items-center justify-center text-white bg-white/10 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white transition-colors';
 
-const MediaViewer = ({ text }) => {
+const MediaViewer = ({ text, className = '' }) => {
   const w = { ...WORDS, ...text };
   const [viewer, setViewer] = useState(null);
   useEffect(() => subscribeMedia((s) => setViewer(s.viewer)), []);
@@ -52,7 +53,7 @@ const MediaViewer = ({ text }) => {
   const closeOnGround = (e) => { if (e.target === e.currentTarget) closeViewer(); };
   return (
     <div
-      className="fixed inset-0 z-[80] flex flex-col bg-black/90 backdrop-blur-sm select-none"
+      className={`fixed inset-0 z-[80] flex flex-col bg-black/90 backdrop-blur-sm select-none ${className}`}
       role="dialog"
       aria-modal="true"
       aria-label={it.name}

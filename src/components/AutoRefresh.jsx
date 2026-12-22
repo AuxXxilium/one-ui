@@ -1,7 +1,7 @@
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
 import Button from './Button';
-import ToggleSwitch from './ToggleSwitch';
+import { Toggle } from './ToggleSwitch';
 
 // Auto-refresh for a page whose figures move - a monitor, a queue, a log - as
 // arc-control's pages have it, from Firevisor: a switch named Auto-refresh and
@@ -14,12 +14,12 @@ import ToggleSwitch from './ToggleSwitch';
 //
 // useAutoRefresh remembers the choice per page in this browser: how one
 // person likes to read a page. On by default.
-const keyOf = (page) => `oneui_autorefresh:${page}`;
-
-export const useAutoRefresh = (page, initial = true) => {
+// `prefix` for an app that keeps it under a key of its own.
+export const useAutoRefresh = (page, initial = true, prefix = 'oneui_autorefresh') => {
+  const key = `${prefix}:${page}`;
   const [on, setOn] = useState(() => {
     try {
-      const saved = localStorage.getItem(keyOf(page));
+      const saved = localStorage.getItem(key);
       return saved ? saved === 'on' : initial;
     } catch (e) {
       return initial;
@@ -27,7 +27,7 @@ export const useAutoRefresh = (page, initial = true) => {
   });
   const set = (next) => {
     setOn(next);
-    try { localStorage.setItem(keyOf(page), next ? 'on' : 'off'); } catch (e) { /* this visit only */ }
+    try { localStorage.setItem(key, next ? 'on' : 'off'); } catch (e) { /* this visit only */ }
   };
   return [on, set];
 };
@@ -36,12 +36,17 @@ export const useAutoRefresh = (page, initial = true) => {
 //   onRefresh            one reading now; leave it out for no button
 //   busy                 a reading is under way: the arrows turn, the button waits
 //   every                the polling interval in seconds, for the tooltip
-//   label, refreshLabel  the words, for an app in another language
-const AutoRefresh = ({ on, onChange, onRefresh, busy = false, every, label = 'Auto-refresh', refreshLabel = 'Refresh' }) => (
-  <div className="flex items-center gap-3">
-    <span title={every ? `Updating every ${every}s` : undefined}>
-      <ToggleSwitch checked={on} onChange={onChange}>{label}</ToggleSwitch>
-    </span>
+//   label, refreshLabel, everyLabel  the words, for an app in another language
+//                        (everyLabel(seconds) the tooltip)
+const AutoRefresh = ({ on, onChange, onRefresh, busy = false, every, label = 'Auto-refresh', refreshLabel = 'Refresh', everyLabel = (s) => `Updating every ${s}s` }) => (
+  <div className="flex items-center gap-2">
+    <label
+      className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none"
+      title={every ? everyLabel(every) : undefined}
+    >
+      <Toggle checked={on} onChange={(e) => onChange(e.currentTarget.checked)} />
+      <span>{label}</span>
+    </label>
     {onRefresh && (
       <Button variant="secondary" icon="refresh" spin={busy} onClick={onRefresh} disabled={busy}>
         {refreshLabel}

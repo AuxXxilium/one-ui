@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { Icon } from '../icons';
 
 // A row of mutually exclusive views: Packages or Users, Overview or Codecs,
 // which column a list sorts by. A tinted track with the selected item lifted
@@ -8,12 +9,13 @@ import { h } from 'preact';
 // The selected item is NOT painted in the accent: a view switcher is the last
 // control on a page that should shout.
 //
-// items: [{ id, label, count?, title?, disabled? }]. count is drawn quietly
-// after the label.
+// items: [{ id, label, icon?, count?, title?, disabled? }]. icon is drawn
+// before the label, count quietly after it. The track is .oui-tabbar
+// (css/controls.css), glass with the cards.
 const Segmented = ({ items, value, onChange, className = '', size = 'sm' }) => (
   <div
     role="tablist"
-    className={`flex w-fit max-w-full flex-wrap items-center gap-0.5 p-1 rounded-xl bg-gray-200/60 dark:bg-gray-800/80 ${className}`}
+    className={`oui-tabbar flex w-fit max-w-full flex-wrap items-center gap-0.5 p-1 rounded-xl ${className}`}
   >
     {items.map((item) => {
       const on = item.id === value;
@@ -32,6 +34,7 @@ const Segmented = ({ items, value, onChange, className = '', size = 'sm' }) => (
               : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
           }`}
         >
+          {item.icon && <Icon icon={item.icon} size={14} className="inline-block -mt-0.5 mr-1.5 opacity-80" />}
           {item.label}
           {item.count != null && (
             <span className={`ml-1.5 text-xs tabular-nums ${on ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-gray-500'}`}>

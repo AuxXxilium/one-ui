@@ -1,5 +1,5 @@
 import { h, Fragment } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons';
 
 // A right-click menu, from Arc VMM, and the "..." button that opens the same
@@ -10,6 +10,12 @@ import { Icon } from '../icons';
 //   <ContextMenu menu={menu} onClose={() => setMenu(null)} />
 //
 //   <MenuButton items={items} />        the same items behind a "..." button
+//
+// or, for a list of rows, one menu for all of them (useContextMenu):
+//
+//   const { onContextMenu, onLongPress, contextMenu } = useContextMenu();
+//   <tr onContextMenu={onContextMenu(() => itemsOf(row))} {...onLongPress(() => itemsOf(row))}>
+//   {contextMenu}
 //
 // menu is {x, y, title?, items} while open and null otherwise. Each item is
 //
@@ -26,27 +32,37 @@ import { Icon } from '../icons';
 // page scrolls, resizes or loses focus: a menu left floating where the content
 // has moved away from points at the wrong thing. Up and Down move between the
 // items, Right opens a second menu and Left goes back, as a desktop menu does.
+// Opened with the pointer no entry is marked until an arrow key is pressed;
+// opened from the keyboard the first one is. On Escape the focus goes back to
+// where it was.
 //
-// Fixed at the pointer, moved back inside the window when it would run past the
-// right edge, and opened upward when there is no room below - placed before the
-// browser paints, so it never shows for a frame in the wrong spot. A .panel
-// .panel-menu, so under glass it is the clearer glass of a menu. Menus fit
-// their entries, between 11rem and 18rem, rather than cut a long one short.
+// Fixed at the pointer, on its other side where it would run past the right or
+// the bottom edge - placed before the browser paints, so it never shows for a
+// frame in the wrong spot. A .panel .panel-menu, so under glass it is the
+// clearer glass of a menu. Menus fit their entries, between 11rem and 18rem (a
+// second menu 22rem: its entries can name what they act on), rather than cut
+// a long one short.
 
 const PANEL = 'rounded-xl panel panel-menu shadow-xl p-1';
 const WIDTH = 'min-w-44 w-max max-w-72';
+const SUB_WIDTH = 'min-w-44 w-max max-w-[22rem]';
 
-const rowClass = (item, open) => `flex w-full items-center gap-2.5 text-left px-2.5 py-1.5 rounded-lg text-sm transition-colors focus:outline-hidden enabled:hover:bg-black/5 enabled:focus:bg-black/5 dark:enabled:hover:bg-white/10 dark:enabled:focus:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed ${
-  item.danger ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-200'
+const rowClass = (item, open) => `w-full flex items-center gap-2 text-left px-2.5 py-1.5 rounded-lg text-sm transition-colors focus:outline-hidden disabled:cursor-not-allowed ${
+  item.disabled
+    ? 'text-gray-400 dark:text-gray-600'
+    : item.danger
+      ? 'text-red-600 dark:text-red-400 hover:bg-red-500/10 focus:bg-red-500/10 dark:hover:bg-red-500/15 dark:focus:bg-red-500/15'
+      : 'text-gray-700 dark:text-gray-200 hover:bg-black/5 focus:bg-black/5 dark:hover:bg-white/10 dark:focus:bg-white/10'
 } ${open ? 'bg-black/5 dark:bg-white/10' : ''}`;
 
-// The column is kept for an entry without an icon too, so the labels of a
-// menu line up whichever of them have one. A ticked entry shows the tick there.
-const Glyph = ({ item }) => (
+// In a menu where any entry has an icon or a tick the column is kept for all
+// of them, so the labels line up. A ticked entry shows the tick there.
+const hasGlyphs = (items) => (items || []).some((i) => i && (i.icon || i.checked !== undefined));
+const Glyph = ({ item, column }) => (column ? (
   <span className="w-4 h-4 shrink-0 flex items-center justify-center">
     {item.checked ? <Icon icon="check" size={16} /> : item.icon && <Icon icon={item.icon} size={16} />}
   </span>
-);
+) : null);
 
 // The menuitems of the menu `el` itself, not of a second menu open inside it.
 const ownItems = (el) => [...el.querySelectorAll('[role="menuitem"]:not([disabled]), [role="menuitemcheckbox"]:not([disabled])')]
@@ -76,7 +92,7 @@ const onMenuKey = (e, onBack) => {
 // An entry that opens a second menu beside it, on hover, on a click and on
 // Right. It flips to the left when there is no room on the right, and upward
 // when it would run off the bottom.
-const SubMenu = ({ item, onPick }) => {
+const SubMenu = ({ item, onPick, column }) => {
   const [open, setOpen] = useState(false);
   const [side, setSide] = useState({ left: false, up: false });
   const row = useRef(null);
@@ -87,7 +103,7 @@ const SubMenu = ({ item, onPick }) => {
     if (!open && row.current) {
       const r = row.current.getBoundingClientRect();
       const n = item.items.filter(Boolean).length;
-      setSide({ left: r.right + 288 > window.innerWidth, up: r.top + n * 34 + 16 > window.innerHeight });
+      setSide({ left: r.right + 360 > window.innerWidth, up: r.top + n * 34 + 16 > window.innerHeight });
     }
     setOpen(focus ? 'focus' : true);
   };
@@ -116,7 +132,7 @@ const SubMenu = ({ item, onPick }) => {
         onClick={() => (open ? setOpen(false) : show(true))}
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); show(true); } }}
       >
-        <Glyph item={item} />
+        <Glyph item={item} column={column} />
         <span className="truncate flex-1">{item.label}</span>
         <Icon icon="chevronRight" size={14} className="shrink-0 opacity-60" />
       </button>
@@ -125,7 +141,7 @@ const SubMenu = ({ item, onPick }) => {
           ref={sub}
           role="menu"
           aria-label={item.label}
-          className={`absolute z-10 ${WIDTH} ${PANEL} ${side.left ? 'right-full mr-1' : 'left-full ml-1'} ${side.up ? 'bottom-0' : '-top-1'}`}
+          className={`absolute z-10 ${SUB_WIDTH} ${PANEL} ${side.left ? 'right-full mr-1' : 'left-full ml-1'} ${side.up ? 'bottom-0' : '-top-1'}`}
           onKeyDown={(e) => onMenuKey(e, back)}
         >
           <MenuItems items={item.items} onPick={onPick} />
@@ -135,13 +151,13 @@ const SubMenu = ({ item, onPick }) => {
   );
 };
 
-const MenuItems = ({ items, onPick }) => (
+const MenuItems = ({ items, onPick, column = hasGlyphs(items) }) => (
   <Fragment>
     {items.filter(Boolean).map((item, i) => {
       if (item === 'separator') {
-        return <div key={`sep${i}`} role="separator" className="my-1 mx-1.5 h-px bg-black/10 dark:bg-white/10" />;
+        return <div key={`sep${i}`} role="separator" className="my-1 mx-1 h-px bg-black/10 dark:bg-white/10" />;
       }
-      if (item.items) return <SubMenu key={item.label} item={item} onPick={onPick} />;
+      if (item.items) return <SubMenu key={item.label} item={item} onPick={onPick} column={column} />;
       const tick = item.checked !== undefined;
       return (
         <button
@@ -157,7 +173,7 @@ const MenuItems = ({ items, onPick }) => (
             if (item.onClick) item.onClick();
           }}
         >
-          <Glyph item={item} />
+          <Glyph item={item} column={column} />
           <span className="truncate">{item.label}</span>
         </button>
       );
@@ -199,20 +215,47 @@ const useCloseOutside = (open, ref, onClose, alsoOnMove) => {
   }, [open]);
 };
 
-const ContextMenu = ({ menu, onClose }) => {
+// Whether the key or the pointer was used last: a menu opened with the
+// keyboard marks its first entry, one opened with the pointer none.
+let byKey = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', () => { byKey = true; }, true);
+  document.addEventListener('pointerdown', () => { byKey = false; }, true);
+}
+const takeFocus = (el) => {
+  const first = byKey && ownItems(el)[0];
+  (first || el).focus({ preventScroll: true });
+};
+// Remembers where the focus was, and gives it back unless something else has
+// taken it since (a dialog the entry opened).
+const useFocusBack = (open, ref) => {
+  const from = useRef(null);
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    from.current = document.activeElement;
+    return () => {
+      const at = document.activeElement;
+      const to = from.current;
+      if ((!at || at === document.body || (ref.current && ref.current.contains(at))) && to && to.isConnected && to.focus) to.focus({ preventScroll: true });
+    };
+  }, [open]);
+};
+
+//   label   what a screen reader calls the menu when it has no title
+const ContextMenu = ({ menu, onClose, label = 'Actions' }) => {
   const ref = useRef(null);
+  useFocusBack(!!menu, ref);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!menu || !el) return;
     const w = el.offsetWidth;
     const hgt = el.offsetHeight;
-    const x = Math.max(8, Math.min(menu.x, window.innerWidth - w - 8));
+    const x = menu.x + w + 8 > window.innerWidth ? Math.max(8, menu.x - w) : menu.x;
     const y = menu.y + hgt + 8 > window.innerHeight ? Math.max(8, menu.y - hgt) : menu.y;
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
-    const first = ownItems(el)[0];
-    if (first) first.focus({ preventScroll: true });
+    takeFocus(el);
   }, [menu]);
 
   useCloseOutside(!!menu, ref, onClose, true);
@@ -223,8 +266,9 @@ const ContextMenu = ({ menu, onClose }) => {
     <div
       ref={ref}
       role="menu"
-      aria-label={menu.title || 'Actions'}
-      className={`fixed z-50 ${WIDTH} ${PANEL}`}
+      tabIndex={-1}
+      aria-label={menu.title || label}
+      className={`fixed z-50 focus:outline-hidden ${WIDTH} ${PANEL}`}
       style={{ left: `${menu.x}px`, top: `${menu.y}px` }}
       // Stopped as well as cancelled: the page behind opens its own menu on a
       // right-click, and would replace this one with it.
@@ -241,6 +285,62 @@ const ContextMenu = ({ menu, onClose }) => {
   );
 };
 
+// Right-click (and long press) for a list of rows: one menu for all of them.
+//
+//   onContextMenu(items)   a handler for a row; items an array, or a function
+//                          called at the click, so a row that changed since
+//                          the page was drawn offers what fits it now.
+//                          Nothing to offer: the browser's own menu
+//   onLongPress(items)     the same on a touch screen: spread on the row. The
+//                          finger lifting after the menu opened does not also
+//                          click the row
+//   contextMenu            the menu, to be drawn once
+//   closeContextMenu()
+export const useContextMenu = ({ label } = {}) => {
+  const [menu, setMenu] = useState(null);
+  const close = useCallback(() => setMenu(null), []);
+  const onContextMenu = useCallback((itemsFor) => (e) => {
+    const items = typeof itemsFor === 'function' ? itemsFor() : itemsFor;
+    if (!items || !items.filter(Boolean).length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setMenu({ x: e.clientX, y: e.clientY, items });
+  }, []);
+
+  const press = useRef({ timer: null, x: 0, y: 0, fired: false });
+  const onLongPress = useCallback((itemsFor) => {
+    const p = press.current;
+    const cancel = () => { clearTimeout(p.timer); p.timer = null; };
+    return {
+      onTouchStart: (e) => {
+        cancel();
+        p.fired = false;
+        if (e.touches.length !== 1) return;
+        p.x = e.touches[0].clientX;
+        p.y = e.touches[0].clientY;
+        p.timer = setTimeout(() => {
+          p.timer = null;
+          p.fired = true;
+          onContextMenu(itemsFor)({ clientX: p.x, clientY: p.y, preventDefault() {}, stopPropagation() {} });
+          if (navigator.vibrate) { try { navigator.vibrate(10); } catch (x) { /* none */ } }
+        }, 550);
+      },
+      onTouchMove: (e) => {
+        if (p.timer && (Math.abs(e.touches[0].clientX - p.x) > 10 || Math.abs(e.touches[0].clientY - p.y) > 10)) cancel();
+      },
+      onTouchEnd: (e) => { cancel(); if (p.fired) { p.fired = false; e.preventDefault(); } },
+      onTouchCancel: cancel,
+    };
+  }, [onContextMenu]);
+
+  return {
+    onContextMenu,
+    onLongPress,
+    closeContextMenu: close,
+    contextMenu: menu ? <ContextMenu menu={menu} onClose={close} label={label} /> : null,
+  };
+};
+
 // The "..." button form of the same menu. Right-click is invisible: nothing
 // on a page says it is there. This is what says the actions exist, and it
 // opens the same list - build the items once and hand them to both.
@@ -253,13 +353,15 @@ const ContextMenu = ({ menu, onClose }) => {
 //
 // The menu is fixed to the window, placed against the button, so a card's
 // overflow or a table that scrolls sideways does not cut it off; it opens
-// upward when there is no room below, and closes when the page scrolls, as
-// the right-click menu does. Its button carries aria-expanded, which under
-// glass lifts the card it sits in above the cards after it while it is open.
+// upward when there is no room below and more above, and closes when the page
+// scrolls, as the right-click menu does. Its button carries aria-expanded,
+// which under glass lifts the card it sits in above the cards after it while
+// it is open.
 export const MenuButton = ({ items, label = 'More actions', icon = 'more', align = 'right', className = '' }) => {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const menuRef = useRef(null);
+  useFocusBack(open, menuRef);
   useCloseOutside(open, wrap, () => setOpen(false), true);
 
   useLayoutEffect(() => {
@@ -268,13 +370,13 @@ export const MenuButton = ({ items, label = 'More actions', icon = 'more', align
     const r = wrap.current.getBoundingClientRect();
     const w = el.offsetWidth;
     const hgt = el.offsetHeight;
-    const x = Math.max(8, Math.min(align === 'left' ? r.left : r.right - w, window.innerWidth - w - 8));
-    const y = r.bottom + 4 + hgt + 8 > window.innerHeight ? Math.max(8, r.top - 4 - hgt) : r.bottom + 4;
+    const x = Math.max(8, Math.min(align === 'left' ? r.left : r.right - w, document.documentElement.clientWidth - w - 8));
+    const below = window.innerHeight - r.bottom;
+    const y = hgt + 12 > below && r.top > below ? Math.max(8, r.top - 4 - hgt) : r.bottom + 4;
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     el.style.visibility = 'visible';
-    const first = ownItems(el)[0];
-    if (first) first.focus({ preventScroll: true });
+    takeFocus(el);
   }, [open]);
 
   const live = (items || []).filter(Boolean);
@@ -298,9 +400,10 @@ export const MenuButton = ({ items, label = 'More actions', icon = 'more', align
         <div
           ref={menuRef}
           role="menu"
+          tabIndex={-1}
           aria-label={label}
           // Hidden until placed, so it never shows for a frame at 0,0.
-          className={`fixed z-50 text-left ${WIDTH} ${PANEL}`}
+          className={`fixed z-50 text-left focus:outline-hidden ${WIDTH} ${PANEL}`}
           style={{ left: '0px', top: '0px', visibility: 'hidden' }}
           onKeyDown={(e) => onMenuKey(e)}
         >

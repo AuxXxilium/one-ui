@@ -12,23 +12,23 @@ export { default as AppearanceMenu, AppearancePanel } from './components/Appeara
 export { default as PageHeader } from './components/PageHeader';
 export { default as PageTabs } from './components/PageTabs';
 export { default as SideTabs } from './components/SideTabs';
-export { default as Card, TILE, InfoTile } from './components/Card';
+export { default as Card, TILE, InfoTile, FactTile } from './components/Card';
 export { default as TabbedCard } from './components/TabbedCard';
-export { default as Button } from './components/Button';
+export { default as Button, IconOnly } from './components/Button';
 export { default as StatusBadge, Badge } from './components/StatusBadge';
-export { default as ToggleSwitch } from './components/ToggleSwitch';
+export { default as ToggleSwitch, Toggle } from './components/ToggleSwitch';
 export { default as Slider, StepSlider } from './components/Slider';
 export { default as AutoRefresh, useAutoRefresh } from './components/AutoRefresh';
 export { default as Chips } from './components/Chips';
 export { default as Ring, ringTone } from './components/Ring';
 export { default as Segmented } from './components/Segmented';
-export { default as Modal } from './components/Modal';
+export { default as Modal, setPageLock } from './components/Modal';
 export { default as CopyField, copyText } from './components/CopyField';
 export { default as TimePicker } from './components/TimePicker';
 export { Loading, Empty, Notice, ProgressBar } from './components/Feedback';
-export { default as ContextMenu, MenuButton, useNoBrowserMenu } from './components/ContextMenu';
-export { default as Toaster, useNotice } from './components/Toaster';
-export { toast, dismissToast, subscribeToasts } from './toast';
+export { default as ContextMenu, MenuButton, useContextMenu, useNoBrowserMenu } from './components/ContextMenu';
+export { default as Toaster, ToastProgress, useNotice } from './components/Toaster';
+export { toast, dismissToast, subscribeToasts, setToastTimes } from './toast';
 export { default as MediaViewer } from './components/MediaViewer';
 export { default as MiniPlayer } from './components/MiniPlayer';
 export {
@@ -36,7 +36,7 @@ export {
 } from './media';
 export { default as StatsWidget, formatRate, formatBytes } from './components/StatsWidget';
 export { default as Credits, ONE_UI_CREDITS } from './components/Credits';
-export { ICONS, Icon, IconTile, IconLabel } from './icons';
+export { ICONS, Icon, IconTile, IconLabel, PLAIN_ICONS, PLAIN_NAMES, isPlainAction } from './icons';
 export { inputClass, labelClass, hintClass } from './styles';
 export {
   ACCENT_PRESETS, DEFAULT_ACCENT, swatchOf,

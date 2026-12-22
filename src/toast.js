@@ -1,5 +1,5 @@
-// Short confirmations - "Saved.", "Link copied." - as a note at the bottom
-// middle of the screen for three seconds, instead of a line that stays on the
+// Short confirmations - "Saved.", "Link copied." - as a note over the page
+// (Toaster says where) for a few seconds, instead of a line that stays on the
 // page until someone closes it. From Firevisor.
 //
 // Errors do not belong here: one that disappears is easily missed, and an
@@ -8,15 +8,23 @@
 //
 //   toast('Saved.')               a confirmation, with a green tick
 //   toast('Synced 4 files', 'info')  a neutral note, in the accent
+//   toast('No connection', 'error')  only what no page can show beside it
+//   setToastTimes({ ms, max })    how long one stays, how many at once
 //   subscribeToasts(fn)           -> unsubscribe; for <Toaster>
 //
 // No Preact in this file, so a plain page can use it too: one-ui-plain.js
 // has it as OneUI.toast().
 
 export const TOAST_MS = 3000;
+let stay = TOAST_MS;
 // More than this at once and the oldest gives way: a burst of saves does not
 // stack up the screen.
-const MAX = 3;
+let most = 3;
+
+export const setToastTimes = ({ ms, max } = {}) => {
+  if (ms > 0) stay = ms;
+  if (max > 0) most = max;
+};
 
 let seq = 0;
 let list = [];
@@ -35,9 +43,9 @@ export const toast = (message, kind = 'success') => {
   const id = seq;
   // The same words twice in a row are one toast, shown again from the start.
   list = list.filter((x) => x.message !== message);
-  list = [...list, { id, message, kind }].slice(-MAX);
+  list = [...list, { id, message, kind }].slice(-most);
   emit();
-  setTimeout(() => dismissToast(id), TOAST_MS);
+  setTimeout(() => dismissToast(id), stay);
 };
 
 export const subscribeToasts = (fn) => {

@@ -1,6 +1,6 @@
 import { h, Fragment } from 'preact';
-import { useEffect } from 'preact/hooks';
-import Button from './Button';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import Button, { IconOnly } from './Button';
 import { Icon } from '../icons';
 
 const SUCCESS_AUTO_CLOSE_MS = 2000;
@@ -10,49 +10,100 @@ const SIZES = {
   md: 'max-w-2xl',
   lg: 'max-w-4xl',
   xl: 'max-w-6xl',
+  // For a dialog that SHOWS something - a log, a console - rather than asks
+  // for something: nearly the whole window.
+  full: 'max-w-[min(96vw,110rem)]',
 };
 
-const Backdrop = ({ onClose, children }) => (
-  <div className="fixed inset-0 z-50 overflow-y-auto scrollbar-thin">
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity" onClick={onClose} />
-    {/* min-h-full, not min-h-screen: the scroller above is already the
-        viewport, and a child a full screen tall plus this padding always
-        overflowed it. */}
-    <div className="flex min-h-full items-center justify-center p-2 sm:p-4 box-border">
-      {children}
-    </div>
-  </div>
-);
+// The dialogs open now, the newest last: Escape closes only the one on top,
+// and the page behind them is held still until the last one closes. Counted,
+// because dialogs nest: an inner one closing must not set the page free.
+const stack = [];
+
+// Holds the page still; returns the release. An app whose page scrolls
+// otherwise than in <body> hands in its own (setPageLock).
+let lockPage = () => {
+  const before = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  return () => { document.body.style.overflow = before; };
+};
+export const setPageLock = (fn) => { lockPage = fn; };
+let locks = 0;
+let release = null;
+const holdPage = () => {
+  if (!locks) release = lockPage();
+  locks += 1;
+  return () => {
+    locks -= 1;
+    if (!locks && release) { release(); release = null; }
+  };
+};
+
+// Where Escape is not the dialog's: a console or terminal takes it for the
+// guest, a field marked data-own-escape for itself.
+const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]';
 
 // A dialog over the page.
 //
+//   title       a string or anything to render
+//   size        sm, md, lg, xl, or full (a log, a console)
 //   footer      what sits in the bottom bar: your own buttons, or false for
 //               none. Left out, it is a Close button - or Cancel and a
 //               confirm button when onConfirm is given. Every one of them
 //               has an icon beside its word: Cancel and Close an x, the
 //               confirm button confirmIcon - a check unless you name the
 //               action's own (trash for Delete, power for Shut down...).
+//   onConfirm   may return a promise: the button waits until it settles, and
+//               a second click before then does nothing
+//   confirmDisabled   the button off, for a form still incomplete
+//   headerExtra controls of the dialog as a whole, before the close button
+//   hideClose   no x, for a header that has a Cancel of its own
+//   iconSize    the glyphs' in the buttons below, in px (14)
+//   scrollBody  false for content that manages its own height
 //   type        "success" is a small self-closing confirmation instead.
+//   confirmLabel, cancelLabel, closeLabel, successLabel   its words, for an
+//               app in another language
 //
-// Escape and a click on the backdrop close it; the page behind stops
-// scrolling while it is open.
+// Escape and a click on the backdrop close it (not while its confirm is under
+// way, nor while a menu is open over it); the page behind stops scrolling
+// while it is open. On a phone it takes the whole screen, its content
+// scrolling between the header and the footer. Buttons in it keep their
+// words (IconOnly).
 const Modal = ({
   isOpen, onClose, title, children, message, size = 'md',
-  footer, showFooter = true, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check', type,
+  footer, showFooter = true, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check',
+  confirmDisabled = false, headerExtra, hideClose = false, scrollBody = true, type,
+  iconSize, cancelLabel = 'Cancel', closeLabel = 'Close', successLabel = 'Success',
 }) => {
   const isSuccess = type === 'success';
+  const inFlight = useRef(false);
+  const [pending, setPending] = useState(false);
+  // The latest onClose, for the key handler bound once per opening.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    const before = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e) => { if (e.key === 'Escape' && onClose) onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = before;
-      document.removeEventListener('keydown', onKey);
+    const me = {};
+    stack.push(me);
+    const letGo = holdPage();
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || stack[stack.length - 1] !== me || inFlight.current) return;
+      const at = (e.composedPath && e.composedPath()[0]) || e.target;
+      if (at && at.closest && at.closest(OWN_ESCAPE)) return;
+      if ([...document.querySelectorAll('[role="menu"]')].some((m) => m.getClientRects().length > 0)) return;
+      e.preventDefault();
+      if (closeRef.current) closeRef.current();
     };
-  }, [isOpen, onClose]);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      stack.splice(stack.indexOf(me), 1);
+      letGo();
+      inFlight.current = false;
+      setPending(false);
+    };
+  }, [isOpen]);
 
   // A success dialog announces the result and closes itself.
   useEffect(() => {
@@ -61,77 +112,108 @@ const Modal = ({
     return () => clearTimeout(timer);
   }, [isOpen, isSuccess, onClose]);
 
-  if (!isOpen) return null;
+  const confirm = (e) => {
+    if (inFlight.current || confirmDisabled || !onConfirm) return;
+    let result;
+    inFlight.current = true;
+    try {
+      result = onConfirm(e);
+    } catch (err) {
+      inFlight.current = false;
+      throw err;
+    }
+    if (result && typeof result.then === 'function') {
+      setPending(true);
+      const done = () => { inFlight.current = false; setPending(false); };
+      // Settled either way; a rejection stays the caller's.
+      Promise.resolve(result).finally(done);
+    } else {
+      inFlight.current = false;
+    }
+  };
 
-  if (isSuccess) {
-    return (
-      <Backdrop onClose={onClose}>
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="relative panel panel-dialog rounded-2xl shadow-2xl max-w-sm w-full p-5 text-center"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400">
-            <Icon icon="check" size={24} />
-          </div>
-          <h2 className="mt-3 text-base font-semibold text-gray-900 dark:text-white">{title || 'Success'}</h2>
-          {(message || children) && (
-            <div className="mt-1.5 text-sm text-gray-600 dark:text-gray-400">{message || children}</div>
-          )}
-        </div>
-      </Backdrop>
-    );
-  }
+  if (!isOpen) return null;
 
   const defaultFooter = onConfirm ? (
     <Fragment>
-      <Button onClick={onClose} variant="secondary" icon="close">Cancel</Button>
-      <Button onClick={onConfirm} variant={confirmVariant} icon={confirmIcon}>{confirmLabel}</Button>
+      <Button onClick={onClose} variant="secondary" icon="close" iconSize={iconSize}>{cancelLabel}</Button>
+      <Button onClick={confirm} variant={confirmVariant} icon={confirmIcon} iconSize={iconSize} disabled={pending || confirmDisabled}>{confirmLabel}</Button>
     </Fragment>
   ) : (
-    <Button onClick={onClose} variant="secondary" icon="close">Close</Button>
+    <Button onClick={onClose} variant="secondary" icon="close" iconSize={iconSize}>{closeLabel}</Button>
   );
   const footerContent = footer === false || !showFooter ? null : footer || defaultFooter;
 
-  return (
-    <Backdrop onClose={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={typeof title === 'string' ? title : undefined}
-        className={`relative panel panel-dialog rounded-2xl shadow-2xl ${SIZES[size] || SIZES.md} w-full`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* The same scale as a Card header, so a dialog does not arrive
-            noticeably larger than the page that opened it. */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3">
-          <h2 className="text-base font-semibold text-gray-900 dark:text-white">{title}</h2>
+  const box = isSuccess ? (
+    <div className="relative panel panel-dialog rounded-2xl shadow-2xl max-w-sm w-full p-5 m-3 text-center" onClick={(e) => e.stopPropagation()}>
+      <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400">
+        <Icon icon="check" size={24} />
+      </div>
+      <h2 className="mt-3 text-base font-semibold text-gray-900 dark:text-white">{title || successLabel}</h2>
+      {(message || children) && <div className="mt-1.5 text-sm text-gray-600 dark:text-gray-400">{message || children}</div>}
+    </div>
+  ) : (
+    <div
+      className={`relative panel panel-dialog flex flex-col max-sm:h-dvh max-sm:rounded-none sm:rounded-2xl shadow-2xl ${SIZES[size] || SIZES.md} max-sm:max-w-none w-full`}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* The same scale as a Card header, so a dialog does not arrive
+          noticeably larger than the page that opened it. The title keeps its
+          line; the controls beside it wrap. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 shrink-0">
+        <h2 className={`text-base font-semibold text-gray-900 dark:text-white ${headerExtra ? 'shrink-0 whitespace-nowrap' : 'min-w-0 flex-1'}`}>{title}</h2>
+        {headerExtra && <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 ml-auto min-w-0">{headerExtra}</div>}
+        {!hideClose && (
           <button
             type="button"
             onClick={onClose}
-            className="p-1 -mr-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
-            aria-label="Close"
+            className="shrink-0 p-1 -mr-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+            aria-label={closeLabel}
           >
             <Icon icon="close" size={20} />
           </button>
-        </div>
-
-        {/* The body scrolls on its own - unless what it holds already has a
-            list that scrolls (a file picker, search results): then the body
-            grows to fit and only the list scrolls, rather than one scrollbar
-            beside another. Every dialog gets this; none needs to be told. */}
-        <div className="px-5 py-4 max-h-[75vh] overflow-y-auto has-[.overflow-y-auto]:max-h-none has-[.overflow-y-auto]:overflow-visible has-[.overflow-auto]:max-h-none has-[.overflow-auto]:overflow-visible">
-          {children || (message && <p className="text-sm text-gray-700 dark:text-gray-300">{message}</p>)}
-        </div>
-
-        {footerContent && (
-          <div className="flex justify-end gap-2 px-5 py-3 rounded-b-2xl bg-black/[0.04] dark:bg-white/[0.04]">
-            {footerContent}
-          </div>
         )}
       </div>
-    </Backdrop>
+
+      {/* The body scrolls on its own - unless what it holds already has a
+          list that scrolls (a file picker, search results): then the body
+          grows to fit and only the list scrolls, rather than one scrollbar
+          beside another. As tall as the window allows. */}
+      <div className={scrollBody
+        ? 'px-4 py-3 max-h-[calc(100dvh-8rem)] max-sm:max-h-none max-sm:flex-1 max-sm:min-h-0 overflow-y-auto has-[.overflow-y-auto]:max-h-none has-[.overflow-y-auto]:overflow-visible has-[.overflow-auto]:max-h-none has-[.overflow-auto]:overflow-visible'
+        : 'px-4 py-3 max-sm:flex-1 max-sm:min-h-0 max-sm:overflow-y-auto'}
+      >
+        {children || (message && <p className="text-sm text-gray-700 dark:text-gray-300">{message}</p>)}
+      </div>
+
+      {footerContent && (
+        <div className="flex justify-end gap-2 px-4 py-2.5 shrink-0 sm:rounded-b-2xl bg-black/[0.04] dark:bg-white/[0.04]">
+          {footerContent}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    // data-modal lets a page's right-click menu tell a click inside a dialog
+    // from one on the page behind it.
+    <IconOnly.Provider value={false}>
+      <div
+        className="fixed inset-0 z-50 overflow-y-auto scrollbar-thin animate-[oui-fade-in_0.18s_ease-out_backwards] motion-reduce:animate-none"
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === 'string' ? title : undefined}
+        data-modal
+      >
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity" onClick={onClose} />
+        {/* min-h-full, not min-h-screen: the scroller above is already the
+            viewport, and a child a full screen tall plus this padding always
+            overflowed it. */}
+        <div className={`flex min-h-full items-center justify-center box-border ${isSuccess ? 'p-3' : 'p-0 sm:p-3'}`}>
+          {box}
+        </div>
+      </div>
+    </IconOnly.Provider>
   );
 };
 

@@ -10,6 +10,11 @@ import MiniPlayer from './MiniPlayer';
 import Desktop from './desktop/Desktop';
 import { Icon } from '../icons';
 
+const WORDS = {
+  pages: 'Pages', openMenu: 'Open the menu', closeMenu: 'Close the menu',
+  sidebarNames: 'Sidebar with names', sidebarIcons: 'Sidebar with icons only',
+};
+
 const WIDE = '(min-width: 768px)';
 const isWide = () => typeof window === 'undefined' || !window.matchMedia || window.matchMedia(WIDE).matches;
 
@@ -48,7 +53,7 @@ const TitleBar = ({ logo, title, subtitle, actions, theme, account, menuButton }
 
 // Phone: the pages in a compact menu that opens above the round button, with
 // their bubbles.
-const PageMenu = ({ nav, active, onSelect, onClose, panelRef }) => {
+const PageMenu = ({ nav, active, onSelect, onClose, panelRef, text }) => {
   const loose = nav.filter((i) => !i.section);
   const sections = [...new Set(nav.filter((i) => i.section).map((i) => i.section))];
   const item = (i) => {
@@ -76,7 +81,7 @@ const PageMenu = ({ nav, active, onSelect, onClose, panelRef }) => {
     <div
       ref={panelRef}
       role="menu"
-      aria-label="Pages"
+      aria-label={text.pages}
       className="fixed z-40 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl panel panel-menu shadow-2xl p-2 origin-bottom-right"
     >
       {loose.map(item)}
@@ -93,7 +98,7 @@ const PageMenu = ({ nav, active, onSelect, onClose, panelRef }) => {
 // The round menu button in the bottom right corner of a phone. Its corner
 // counts what waits on the pages: the red bubbles alone, pulsing, when there
 // are any, else every bubble but the quiet ones.
-const MenuButton = ({ nav, open, onClick, buttonRef }) => {
+const MenuButton = ({ nav, open, onClick, buttonRef, text }) => {
   const pills = nav.flatMap(badgesOf).filter((b) => b.tone !== 'quiet');
   const danger = pills.filter((b) => b.tone === 'danger');
   const count = (danger.length ? danger : pills).reduce((a, b) => a + (Number(b.n) || 0), 0);
@@ -103,7 +108,7 @@ const MenuButton = ({ nav, open, onClick, buttonRef }) => {
       ref={buttonRef}
       type="button"
       onClick={onClick}
-      aria-label={open ? 'Close the menu' : 'Open the menu'}
+      aria-label={open ? text.closeMenu : text.openMenu}
       aria-expanded={open}
       title={title || undefined}
       className="fixed z-40 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] w-14 h-14 rounded-full flex items-center justify-center bg-blue-500 text-on-accent shadow-lg shadow-black/25 active:scale-95 transition-transform"
@@ -156,6 +161,9 @@ const MenuButton = ({ nav, open, onClick, buttonRef }) => {
 //                           On by default; false leaves them to the app
 //   mediaText               the lightbox's and player's words, for an app in
 //                           another language (see MediaViewer, MiniPlayer)
+//   text                    its own words, for an app in another language:
+//                           { pages, openMenu, closeMenu, sidebarNames,
+//                           sidebarIcons }
 //   wallpaper               what useWallpaper returns: drawn behind the app,
 //                           and offered in the Appearance panel. Over a
 //                           picture the title bar, the sidebar and page
@@ -169,8 +177,9 @@ const MenuButton = ({ nav, open, onClick, buttonRef }) => {
 //                           defaultIcons, onHelp, onClockSettings, text …
 const AppShell = ({
   logo, title, subtitle, actions, theme, account, nav = [], active, onSelect, navMark = 'bar', credits = true, overlays = true, mediaText,
-  wallpaper, layout, renderPage, desktop, children,
+  wallpaper, layout, renderPage, desktop, text, children,
 }) => {
+  const words = { ...WORDS, ...text };
   const wide = useWide();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [menu, setMenu] = useState(false);
@@ -243,8 +252,8 @@ const AppShell = ({
               type="button"
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-2 -ml-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
-              aria-label={sidebarOpen ? 'Sidebar with icons only' : 'Sidebar with names'}
-              title={sidebarOpen ? 'Sidebar with icons only' : 'Sidebar with names'}
+              aria-label={sidebarOpen ? words.sidebarIcons : words.sidebarNames}
+              title={sidebarOpen ? words.sidebarIcons : words.sidebarNames}
               aria-expanded={sidebarOpen}
             >
               {/* Ignis's sidebar glyphs rather than a hamburger: the width a
@@ -276,8 +285,8 @@ const AppShell = ({
       </main>
       {nav.length > 0 && (
         <Fragment>
-          {menu && <PageMenu nav={nav} active={active} onSelect={onSelect} onClose={() => setMenu(false)} panelRef={panel} />}
-          <MenuButton nav={nav} open={menu} onClick={() => setMenu(!menu)} buttonRef={fab} />
+          {menu && <PageMenu nav={nav} active={active} onSelect={onSelect} onClose={() => setMenu(false)} panelRef={panel} text={words} />}
+          <MenuButton nav={nav} open={menu} onClick={() => setMenu(!menu)} buttonRef={fab} text={words} />
         </Fragment>
       )}
       {shared}
