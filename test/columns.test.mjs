@@ -56,8 +56,9 @@ try {
   ok(await shown(page, '.oui-cols-list') && await shown(page, '.oui-cols-main'), 'wide: list and content side by side');
   ok(!(await page.$('.oui-cols-side')), 'wide, two columns: no sections column');
   ok(await page.$eval('.oui-cols-list .oui-col-title', (e) => getComputedStyle(e).display !== 'none'), 'wide, two columns: the list keeps its title');
-  ok((await page.$$('.oui-dot')).length === 4, 'machine rows carry a state dot each');
-  ok((await page.$$('.oui-ring')).length === 2, 'the running machine has two rings');
+  ok((await page.$$('.oui-dot')).length === 5, 'machine rows carry a state dot each');
+  ok((await page.$$('.oui-ring')).length === 4, 'each running machine has two rings, also before its first CPU value');
+  ok(await page.$$eval('.oui-ring.is-empty', (e) => e.length === 1 && e[0].getAttribute('title') === 'CPU: measuring …'), 'a CPU value not measured yet: an empty ring saying so');
   ok(await page.$eval('.oui-col-row.is-selected .oui-col-label', (e) => e.textContent) === 'All machines', '"All" selected first');
   await page.click('.oui-col-group:nth-of-type(2) .oui-col-row');
   ok(await page.$eval('#card', (e) => e.className.includes('oui-state-run')), 'a picked machine: its card has the state corner');
@@ -67,15 +68,15 @@ try {
   // Three columns; a tablet: the sections as glyphs alone.
   // An app whose header names the list (ColumnsShell named): no title over it while wide.
   await page.goto(url('side=0&named=1'));
-  ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return getComputedStyle(t).display === 'none' && nav.getAttribute('aria-label') === 'Arc VMM'; }), 'named, wide: no title over the list, its aria-label stays');
-  ok(await page.$eval('.oui-cols-list', (e) => { const b = e.querySelector('#newvm').getBoundingClientRect(); const f = e.querySelector('.oui-col-search').getBoundingClientRect(); return Math.abs((b.top + b.height / 2) - (f.top + f.height / 2)) < 2 && b.left >= f.right; }), 'named, wide: the + beside the filter, centred on its line');
+  ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return t.getClientRects().length === 0 && nav.getAttribute('aria-label') === 'Arc VMM'; }), 'named, wide: no title over the list, its aria-label stays');
+  ok(await page.$eval('.oui-cols-list', (e) => { const f = e.querySelector('.oui-col-search').getBoundingClientRect(); const r = e.querySelector('.oui-col-row').getBoundingClientRect(); return !e.querySelector('.oui-col-head button') && Math.abs(f.width - r.width) < 2; }), 'named, wide: no action in the list, the filter as wide as the rows');
   await page.setViewport({ width: 390, height: 800 });
   await page.goto(url('side=0&named=1'));
   ok(await page.$eval('.oui-cols-list .oui-col-title', (e) => getComputedStyle(e).display !== 'none'), 'named, narrow: the list keeps its title');
   await page.setViewport({ width: 1400, height: 800 });
   await page.goto(url('side=1'));
   ok(await shown(page, '.oui-cols-side') && !(await page.$('.oui-cols-side.is-rail')), 'wide, three columns: sections with names');
-  ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return (!t || getComputedStyle(t).display === 'none') && (!nav || !!nav.getAttribute('aria-label')); }), 'wide, three columns: no title over the list (the section names it), its aria-label stays');
+  ok(await page.$eval('.oui-cols-list', (e) => { const t = e.querySelector('.oui-col-title'); const nav = e.querySelector('[role="navigation"]'); return (!t || t.getClientRects().length === 0) && (!nav || !!nav.getAttribute('aria-label')); }), 'wide, three columns: no title over the list (the section names it), its aria-label stays');
   await page.setViewport({ width: 960, height: 800 });
   await new Promise((r) => setTimeout(r, 150));
   ok(!!(await page.$('.oui-cols-side.is-rail')), 'tablet: the sections as glyphs alone');

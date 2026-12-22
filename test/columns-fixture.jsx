@@ -17,6 +17,7 @@ const VMS = [
   { id: 'win', name: 'Windows 11', sub: '8 CPU · 16 GB · 256 GB disks', dot: 'stop' },
   { id: 'deb', name: 'Debian', sub: '2 CPU · 2 GB · 32 GB disks', dot: 'pause' },
   { id: 'bad', name: 'Broken', sub: '1 CPU · 1 GB', dot: 'error' },
+  { id: 'new', name: 'Just started', sub: '2 CPU · 2 GB', dot: 'run', cpu: null, mem: 30 },
 ];
 
 const Detail = ({ vm }) => {
@@ -42,9 +43,8 @@ const MachineList = ({ view, sel, setView, setSel }) => {
   return (
     <ItemList
       title="Arc VMM"
-      head={<button type="button" id="newvm" title="New machine" aria-label="New machine" style="width:28px;height:28px">+</button>}
       all={{ label: 'All machines', icon: 'server', count: String(VMS.length), selected: view === 'machines' && !sel, onPick: () => { setView('machines'); setSel(''); } }}
-      rows={VMS.map((v) => ({ ...v, end: v.cpu != null ? <UsageRings cpu={v.cpu} mem={v.mem} /> : null }))}
+      rows={VMS.map((v) => ({ ...v, end: v.dot === 'run' ? <UsageRings running cpu={v.cpu} mem={v.mem} /> : null }))}
       selected={view === 'machines' ? sel : ''}
       onPick={(id) => { setView('machines'); setSel(id); if (cols) cols.show('main'); }}
       views={[{ label: 'Manage', items: [

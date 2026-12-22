@@ -218,32 +218,42 @@ export const Dot = ({ state = 'stop', title }) => (
   <span className={`oui-dot oui-dot-${state}`} title={title} aria-hidden={title ? undefined : 'true'} />
 );
 
-// CPU or memory as a small ring, its name and figure in the tooltip. Only
-// real samples: a value not known is no ring.
-export const MiniRing = ({ pct, color = '#3b82f6', label = '', size = 20 }) => {
+// CPU or memory as a small ring, its name and figure in the tooltip. A
+// value not known (pct null: not measured yet, or never reported) is an
+// empty grey ring, `note` saying why in the tooltip ("measuring …", "the
+// guest reports no value"), so nothing jumps when the value comes.
+export const MiniRing = ({ pct, color = '#3b82f6', label = '', size = 20, note = '' }) => {
   const r = 11;
   const c = 2 * Math.PI * r;
-  const p = Math.max(0, Math.min(100, Number(pct) || 0));
-  const text = `${label} ${Math.round(p)}%`.trim();
+  const known = pct !== null && pct !== undefined && pct !== '' && !Number.isNaN(Number(pct));
+  const p = known ? Math.max(0, Math.min(100, Number(pct))) : 0;
+  const text = known ? `${label} ${Math.round(p)}%`.trim() : `${label}${label ? ': ' : ''}${note || '–'}`;
   return (
-    <span className="oui-ring" title={text} aria-label={text} role="img">
+    <span className={`oui-ring${known ? '' : ' is-empty'}`} title={text} aria-label={text} role="img">
       <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true">
         <circle cx="14" cy="14" r={r} fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4" />
-        <circle cx="14" cy="14" r={r} fill="none" stroke={color} stroke-width="4" stroke-linecap="round"
-          stroke-dasharray={c} stroke-dashoffset={c * (1 - p / 100)} transform="rotate(-90 14 14)" />
+        {known && (
+          <circle cx="14" cy="14" r={r} fill="none" stroke={color} stroke-width="4" stroke-linecap="round"
+            stroke-dasharray={c} stroke-dashoffset={c * (1 - p / 100)} transform="rotate(-90 14 14)" />
+        )}
       </svg>
     </span>
   );
 };
 
-// CPU and memory of a running thing as two rings (red when high).
-export const UsageRings = ({ cpu, mem, cpuLabel = 'CPU', memLabel = 'RAM' }) => {
-  const has = (v) => v !== null && v !== undefined && !Number.isNaN(Number(v));
-  if (!has(cpu) && !has(mem)) return null;
+// CPU and memory of a running thing as two rings, CPU left, RAM right (red
+// when high). Always both while it runs (`running`, or either value known):
+// a value not there yet or never is an empty grey ring with `cpuNote` /
+// `memNote` in its tooltip (default: measuring …). A stopped thing: none.
+export const UsageRings = ({
+  cpu, mem, cpuLabel = 'CPU', memLabel = 'RAM', running, cpuNote = 'measuring …', memNote = 'measuring …',
+}) => {
+  const has = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
+  if (running === false || (!running && !has(cpu) && !has(mem))) return null;
   return (
     <span className="oui-rings">
-      {has(cpu) && <MiniRing pct={cpu} color={cpu > 85 ? '#ef4444' : '#3b82f6'} label={cpuLabel} />}
-      {has(mem) && <MiniRing pct={mem} color={mem > 90 ? '#ef4444' : '#a855f7'} label={memLabel} />}
+      <MiniRing pct={has(cpu) ? cpu : null} color={cpu > 85 ? '#ef4444' : '#3b82f6'} label={cpuLabel} note={cpuNote} />
+      <MiniRing pct={has(mem) ? mem : null} color={mem > 90 ? '#ef4444' : '#a855f7'} label={memLabel} note={memNote} />
     </span>
   );
 };
