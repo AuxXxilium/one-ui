@@ -3,14 +3,17 @@ import { useState } from 'preact/hooks';
 import {
   ColumnsShell, GroupedList, ItemList, DetailTop, ActionRow, UsageRings, stateEdge, useColumns,
 } from '../src/columns';
-import { applyAccent, applyDark } from '../src/theme';
+import { applyAccent, applyDark, applyMenu } from '../src/theme';
 
 // The columns layout with made-up machines, for test/columns.test.mjs:
 // ?side=1 adds the sections column, ?named=1 says the app's header names
-// the list, ?dark=1 the dark look.
+// the list, ?dark=1 the dark look, ?menu=one|corner|simple the menu's look,
+// ?state=1 a status corner on a section.
 const q = new URLSearchParams(location.search);
 applyAccent('blue');
 applyDark(q.get('dark') === '1');
+if (q.get('menu')) applyMenu(q.get('menu'));
+window.applyMenu = applyMenu;
 
 const VMS = [
   { id: 'dsm', name: 'DSM 7.3', sub: '4 CPU · 8 GB · 64 GB disks', dot: 'run', cpu: 23, mem: 61 },
@@ -43,11 +46,12 @@ const MachineList = ({ view, sel, setView, setSel }) => {
   return (
     <ItemList
       title="Arc VMM"
+      tone="red"
       all={{ label: 'All machines', icon: 'server', count: String(VMS.length), selected: view === 'machines' && !sel, onPick: () => { setView('machines'); setSel(''); } }}
       rows={VMS.map((v) => ({ ...v, end: v.dot === 'run' ? <UsageRings running cpu={v.cpu} mem={v.mem} /> : null }))}
       selected={view === 'machines' ? sel : ''}
       onPick={(id) => { setView('machines'); setSel(id); if (cols) cols.show('main'); }}
-      views={[{ label: 'Manage', items: [
+      views={[{ label: 'Manage', tone: 'blue', items: [
         { id: 'storage', label: 'Storage', icon: 'hardDrive', hue: 'amber', selected: view === 'storage', onPick: () => { setView('storage'); setSel(''); } },
         { id: 'network', label: 'Network', icon: 'network', hue: 'green', status: '2', selected: view === 'network', onPick: () => { setView('network'); setSel(''); } },
       ] }]}
@@ -61,9 +65,9 @@ const App = () => {
   const [sec, setSec] = useState('vmm');
   const side = q.get('side') === '1' ? (
     <GroupedList
-      groups={[{ items: [
+      groups={[{ tone: 'yellow', items: [
         { id: 'vmm', label: 'Virtual Machines', icon: 'server', hue: 'blue' },
-        { id: 'ctr', label: 'Containers', icon: 'package', hue: 'green' },
+        { id: 'ctr', label: 'Containers', icon: 'package', hue: 'green', state: q.get('state') === '1' ? 'warn' : undefined },
       ] }]}
       value={sec}
       onPick={(id) => setSec(id)}

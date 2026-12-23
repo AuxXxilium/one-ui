@@ -1,6 +1,7 @@
 import { h, Fragment } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import Sidebar, { NavBadges, badgesOf } from './Sidebar';
+import Sidebar, { NavBadges, badgesOf, toneOfSection } from './Sidebar';
+import { toneClass } from '../theme';
 import AppearanceMenu from './AppearanceMenu';
 import AccountMenu, { useDismiss } from './AccountMenu';
 import Credits from './Credits';
@@ -53,17 +54,17 @@ const TitleBar = ({ logo, title, subtitle, actions, theme, account, menuButton }
 
 // Phone: the pages in a compact menu that opens above the round button, with
 // their bubbles.
-const PageMenu = ({ nav, active, onSelect, onClose, panelRef, text }) => {
+const PageMenu = ({ nav, active, onSelect, onClose, panelRef, text, tones }) => {
   const loose = nav.filter((i) => !i.section);
   const sections = [...new Set(nav.filter((i) => i.section).map((i) => i.section))];
   const item = (i) => {
     const on = !i.href && i.id === active;
-    const cls = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
+    const cls = `oui-side-row ${on ? 'is-selected ' : ''}w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
       on ? 'bg-blue-100 dark:bg-blue-900/50 font-semibold' : 'hover:bg-black/5 dark:hover:bg-white/10'
     } text-gray-700 dark:text-gray-200`;
     const inner = (
       <Fragment>
-        <Icon icon={i.icon} size={20} className={on ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'} />
+        <Icon icon={i.icon} size={20} className={`oui-side-glyph ${on ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'}`} />
         <span className="flex-1 min-w-0 truncate text-[15px]">{i.label}</span>
         <NavBadges item={i} />
         {i.href && <span className="text-xs text-gray-400 dark:text-gray-500" aria-hidden="true">↗</span>}
@@ -84,9 +85,9 @@ const PageMenu = ({ nav, active, onSelect, onClose, panelRef, text }) => {
       aria-label={text.pages}
       className="fixed z-40 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl panel panel-menu shadow-2xl p-2 origin-bottom-right"
     >
-      {loose.map(item)}
+      <div className={toneClass(toneOfSection(tones, sections, ''))}>{loose.map(item)}</div>
       {sections.map((s) => (
-        <div key={s} className="pt-1.5">
+        <div key={s} className={`pt-1.5 ${toneClass(toneOfSection(tones, sections, s))}`}>
           <div className="px-3 pt-1 pb-0.5 text-[11px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">{s}</div>
           {nav.filter((i) => i.section === s).map(item)}
         </div>
@@ -152,6 +153,8 @@ const MenuButton = ({ nav, open, onClick, buttonRef, text }) => {
 //                           and the current page
 //   navMark                 how the Sidebar marks the current page: 'bar'
 //                           (the default) or 'corner'
+//   navTones                the sections' colours in the One UI and Corner
+//                           menu, by name: { '': 'red', Media: 'blue' }
 //   credits                 the One UI credit at the foot of the sidebar, or
 //                           of the page on a phone; on by default, see
 //                           NOTICE before turning it off
@@ -176,7 +179,7 @@ const MenuButton = ({ nav, open, onClick, buttonRef, text }) => {
 //   desktop                 more options for the Desktop: storageKey,
 //                           defaultIcons, onHelp, onClockSettings, text …
 const AppShell = ({
-  logo, title, subtitle, actions, theme, account, nav = [], active, onSelect, navMark = 'bar', credits = true, overlays = true, mediaText,
+  logo, title, subtitle, actions, theme, account, nav = [], active, onSelect, navMark = 'bar', navTones, credits = true, overlays = true, mediaText,
   wallpaper, layout, renderPage, desktop, text, children,
 }) => {
   const words = { ...WORDS, ...text };
@@ -264,7 +267,7 @@ const AppShell = ({
         />
         <div className="flex flex-1 overflow-hidden min-h-0">
           {nav.length > 0 && (
-            <Sidebar items={nav} active={active} onSelect={onSelect} mark={navMark} open={sidebarOpen} footer={credits ? <Credits compact /> : null} />
+            <Sidebar items={nav} active={active} onSelect={onSelect} mark={navMark} tones={navTones} open={sidebarOpen} footer={credits ? <Credits compact /> : null} />
           )}
           <main className="flex-1 min-w-0 overflow-auto p-4 sm:p-6 sm:pl-3">
             {children}
@@ -285,7 +288,7 @@ const AppShell = ({
       </main>
       {nav.length > 0 && (
         <Fragment>
-          {menu && <PageMenu nav={nav} active={active} onSelect={onSelect} onClose={() => setMenu(false)} panelRef={panel} text={words} />}
+          {menu && <PageMenu nav={nav} active={active} onSelect={onSelect} onClose={() => setMenu(false)} panelRef={panel} text={words} tones={navTones} />}
           <MenuButton nav={nav} open={menu} onClick={() => setMenu(!menu)} buttonRef={fab} text={words} />
         </Fragment>
       )}

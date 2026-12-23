@@ -304,7 +304,7 @@ const Window = ({
           window lays its page out narrow. At its top or bottom the wheel
           stops here rather than passing to the desktop. A page that hands
           out its list (ColumnContent) has it on the left inside the window. */}
-      <WindowColumns width={rect.w} page={{ id: app.id, label: app.label }} pageRef={pageRef} pageClass="scrollbar-thin px-4 sm:px-5 pb-5 pt-1">
+      <WindowColumns width={rect.w} page={{ id: app.id, label: app.label, tone: app.tone }} pageRef={pageRef} pageClass="scrollbar-thin px-4 sm:px-5 pb-5 pt-1">
         <InWindow.Provider value={true}>{children}</InWindow.Provider>
       </WindowColumns>
 

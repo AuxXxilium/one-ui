@@ -43,7 +43,7 @@ export { default as Credits, ONE_UI_CREDITS } from './components/Credits';
 export { ICONS, Icon, IconTile, IconLabel, PLAIN_ICONS, PLAIN_NAMES, isPlainAction } from './icons';
 export { inputClass, labelClass, hintClass } from './styles';
 export {
-  ACCENT_PRESETS, DEFAULT_ACCENT, swatchOf,
+  ACCENT_PRESETS, DEFAULT_ACCENT, swatchOf, MENU_STYLES, DEFAULT_MENU, TONES, toneClass, applyMenu, readStoredMenu,
   applyAccent, applyDark, applyGlass, readStoredAccent, readStoredDark, readStoredGlass, storeValue,
 } from './theme';
 export { useTheme } from './useTheme';

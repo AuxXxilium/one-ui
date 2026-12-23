@@ -1153,7 +1153,7 @@ const renderPage = (id) => {
 };
 
 const App = () => {
-  const theme = useTheme();
+  const theme = useTheme({ menuKey: 'menuStyle' });
   const wallpaper = useWallpaper();
   const layout = useLayout();
   const openRef = useRef(null);

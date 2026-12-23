@@ -128,7 +128,7 @@ Then write ordinary HTML with the classes listed under [Plain HTML](#plain-html-
 
 ## Light, dark, colour and glass
 
-The sun/moon button opens the **appearance menu**. It has three settings, and each one is remembered in the browser. In an app with sign-in, the same settings are in the user menu instead (see [User menu](#user-menu)).
+The sun/moon button opens the **appearance menu**. It has three settings (four with the menu's look), and each one is remembered in the browser. In an app with sign-in, the same settings are in the user menu instead (see [User menu](#user-menu)).
 
 <img src="docs/renders/appearance-menu.png" alt="The appearance menu" width="720">
 
@@ -138,6 +138,8 @@ The sun/moon button opens the **appearance menu**. It has three settings, and ea
 | **Surface** | Solid · Glass | **Glass** makes every box slightly see-through, with a soft blur behind it, over a stronger coloured background. |
 | **Color** | Red · Blue · Amber · Graphite · Pastel Green | The highlight colour: buttons, the current page, links, progress bars. |
 
+| **Menu** | One UI · Corner · Simple | How the page list and the lists beside it mark where you are. **One UI**: a bar and a tint in the group's colour, the name in it too. **Corner**: a thin line round the upper left corner in that colour. **Simple**: a grey step with a filled tile. Only in an app that asks for it, see below. |
+
 Status colours **never** change with the highlight: green always means good and red always means a problem.
 
 **Another colour?** Add an entry to `ACCENT_PRESETS` in `src/theme.js`, with its shades from 50 to 950 like the five that are there. It shows up in the menu by itself.
@@ -145,6 +147,9 @@ Status colours **never** change with the highlight: green always means good and 
 **In code:** `useTheme()` does all of this for you. Pass it options if your app already stores the settings under other names, or uses a different starting colour:
 
 ```js
+// Let people choose the menu's look too (One UI unless they pick another):
+const theme = useTheme({ menuKey: 'menuStyle' });
+
 // Keep the names an app already stores its settings under, and start on amber:
 const theme = useTheme({ accentKey: 'myapp_accent', darkKey: 'myapp_dark', defaultAccent: 'amber' });
 

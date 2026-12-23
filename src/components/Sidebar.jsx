@@ -1,6 +1,7 @@
 import { h, Fragment } from 'preact';
 import { useState, useCallback } from 'preact/hooks';
 import { Icon } from '../icons';
+import { TONES, toneClass } from '../theme';
 
 // Persisted as an array of the collapsed section names, so a section added
 // later starts expanded rather than inheriting a stale stored map.
@@ -20,6 +21,12 @@ const loadCollapsed = (key) => {
 // for something merely at work - quiet ones put no count on the phone's
 // menu button. A count of 0 shows nothing.
 export const badgesOf = (item) => [].concat(item?.badge ?? []).map((b) => (typeof b === 'object' ? b : { n: b })).filter((b) => b && b.n);
+
+// A section's colour in the One UI and Corner menu (theme.js MENU_STYLES): the
+// app's own by the section's name ('' the pages without one), else in order.
+export const toneOfSection = (tones, sections, section) => (
+  (tones && tones[section]) || TONES[(section ? sections.indexOf(section) + 1 : 0) % TONES.length]
+);
 
 const PILL = {
   danger: 'bg-red-500 text-white',
@@ -65,9 +72,13 @@ export const NavBadges = ({ item }) => {
 // instead of card-coloured, as the columns layout's selected row;
 // mark="corner" marks the current page with the status corner's shape in the
 // accent (one-ui.css .nav-corner) instead of the filled tile.
+//
+// All that is the Simple look and an app's that offers no choice of menus;
+// One UI and Corner draw the rows as the columns layout does (columns.css), in
+// the sections' colours: tones, { [section]: tone, '': tone }.
 const TILE = 'rounded-lg bg-[rgb(var(--accent-500))] dark:bg-[rgb(var(--accent-400))] text-[rgb(var(--accent-on))]';
 
-const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCollapsedSections', footer, mark = 'tile' }) => {
+const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCollapsedSections', footer, mark = 'tile', tones }) => {
   const [collapsed, setCollapsed] = useState(() => loadCollapsed(storageKey));
 
   const toggleSection = useCallback((section) => {
@@ -86,7 +97,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
   const loose = items.filter((item) => !item.section);
   const sections = [...new Set(items.filter((item) => item.section).map((item) => item.section))];
 
-  const itemClass = (isActive) => `group w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors duration-150 ${
+  const itemClass = (isActive) => `oui-side-row ${isActive ? 'is-selected ' : ''}group w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-colors duration-150 ${
     isActive
       ? (mark === 'raised' ? 'relative bg-black/[0.06] dark:bg-white/10' : `panel relative shadow-[0_1px_2px_0_rgb(0_0_0/0.05)]${mark === 'corner' ? ' nav-corner' : ''}`)
       : 'hover:bg-white/60 dark:hover:bg-white/5'
@@ -102,7 +113,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
     const inner = (
       <Fragment>
         <span
-          className={`relative flex items-center justify-center shrink-0 w-8 h-8 transition-colors ${
+          className={`oui-side-glyph relative flex items-center justify-center shrink-0 w-8 h-8 transition-colors ${
             isActive
               ? (mark === 'corner' ? 'text-blue-600 dark:text-blue-400' : TILE)
               : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200'
@@ -113,7 +124,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
         </span>
         {open && (
           <span className="flex-1 flex items-center justify-between gap-2 min-w-0">
-            <span className={`text-[15px] leading-tight truncate text-gray-700 dark:text-gray-200 ${isActive ? 'font-semibold' : 'font-medium'}`}>
+            <span className={`oui-side-label text-[15px] leading-tight truncate text-gray-700 dark:text-gray-200 ${isActive ? 'font-semibold' : 'font-medium'}`}>
               {item.label}
             </span>
             <NavBadges item={item} />
@@ -147,7 +158,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
   return (
     <aside className={`transition-all duration-300 ease-in-out flex flex-col shrink-0 overflow-hidden ${open ? 'w-64' : 'w-0 md:w-20'}`}>
       <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
-        {loose.length > 0 && <div className="space-y-0.5 pb-2">{loose.map(renderItem)}</div>}
+        {loose.length > 0 && <div className={`oui-side-group space-y-0.5 pb-2 ${toneClass(toneOfSection(tones, sections, ''))}`}>{loose.map(renderItem)}</div>}
         {sections.map((section) => {
           const sectionItems = items.filter((item) => item.section === section);
           // The section holding the current page stays open, so something on
@@ -177,7 +188,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
                 <div className="mx-auto my-2 w-8 border-t border-gray-300/70 dark:border-gray-700" />
               )}
               {!isCollapsed && (
-                <div id={bodyId} className="space-y-0.5">
+                <div id={bodyId} className={`oui-side-group space-y-0.5 ${toneClass(toneOfSection(tones, sections, section))}`}>
                   {sectionItems.map(renderItem)}
                 </div>
               )}

@@ -18,7 +18,7 @@ import { readDesktop, writeDesktop, APP_MIME } from './state';
 // app's whole frame on its own.
 //
 //   apps          the pages: AppShell's nav items, { id, label, icon,
-//                 subtitle?, section?, sectionLabel?, color?, href? }. One
+//                 subtitle?, section?, sectionLabel?, color?, tone?, href? }. One
 //                 with href opens that address in a new tab from the launcher
 //                 instead of a window. color (a hex value) is what its tile
 //                 and its section's name are drawn in, the accent without.

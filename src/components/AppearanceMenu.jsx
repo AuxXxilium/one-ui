@@ -1,6 +1,6 @@
 import { h, Fragment } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
-import { ACCENT_PRESETS, swatchOf } from '../theme';
+import { ACCENT_PRESETS, MENU_STYLES, swatchOf } from '../theme';
 import { wallpapers } from '../wallpapers';
 import { Icon } from '../icons';
 
@@ -47,15 +47,32 @@ const WallpaperTile = ({ label, active, onClick, className = '', style, t = (x) 
   </button>
 );
 
+// Three choices side by side, words alone.
+const ChoiceButton = ({ active, onClick, label }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-pressed={active}
+    className={`px-1 py-1.5 rounded-lg text-[13px] text-center truncate transition-colors ${
+      active
+        ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
+        : 'bg-black/5 text-gray-900 dark:bg-white/10 dark:text-white hover:bg-black/10 dark:hover:bg-white/15'
+    }`}
+  >
+    {label}
+  </button>
+);
+
 // The choices themselves: Mode as two buttons, Surface (solid or glass) only
-// when setGlass is passed, Layout with a `layout` (useLayout), Color as a row
+// when setGlass is passed, Menu (the navigation's look) only with setMenu,
+// Layout with a `layout` (useLayout), Color as a row
 // of dots with the one in use ringed, and Wallpaper with a `wallpaper`
 // (useWallpaper). The appearance menu shows them, and so does AppShell's
 // account menu. `onDone` closes whatever holds them when a choice hands over
 // to something else - choosing a picture opens the file dialog. `t`
 // translates its words (the app's own i18n); without one they are English.
 export const AppearancePanel = ({
-  dark, setDark, accent, setAccent, glass, setGlass, presets = ACCENT_PRESETS, layout, wallpaper, onDone, t = (x) => x,
+  dark, setDark, accent, setAccent, glass, setGlass, menu, setMenu, presets = ACCENT_PRESETS, layout, wallpaper, onDone, t = (x) => x,
 }) => (
   <Fragment>
     <div className="px-0.5 pt-0.5 text-xs font-semibold text-gray-500 dark:text-gray-400">{t('Mode')}</div>
@@ -69,6 +86,14 @@ export const AppearancePanel = ({
         <div className="grid grid-cols-2 gap-1">
           <ModeButton active={!glass} onClick={() => setGlass(false)} icon="stop" label={t('Solid')} />
           <ModeButton active={glass} onClick={() => setGlass(true)} icon="layers" label={t('Glass')} />
+        </div>
+      </Fragment>
+    )}
+    {setMenu && (
+      <Fragment>
+        <Heading>{t('Menu')}</Heading>
+        <div className="grid grid-cols-3 gap-1">
+          {MENU_STYLES.map((m) => <ChoiceButton key={m.id} active={menu === m.id} onClick={() => setMenu(m.id)} label={t(m.label)} />)}
         </div>
       </Fragment>
     )}

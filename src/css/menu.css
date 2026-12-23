@@ -1,0 +1,84 @@
+/* ---- The menu's three looks (owner, 2026-12-23), chosen by the person in
+   Appearance: data-menu on <html> (theme.js applyMenu), "one", "corner" or
+   "simple". An app that never sets it has everything above as it is.
+
+   With it the rows have one size in every app and in all three looks, so a
+   switch moves nothing: 40 px, 1 px between them, an 18 px glyph, 14.5 px
+   text; 50 px and 16 px where one level fills a phone, and room for the line
+   under a name. Simple is the look above on those rows. One UI and Corner have
+   no boxes and no dividers round the groups and no tile behind the glyph,
+   which stands in its group's colour (--tone, from the group, the row or
+   whatever holds the list; the accent without). The status marks (corner,
+   dots, pills) are the same in all three.
+
+   :not(#_) lifts these over the rules above and an app's own, which count up
+   to six classes. */
+.oui-tone-red { --tone: #dc2626; } .dark .oui-tone-red { --tone: #f87171; }
+.oui-tone-blue { --tone: #2563eb; } .dark .oui-tone-blue { --tone: #60a5fa; }
+.oui-tone-violet { --tone: #9333ea; } .dark .oui-tone-violet { --tone: #c084fc; }
+.oui-tone-green { --tone: #15803d; } .dark .oui-tone-green { --tone: #4ade80; }
+.oui-tone-pink { --tone: #db2777; } .dark .oui-tone-pink { --tone: #f472b6; }
+.oui-tone-cyan { --tone: #0e7490; } .dark .oui-tone-cyan { --tone: #22d3ee; }
+.oui-tone-orange { --tone: #c2410c; } .dark .oui-tone-orange { --tone: #fb923c; }
+.oui-tone-yellow { --tone: #a16207; } .dark .oui-tone-yellow { --tone: #eab308; }
+.oui-tone-indigo { --tone: #4f46e5; } .dark .oui-tone-indigo { --tone: #818cf8; }
+.oui-tone-lime { --tone: #4d7c0f; } .dark .oui-tone-lime { --tone: #a3e635; }
+
+/* The size. */
+:root:not(#_)[data-menu] :is(.oui-col-row, .oui-side-row) {
+  --row-tone: var(--tone, rgb(var(--accent-700)));
+  box-sizing: border-box; min-height: 40px; padding: .25rem .5rem; gap: .65rem; font-size: 14.5px;
+}
+:root.dark:not(#_)[data-menu] :is(.oui-col-row, .oui-side-row) { --row-tone: var(--tone, rgb(var(--accent-400))); }
+:root:not(#_)[data-menu] .oui-col-row:has(.oui-col-sub) { padding-top: .5rem; padding-bottom: .5rem; }
+:root:not(#_)[data-menu] .oui-col-group > .oui-col-row + .oui-col-row { margin-top: 1px; border-top: 0; }
+:root:not(#_)[data-menu] .oui-col-row .oui-glyph-tile { width: 1.75rem; height: 1.75rem; }
+:root:not(#_)[data-menu] .oui-col-row .oui-glyph-tile :is(svg, .oui-glyph-html) { width: 18px; height: 18px; }
+/* The glyphs alone. */
+:root:not(#_)[data-menu] :is(.oui-cols-side.is-rail, .oui-wcols[data-size="rail"] .oui-wcol) .oui-col-row { min-height: 0; padding: .45rem; }
+/* One level at a time, on a phone. */
+:root:not(#_)[data-menu] .oui-cols[data-narrow="1"] .oui-col-row { min-height: 50px; padding: .625rem .75rem; font-size: 16px; }
+:root:not(#_)[data-menu] .oui-cols[data-narrow="1"] .oui-col-row .oui-glyph-tile { width: 1.875rem; height: 1.875rem; }
+
+/* Simple: the divider in the pixel between two rows, where the group is a box. */
+:root:not(#_)[data-menu="simple"] :is(.oui-cols-list, .oui-cols[data-narrow="1"] .oui-cols-side) .oui-col-group > .oui-col-row + .oui-col-row { box-shadow: 0 -1px 0 0 rgb(0 0 0 / .06); }
+:root.dark:not(#_)[data-menu="simple"] :is(.oui-cols-list, .oui-cols[data-narrow="1"] .oui-cols-side) .oui-col-group > .oui-col-row + .oui-col-row { box-shadow: 0 -1px 0 0 rgb(255 255 255 / .06); }
+
+/* One UI and Corner: the rows on the ground, the glyphs in their colour. */
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-col-group { background: transparent; overflow: visible; }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) :is(.oui-col-row:not(.oui-state-edge), .oui-side-row) { border-radius: .75rem; }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-col-row .oui-glyph-tile { background: transparent; color: var(--row-tone); }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row .oui-side-glyph { background: transparent; color: var(--row-tone); }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-col-row .oui-col-label { font-weight: 500; }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .is-selected :is(.oui-col-label, .oui-side-label) { font-weight: 600; }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row.is-selected { position: relative; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row.nav-corner::after { content: none; }
+
+/* One UI: a bar down the left edge that follows the rounding, a tint fading
+   to the right, name and glyph in the group's colour. */
+:root:not(#_)[data-menu="one"] :is(.oui-col-row, .oui-side-row).is-selected {
+  color: color-mix(in srgb, var(--row-tone) 80%, black);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--row-tone) 14%, transparent), color-mix(in srgb, var(--row-tone) 5%, transparent));
+  box-shadow: inset 4px 0 0 0 color-mix(in srgb, var(--row-tone) 75%, transparent);
+}
+:root.dark:not(#_)[data-menu="one"] :is(.oui-col-row, .oui-side-row).is-selected {
+  color: color-mix(in srgb, var(--row-tone) 65%, white);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--row-tone) 16%, transparent), color-mix(in srgb, var(--row-tone) 5%, transparent));
+}
+:root:not(#_)[data-menu="one"] .is-selected :is(.oui-glyph-tile, .oui-side-glyph, .oui-side-label) { color: inherit; }
+
+/* Corner: a line round the upper left corner in the group's colour, fading
+   out along both edges, on a faint step; the name keeps its colour. A row
+   with a status corner has that one alone. */
+:root:not(#_)[data-menu="corner"] :is(.oui-col-row, .oui-side-row).is-selected { position: relative; background: rgb(0 0 0 / .045); color: #18181b; box-shadow: none; }
+:root.dark:not(#_)[data-menu="corner"] :is(.oui-col-row, .oui-side-row).is-selected { background: rgb(255 255 255 / .07); color: #fff; }
+:root:not(#_)[data-menu="corner"] .is-selected .oui-side-label { color: inherit; }
+:root:not(#_)[data-menu="corner"] :is(.oui-col-row:not(.oui-state-edge), .oui-side-row).is-selected::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border-top: 2px solid var(--row-tone); border-left: 2px solid var(--row-tone);
+  -webkit-mask: radial-gradient(circle at 0 0, #000 1.5rem, transparent 7.5rem), linear-gradient(#000 25%, transparent 90%); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at 0 0, #000 1.5rem, transparent 7.5rem), linear-gradient(#000 25%, transparent 90%); mask-composite: intersect;
+}
+:root:not(#_)[data-menu="corner"] :is(.oui-cols-side.is-rail, .oui-wcols[data-size="rail"] .oui-wcol) .oui-col-row.is-selected::before {
+  -webkit-mask: radial-gradient(circle at 0 0, #000 .75rem, transparent 2.25rem); mask: radial-gradient(circle at 0 0, #000 .75rem, transparent 2.25rem);
+}

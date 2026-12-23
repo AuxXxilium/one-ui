@@ -1,6 +1,7 @@
 import { h, Fragment, createContext } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon, ICONS } from './icons';
+import { toneClass } from './theme';
 
 // The columns layout, as Ignis has it since 2026-12-20 (like macOS System
 // Settings and iPhone Settings):
@@ -70,9 +71,11 @@ const useWidth = (ref) => {
 // own history). `named`: the app's own header (or the window's title bar)
 // already names the list, so the list shows no title of its own while the
 // shell is wide, as beside a sections column with names (columns.css).
+// `listTone` the list's colour where its groups name none: the open section's
+// (theme.js TONES).
 export const ColumnsShell = ({
   side, list, children, narrowBelow = 768, railBelow = 1100, rail: railChosen = false,
-  start = 'list', sideTitle = '', listTitle = '', history = true, className = '', mainRef, mainClass = '', named = false,
+  start = 'list', sideTitle = '', listTitle = '', history = true, className = '', mainRef, mainClass = '', named = false, listTone,
 }) => {
   const ref = useRef(null);
   const width = useWidth(ref);
@@ -178,7 +181,7 @@ export const ColumnsShell = ({
       >
         {side && <aside className={`oui-cols-side${rail ? ' is-rail' : ''}`}>{side}</aside>}
         {list && (
-          <div className="oui-cols-list">
+          <div className={listTone ? `oui-cols-list ${toneClass(listTone)}` : 'oui-cols-list'}>
             {narrow && side && backBtn(sideTitle, back)}
             <div className="oui-cols-list-body">{list}</div>
           </div>
@@ -271,8 +274,9 @@ export const ColumnContent = ({ children }) => {
 // a back button. A page that hands out no list has the window to itself.
 //
 //   width     the window's, in px
-//   page      { id, label }: the list's name for a screen reader and on the
-//             back button; handed on to the page (useColumnHost().page)
+//   page      { id, label, tone }: the list's name for a screen reader and on the
+//             back button, and its section's colour; handed on to the page
+//             (useColumnHost().page)
 //   pageRef, pageClass   the scrolling page
 //
 // The host it provides: { slot, page, win: true, drill, show('list'|'main') };
@@ -287,7 +291,7 @@ export const WindowColumns = ({ width, page, wideAt = 860, railAt = 600, pageRef
   return (
     <ColumnHost.Provider value={{ slot, page, win: true, drill, show }}>
       <div className="oui-wcols" data-size={size} data-list={filled ? '1' : '0'} data-view={drill && filled ? level : 'all'}>
-        <nav className="oui-wcol scrollbar-thin" aria-label={page && page.label}>
+        <nav className={`oui-wcol scrollbar-thin ${toneClass(page && page.tone)}`} aria-label={page && page.label}>
           <ColumnSlot slot={slot} />
         </nav>
         <div ref={pageRef} className={`oui-win-page ${pageClass}`}>
@@ -440,10 +444,12 @@ export const ColumnHead = ({ title, children }) => (
 // otherwise a button. Picking it in a narrow shell goes to `next`: the
 // content ('main', default), the list ('list', a row of the sections) or
 // nowhere (null). `size` 'lg' the larger glyph tile (an app's sections);
-// `external` a link that opens in a new tab, with its mark.
+// `external` a link that opens in a new tab, with its mark. `tone` the colour
+// of the group it belongs to where the group or the list does not say
+// (theme.js TONES); without any the accent. `state` a status corner.
 export const NavRow = ({
   href, selected, onPick, icon, glyph, html, hue, label, sub, status, title, end, dot, dotTitle, next = 'main',
-  size, external = false,
+  size, external = false, tone, state,
 }) => {
   const cols = useColumns();
   const pick = (e) => {
@@ -471,23 +477,23 @@ export const NavRow = ({
     'aria-current': selected ? 'page' : undefined,
     title: title || undefined,
     // The row's hue for its selected mark (the corner's line).
-    className: `oui-col-row${selected ? ' is-selected' : ''}${hue ? ` ${hueClass(hue)}` : ''}`,
+    className: `oui-col-row${selected ? ' is-selected' : ''}${hue ? ` ${hueClass(hue)}` : ''}${tone ? ` ${toneClass(tone)}` : ''}${state ? ` ${stateEdge(state)}` : ''}`,
     onClick: pick,
   };
   return href ? <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} {...common}>{inner}</a> : <button type="button" {...common}>{inner}</button>;
 };
 
 // A group of rows on an inset ground, with an optional caption above (on a
-// rail of glyphs alone a thin line in its place).
-export const NavGroup = ({ label, children }) => (
+// rail of glyphs alone a thin line in its place). `tone` the group's colour.
+export const NavGroup = ({ label, tone, children }) => (
   <Fragment>
     {label && <div className="oui-col-caption">{label}</div>}
-    <div className="oui-col-group">{children}</div>
+    <div className={tone ? `oui-col-group ${toneClass(tone)}` : 'oui-col-group'}>{children}</div>
   </Fragment>
 );
 
 // An app's or a section's views as the list: groups of rows
-// ({ label?, items: [{ id, label, sub?, title?, status?, icon?, glyph?, html?, hue?, href? }] }),
+// ({ label?, tone?, items: [{ id, label, sub?, title?, status?, icon?, glyph?, html?, hue?, href? }] }),
 // the one shown (`value`) marked. As the sections column: next="list".
 export const GroupedList = ({ groups, value, onPick, title, head, before, after, next = 'main' }) => (
   <Fragment>
@@ -495,7 +501,7 @@ export const GroupedList = ({ groups, value, onPick, title, head, before, after,
     {before}
     <div onKeyDown={onListKeys} role="navigation" aria-label={title || undefined}>
       {groups.filter((g) => g && g.items && g.items.length).map((g, gi) => (
-        <NavGroup key={g.label || gi} label={g.label}>
+        <NavGroup key={g.label || gi} label={g.label} tone={g.tone}>
           {g.items.map((it) => (
             <NavRow
               key={it.id}
@@ -512,6 +518,8 @@ export const GroupedList = ({ groups, value, onPick, title, head, before, after,
               title={it.title}
               end={it.end}
               dot={it.dot}
+              tone={it.tone}
+              state={it.state}
               next={next}
             />
           ))}
@@ -538,9 +546,10 @@ export const ListFilter = ({ value, onInput, onKeyDown, placeholder = 'Filter', 
 // their own. rows: [{ id, name, sub, dot, dotTitle, end, title, href }];
 // all: { label, icon, glyph, hue, count, selected, onPick, href };
 // views: [{ id, label, icon, glyph, hue, status, selected, onPick, href }]
-// or groups of them ({ label, items }).
+// or groups of them ({ label, tone, items }). `tone` the colour of "All" and
+// the things.
 export const ItemList = ({
-  title, head, all, rows, selected, onPick, views, filterAt = 4, filterPlaceholder = 'Filter', filterLabel, empty,
+  title, head, all, rows, selected, onPick, views, filterAt = 4, filterPlaceholder = 'Filter', filterLabel, empty, tone,
 }) => {
   const [filter, setFilter] = useState('');
   const q = filter.trim().toLocaleLowerCase();
@@ -555,13 +564,13 @@ export const ItemList = ({
       )}
       <div onKeyDown={onListKeys} role="navigation" aria-label={title || undefined}>
         {all && (
-          <NavGroup>
+          <NavGroup tone={tone}>
             <NavRow href={all.href} selected={all.selected} onPick={all.onPick} icon={all.icon} glyph={all.glyph}
               hue={all.hue || 'blue'} label={all.label} status={all.count} />
           </NavGroup>
         )}
         {shown.length > 0 && (
-          <NavGroup>
+          <NavGroup tone={tone}>
             {shown.map((r) => (
               <NavRow key={r.id} href={r.href} selected={selected === r.id} onPick={() => onPick(r.id)}
                 dot={r.dot || 'stop'} dotTitle={r.dotTitle} label={r.name} sub={r.sub} title={r.title} end={r.end}
@@ -571,7 +580,7 @@ export const ItemList = ({
         )}
         {!shown.length && empty && <div className="oui-col-none">{empty}</div>}
         {viewGroups.map((g, gi) => (
-          <NavGroup key={g.label || gi} label={g.label}>
+          <NavGroup key={g.label || gi} label={g.label} tone={g.tone}>
             {g.items.map((v) => (
               <NavRow key={v.id} href={v.href} selected={!!v.selected} onPick={v.onPick} icon={v.icon} glyph={v.glyph}
                 html={v.html} hue={v.hue || 'gray'} label={v.label} status={v.status} />

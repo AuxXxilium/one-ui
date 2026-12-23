@@ -8,6 +8,9 @@
    own width, so it follows a window, not the screen). No 1px edge around
    any box: fills set them apart; dividers between rows stay. */
 
+/* The menu's three looks and the groups' colours. */
+@import './css/menu.css';
+
 .oui-cols { position: relative; display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; height: 100%; overflow: hidden; }
 
 /* The sections. */

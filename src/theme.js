@@ -130,6 +130,39 @@ export function applyGlass(on) {
   document.documentElement.classList.toggle('glass', !!on);
 }
 
+// The navigation's three looks, one choice for the sections, the lists and
+// the desktop's windows (columns.css): 'one' (the row's group colour as a bar
+// on the left, a tint and the name in it), 'corner' (a thin line round the
+// upper left corner in it) and 'simple' (the grey step with the filled tile).
+// data-menu on <html>; the rows have the same size in all three. An app that
+// never sets it keeps the look and the sizes it had.
+export const MENU_STYLES = [
+  { id: 'one', label: 'One UI' },
+  { id: 'corner', label: 'Corner' },
+  { id: 'simple', label: 'Simple' },
+];
+export const DEFAULT_MENU = 'one';
+const menuOf = (id, fallback = DEFAULT_MENU) => (MENU_STYLES.some((m) => m.id === id) ? id : fallback);
+
+export function applyMenu(id) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.setAttribute('data-menu', menuOf(id));
+}
+
+export function readStoredMenu(key = 'menuStyle', fallback = DEFAULT_MENU) {
+  try {
+    return menuOf(localStorage.getItem(key), fallback);
+  } catch (e) {
+    return fallback;
+  }
+}
+
+// The groups' colours by name. A group's colour belongs to its id, not to its
+// place: an app names it (`tone` on a group or a row), so it stays when other
+// groups come and go. In this order where nothing names one.
+export const TONES = ['red', 'blue', 'violet', 'green', 'pink', 'cyan', 'orange', 'yellow', 'indigo', 'lime'];
+export const toneClass = (tone) => (TONES.indexOf(tone) !== -1 ? `oui-tone-${tone}` : '');
+
 // The stored accent, checked against the presets. A value left by an older
 // build is mapped onto its successor; anything else is treated as unset.
 export function readStoredAccent(key = 'accentColor', fallback = DEFAULT_ACCENT) {

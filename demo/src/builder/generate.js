@@ -250,6 +250,7 @@ export const pageMarkup = (project, pageId) => {
 // plain stylesheet has of its own: its dots and its rings (the dial), which
 // columns.css draws differently.
 export const COLUMNS_CSS = `${columnsCss
+  .replace(/^@import [^\n]*\n/m, '') // the menu's looks: a page of the builder has its own marks
   .replace(/^\.oui-dot \{[^\n]*\n/m, '')
   .replace(/^\.dark \.oui-dot \{[^\n]*\n/m, '')
   .replace(/^\.oui-ring \{[^\n]*\n/m, '')

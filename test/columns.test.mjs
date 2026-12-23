@@ -107,6 +107,44 @@ try {
   ok(await shown(page, '.oui-cols-side'), 'narrow, three columns: the sections first');
   await page.click('.oui-cols-side .oui-col-row');
   ok(await shown(page, '.oui-cols-list'), 'narrow: a section opens its list');
+
+  // The menu's three looks (css/menu.css): the same rows, another mark.
+  const RED = 'rgb(220, 38, 38)';
+  const rects = () => page.$$eval('.oui-col-row', (l) => JSON.stringify(l.map((e) => { const r = e.getBoundingClientRect(); const x = e.querySelector('.oui-col-label').getBoundingClientRect(); return [r.x, r.y, r.width, r.height, x.x, x.y]; })));
+  const css = (sel, prop, pseudo) => page.$eval(sel, (e, p, ps) => getComputedStyle(e, ps || null)[p], prop, pseudo);
+  const SEL = '.oui-cols-list .oui-col-row.is-selected';
+  const NOT = '.oui-cols-list .oui-col-row:not(.is-selected)';
+  const CORNER = '.oui-cols-side .oui-state-edge';
+  await page.setViewport({ width: 1400, height: 900 });
+  await page.goto(url('side=1&state=1'));
+  ok(await css(NOT + ' .oui-glyph-tile', 'width') === '26px' && await css(SEL, 'boxShadow') === 'none', 'menu: an app that never sets it keeps its look and sizes');
+  const statusWas = await page.$eval(CORNER, (e) => { const s = getComputedStyle(e, '::after'); return [s.borderTop, s.borderLeft, s.inset, s.maskImage].join('|'); });
+  for (const [size, w, h] of [['wide', 1400, 40], ['rail', 960, 40], ['narrow', 390, 50]]) {
+    await page.setViewport({ width: w, height: 900 });
+    await page.goto(url(`side=1&state=1&menu=simple`));
+    if (size === 'narrow') await page.click('.oui-cols-side .oui-col-row');
+    await new Promise((r) => setTimeout(r, 300));
+    const was = await rects();
+    ok(await page.$$eval('.oui-cols-list .oui-col-row', (l, want) => l.filter((e) => !e.querySelector('.oui-col-sub')).every((e) => e.offsetHeight === want), h), `menu, ${size}: rows of ${h} px`);
+    for (const m of ['one', 'corner', 'simple']) {
+      await page.evaluate((x) => window.applyMenu(x), m);
+      ok(await rects() === was, `menu, ${size}: ${m} moves no row and no name`);
+    }
+    if (shots) for (const m of ['one', 'corner', 'simple']) { await page.evaluate((x) => window.applyMenu(x), m); await page.screenshot({ path: join(shots, `menu-${m}-${size}.png`) }); }
+  }
+  await page.setViewport({ width: 1400, height: 900 });
+  await page.goto(url('side=1&state=1&menu=one'));
+  ok(await css(NOT + ':not(:has(.oui-col-sub)) .oui-glyph-tile', 'backgroundColor') === 'rgba(0, 0, 0, 0)', 'menu, One UI: no tile behind the glyph');
+  ok((await css(SEL, 'boxShadow')).includes('4px 0px 0px 0px inset') && (await css(SEL, 'backgroundImage')).includes('linear-gradient'), 'menu, One UI: the bar and the tint');
+  ok(await css(SEL + ' .oui-glyph-tile', 'color') === await css(SEL + ' .oui-col-label', 'color'), 'menu, One UI: name and glyph in one colour');
+  await page.evaluate(() => window.applyMenu('corner'));
+  ok(await css(SEL, 'borderTopColor', '::before') === RED && await css(SEL, 'borderTopWidth', '::before') === '2px', "menu, Corner: the line in the group's colour");
+  ok(await css(SEL + ' .oui-col-label', 'color') === 'rgb(24, 24, 27)' && await css(SEL + ' .oui-glyph-tile', 'color') === RED, 'menu, Corner: the name stays dark, the glyph in the colour');
+  await page.click(CORNER);
+  for (const m of ['one', 'corner', 'simple']) {
+    await page.evaluate((x) => window.applyMenu(x), m);
+    ok(await page.$eval(CORNER, (e) => { const s = getComputedStyle(e, '::after'); return [s.borderTop, s.borderLeft, s.inset, s.maskImage].join('|'); }) === statusWas && await css(CORNER, 'content', '::before') === 'none', `menu, ${m}: a selected row's status corner as ever, alone`);
+  }
   ok(errors.length === 0, `no page errors${errors.length ? `: ${errors.join('; ')}` : ''}`);
 } finally {
   await browser.close();
