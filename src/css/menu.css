@@ -103,3 +103,16 @@
 :root:not(#_)[data-menu="corner"] :is(.oui-cols-side.is-rail, .oui-wcols[data-size="rail"] .oui-wcol) .oui-col-row.is-selected::before {
   -webkit-mask: radial-gradient(circle at 0 0, #000 .75rem, transparent 2.25rem); mask: radial-gradient(circle at 0 0, #000 .75rem, transparent 2.25rem);
 }
+
+/* A short list as a bar over the page (GroupedList's `bar`, owner,
+   2026-12-23): the same rows side by side, in the box the frame marks with
+   .oui-bar-room; without it, on a phone and in a desktop window it stays the
+   list it is. The bar is its rows and no more: its ground begins with the
+   first one, on the edge of the boxes under it, is as tall as they are, and
+   the picked row has the same rounding. */
+@media (min-width: 768px) {
+  :root:not(#_) .oui-bar-room .oui-col-bar > .oui-col-group { display: flex; flex-wrap: wrap; gap: 0; border-radius: 1rem; background: transparent; overflow: hidden; }
+  :root:not(#_) .oui-bar-room .oui-col-bar > .oui-col-group > .oui-col-row { width: auto; flex: 0 0 auto; min-height: 44px; margin-top: 0; padding: .25rem 1.125rem .25rem .875rem; border-top: 0; border-radius: 1rem; }
+  :root:not(#_) .oui-bar-room .oui-col-bar > .oui-col-group > .oui-col-row:not(.is-selected) { box-shadow: none; }
+  :root:not(#_) .oui-bar-room .oui-col-bar .oui-col-chev { display: none; }
+}

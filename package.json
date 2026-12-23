@@ -1,6 +1,6 @@
 {
   "name": "one-ui",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "A UI to rule them all: a Tailwind preset, Preact components and a plain-CSS version.",
   "type": "module",
   "main": "src/index.js",

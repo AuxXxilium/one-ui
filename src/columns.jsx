@@ -417,13 +417,16 @@ export const stateEdge = (state) => (state ? `oui-state-edge oui-state-${state}`
 
 // Up and Down between the rows of a list, Home and End to its ends.
 export const onListKeys = (e) => {
-  if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) === -1) return;
+  // A short list may stand as a bar: left and right there as well.
+  const bar = e.currentTarget.classList.contains('oui-col-bar');
+  const key = bar && e.key === 'ArrowRight' ? 'ArrowDown' : bar && e.key === 'ArrowLeft' ? 'ArrowUp' : e.key;
+  if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(key) === -1) return;
   const rows = [...e.currentTarget.querySelectorAll('[data-oui-row]')].filter((r) => r.offsetParent !== null);
   if (!rows.length) return;
   const i = rows.indexOf(document.activeElement);
   let n = i;
-  if (e.key === 'ArrowDown') n = i < 0 ? 0 : Math.min(rows.length - 1, i + 1);
-  if (e.key === 'ArrowUp') n = i < 0 ? 0 : Math.max(0, i - 1);
+  if (key === 'ArrowDown') n = i < 0 ? 0 : Math.min(rows.length - 1, i + 1);
+  if (key === 'ArrowUp') n = i < 0 ? 0 : Math.max(0, i - 1);
   if (e.key === 'Home') n = 0;
   if (e.key === 'End') n = rows.length - 1;
   e.preventDefault();
@@ -495,11 +498,23 @@ export const NavGroup = ({ label, tone, children }) => (
 // An app's or a section's views as the list: groups of rows
 // ({ label?, tone?, items: [{ id, label, sub?, title?, status?, icon?, glyph?, html?, hue?, href? }] }),
 // the one shown (`value`) marked. As the sections column: next="list".
-export const GroupedList = ({ groups, value, onPick, title, head, before, after, next = 'main' }) => (
+//
+// `bar`: a short list of fixed views (one group, at most BAR_MAX rows, nothing
+// above or below it) may stand as a bar over the page instead of a column
+// beside it, which gives the page the column's width (owner, 2026-12-23). The
+// list only says so (.oui-col-bar); the frame that holds it lays it out, and
+// a phone or a desktop window keeps the list.
+export const BAR_MAX = 5;
+const isShort = (groups) => {
+  const shown = groups.filter((g) => g && g.items && g.items.length);
+  return shown.length === 1 && !shown[0].label && shown[0].items.length <= BAR_MAX;
+};
+export const GroupedList = ({ groups, value, onPick, title, head, before, after, bar = false, next = 'main' }) => (
   <Fragment>
     {(title || head) && <ColumnHead title={title}>{head}</ColumnHead>}
     {before}
-    <div onKeyDown={onListKeys} role="navigation" aria-label={title || undefined}>
+    <div onKeyDown={onListKeys} role="navigation" aria-label={title || undefined}
+      className={bar && !head && !before && !after && isShort(groups) ? 'oui-col-bar' : undefined}>
       {groups.filter((g) => g && g.items && g.items.length).map((g, gi) => (
         <NavGroup key={g.label || gi} label={g.label} tone={g.tone}>
           {g.items.map((it) => (
