@@ -535,6 +535,8 @@ Buttons in a dialog always keep their words.
 ]} />
 ```
 
+With `bar` they are the bar `GroupedList` has for a short list: entries of 44 px side by side on a ground as wide as the boxes under it, the open one marked as the menu's look says (One UI, Corner, Simple), in the colour of `tone`, the page's group. Left and right move between them; what does not fit goes on in a second line. `ground="inset"` is for a dialog or a card, and an item may have `glyph`, `title` and `disabled`. Needs `columns.css`. A page that takes only this part imports it as `one-ui/components/PageTabs`.
+
 ### SideTabs
 
 **A box whose view is switched by small tabs on its side**, like the index tabs on the side of a binder. Each tab shows its icon; hovering one slides it out and a small label names it. The open one stays out in the box's colour, and the box's title bar names it.

@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Chips, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -23,6 +23,7 @@ const Controls = () => {
   const [inner, setInner] = useState(false);
   const [on, setOn] = useState(false);
   const [step, setStep] = useState('b');
+  const [view, setView] = useState('one');
   const { onContextMenu, contextMenu } = useContextMenu({ label: 'Aktionen' });
   const items = [
     { label: 'One', icon: 'edit', onClick: () => log('one') },
@@ -51,6 +52,8 @@ const Controls = () => {
       <Segmented items={[{ id: 1, label: 'x', icon: 'edit' }]} value={1} onChange={() => {}} />
       <div id="fold"><Fold title="Runtimes" count={2} store="t-fold" badges={[{ label: '1 update', status: 'warning' }, false]}><p id="folded">inside</p></Fold></div>
       <div id="fold-forced"><Fold title="Found" forceOpen><p id="forced">inside</p></Fold></div>
+      <div id="bar" style="width:260px"><PageTabs bar tone="green" label="Views" value={view} onChange={setView} items={[
+        { id: 'one', label: 'One', icon: 'edit', count: 2 }, { id: 'two', label: 'Two', icon: 'refresh' }, { id: 'three', label: 'A long third name' }]} /></div>
       <Button id="toast" onClick={() => { toast('Saved'); toast('Broken', 'error'); }}>Toast</Button>
       <Toaster position="top" top>{q.get('busy') ? <ToastProgress icon="upload" title="big.iso" pct={40} position="top" /> : null}</Toaster>
       <Modal isOpen={outer} onClose={() => setOuter(false)} title="Outer" cancelLabel="Abbrechen" closeLabel="Zu" confirmLabel="Los"

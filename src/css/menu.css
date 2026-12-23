@@ -116,3 +116,17 @@
   :root:not(#_) .oui-bar-room .oui-col-bar > .oui-col-group > .oui-col-row:not(.is-selected) { box-shadow: none; }
   :root:not(#_) .oui-bar-room .oui-col-bar .oui-col-chev { display: none; }
 }
+
+/* PageTabs' `bar`: the same bar as tabs, for the views of a page or of an
+   open thing; on a phone too, where what does not fit goes on in a second
+   line. */
+:root:not(#_) .oui-page-bar.oui-page-bar { flex-shrink: 0; overflow: hidden; border-radius: 1rem; }
+:root:not(#_) .oui-page-bar.is-inset { background: rgb(0 0 0 / .035); }
+:root.dark:not(#_) .oui-page-bar.is-inset { background: rgb(255 255 255 / .04); }
+:root:not(#_) .oui-page-bar.oui-page-bar .oui-col-bar.oui-col-group { display: flex; flex-wrap: wrap; margin: 0; border-radius: 1rem; background: transparent; overflow: hidden; }
+:root:not(#_) .oui-page-bar.oui-page-bar .oui-col-bar.oui-col-group > .oui-col-row { width: auto; max-width: 100%; flex: 0 0 auto; min-height: 44px; margin: 0; padding: .25rem 1.125rem .25rem .875rem; gap: .65rem; border: 0; border-radius: 1rem; font-size: 14.5px; }
+:root:not(#_) .oui-page-bar.oui-page-bar .oui-col-bar.oui-col-group > .oui-col-row:not(.is-selected) { box-shadow: none; }
+.oui-page-bar .oui-col-row:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 639.98px) {
+  :root:not(#_) .oui-page-bar.oui-page-bar .oui-col-bar.oui-col-group > .oui-col-row { gap: .4rem; padding-left: .5rem; padding-right: .75rem; }
+}

@@ -48,6 +48,18 @@ try {
   await page.setViewport({ width: 1300, height: 800 });
   await page.goto(url('view=controls'));
   const text = (sel) => page.$eval(sel, (e) => e.textContent.trim());
+
+  // PageTabs as a bar: 44 px rows on a ground that wraps, arrow keys between them.
+  const bar = await page.$eval('#bar', (e) => {
+    const g = e.querySelector('.oui-page-bar').getBoundingClientRect();
+    const rows = [...e.querySelectorAll('[role=tab]')].map((r) => r.getBoundingClientRect());
+    return { left: rows[0].left - g.left, h: rows[0].height, lines: new Set(rows.map((r) => r.top)).size, sum: g.height, over: rows.some((r) => r.right > g.right + 0.5), wide: g.width };
+  });
+  ok(bar.left === 0 && bar.h === 44 && bar.lines === 2 && bar.sum === 88 && !bar.over && bar.wide === 260, `PageTabs bar: ${JSON.stringify(bar)}`);
+  await page.focus('#bar [role=tab]');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  ok(await page.$eval('#bar [aria-selected=true]', (e) => e.textContent) === 'Two', 'PageTabs bar: the right arrow goes to the next tab');
   const count = (sel) => page.$$eval(sel, (e) => e.length);
 
   // Buttons
