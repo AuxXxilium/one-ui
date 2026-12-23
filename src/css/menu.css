@@ -75,16 +75,16 @@
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row.is-selected { position: relative; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row.nav-corner::after { content: none; }
 
-/* One UI: a bar down the left edge that follows the rounding, a tint fading
-   to the right, name and glyph in the group's colour. */
+/* One UI: a bar down the left edge that follows the rounding, on the faint
+   grey step Corner has too, name and glyph in the group's colour. */
 :root:not(#_)[data-menu="one"] :is(.oui-col-row, .oui-side-row).is-selected {
   color: color-mix(in srgb, var(--row-tone) 80%, black);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--row-tone) 14%, transparent), color-mix(in srgb, var(--row-tone) 5%, transparent));
+  background: rgb(0 0 0 / .045);
   box-shadow: inset 4px 0 0 0 color-mix(in srgb, var(--row-tone) 75%, transparent);
 }
 :root.dark:not(#_)[data-menu="one"] :is(.oui-col-row, .oui-side-row).is-selected {
   color: color-mix(in srgb, var(--row-tone) 65%, white);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--row-tone) 16%, transparent), color-mix(in srgb, var(--row-tone) 5%, transparent));
+  background: rgb(255 255 255 / .07);
 }
 :root:not(#_)[data-menu="one"] .is-selected :is(.oui-glyph-tile, .oui-side-glyph, .oui-side-label) { color: inherit; }
 
