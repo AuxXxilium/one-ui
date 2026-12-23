@@ -91,8 +91,12 @@
   text-decoration: none; cursor: pointer; transition: background-color .12s ease;
 }
 .dark .oui-col-row { color: #e4e4e7; }
-.oui-col-row:hover { background: rgb(0 0 0 / .045); }
-.dark .oui-col-row:hover { background: rgb(255 255 255 / .06); }
+/* Only where a pointer can rest: on touch the ground would stay on the row
+   tapped last. */
+@media (hover: hover) {
+  .oui-col-row:hover { background: rgb(0 0 0 / .045); }
+  .dark .oui-col-row:hover { background: rgb(255 255 255 / .06); }
+}
 .oui-col-row:focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: -2px; }
 .oui-col-text { flex: 1; min-width: 0; }
 .oui-col-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
