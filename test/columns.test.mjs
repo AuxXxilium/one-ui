@@ -135,7 +135,7 @@ try {
   for (const h of [900, 260]) {
     await page.setViewport({ width: 1400, height: h });
     await page.goto(url('side=1&menu=one'));
-    ok(await page.evaluate(() => { const l = document.querySelector('.oui-cols-list'); const p = l.getBoundingClientRect(); const left = p.x + parseFloat(getComputedStyle(l, '::before').left); return [...l.querySelectorAll('.oui-col-row, .oui-col-search')].every((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.x - left - 8) < 0.6 && Math.abs(p.right - r.right - 8) < 0.6; }); }), `menu: 8 px beside the rows and the filter on both sides${h < 300 ? ', the list scrolling' : ''}`);
+    ok(await page.evaluate(() => { const l = document.querySelector('.oui-cols-list'); const p = l.getBoundingClientRect(); const left = p.x + parseFloat(getComputedStyle(l, '::before').left); return [...l.querySelectorAll('.oui-col-row, .oui-col-search')].every((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.x - left - 10) < 0.6 && Math.abs(p.right - r.right - 10) < 0.6; }) && Math.abs(l.querySelector('.oui-col-search').getBoundingClientRect().y - p.y - parseFloat(getComputedStyle(l, '::before').top) - 10) < 0.6; }), `menu: 10 px round the rows and the filter, left, right and top${h < 300 ? ', the list scrolling' : ''}`);
   }
   await page.setViewport({ width: 1400, height: 900 });
   await page.goto(url('side=1&state=1&menu=one'));
