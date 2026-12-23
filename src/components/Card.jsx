@@ -25,7 +25,9 @@ import Chips from './Chips';
 //   pills     the card's state - <Chips>, a <StatusBadge> - at the right of
 //             the band, before `actions` in the same row. A subtitle that is
 //             a <Chips> row is taken as the pills
-//   actions   the band's controls, at its right end
+//   actions   the band's controls, at its right end. Beside pills its buttons
+//             take the pills' height, type and round ends
+//             (.oui-head-actions), so the row reads as one
 //   flush     no padding round the content, for one that draws its own bands
 //             edge to edge (a toolbar, a table)
 //   fill      as tall as the box it sits in: cards in a row of equal height
@@ -62,7 +64,7 @@ const Card = ({
           {(pills || actions) && (
             <div className="flex flex-wrap items-center justify-end gap-2 ml-auto max-w-full min-w-0">
               {pills && <div className="flex flex-wrap items-center justify-end gap-1.5 max-w-full min-w-0">{pills}</div>}
-              {actions && <div className="flex flex-wrap items-center justify-end gap-2 max-w-full">{actions}</div>}
+              {actions && <div className={`flex flex-wrap items-center justify-end max-w-full ${pills ? 'oui-head-actions gap-1.5' : 'gap-2'}`}>{actions}</div>}
             </div>
           )}
         </div>

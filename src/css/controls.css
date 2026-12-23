@@ -150,6 +150,26 @@ input.oui-slider-input::-moz-range-thumb { width: 20px; height: 20px; border: 0;
   /* A single pill's weight (Chips), a step lighter than a StatusBadge's own. */
   .oui-chip.oui-chip { font-weight: 500; }
 
+  /* Buttons in a card's band beside its pills: the pills' height, type and
+     round ends (the owner, 2026-12-23). The fill still says it is a button.
+     What a finger can hit stays larger than what is drawn. */
+  .oui-head-actions > :is(button, a):not([role="switch"]) {
+    position: relative;
+    height: 1.25rem !important;
+    min-height: 0 !important;
+    padding-block: 0 !important;
+    padding-inline: 0.5rem !important;
+    border-radius: 9999px !important;
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
+  }
+  .oui-head-actions > :is(button, a):not([role="switch"])::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem -0.125rem;
+  }
+  .oui-head-actions > :is(button, a):not([role="switch"]) svg { width: 12px; height: 12px; }
+
   /* The track of a tab bar (Segmented): a tint, and under glass the same
      glass as the cards, on a layer behind it as theirs is. */
   .oui-tabbar { background-color: rgb(228 228 231 / 0.6); }
