@@ -34,6 +34,26 @@
 :root:not(#_)[data-menu] .oui-col-group > .oui-col-row + .oui-col-row { margin-top: 1px; border-top: 0; }
 :root:not(#_)[data-menu] .oui-col-row .oui-glyph-tile { width: 1.75rem; height: 1.75rem; }
 :root:not(#_)[data-menu] .oui-col-row .oui-glyph-tile :is(svg, .oui-glyph-html) { width: 18px; height: 18px; }
+/* Room beside the rows (owner, 2026-12-23): 8 px on both sides, so the picked
+   row's ground does not touch the panel, a scroll bar or not: its 6 px are kept
+   free and count to the right side. A list that scrolls in an app's own frame
+   asks for the same with .oui-menu-scroll. */
+:root:not(#_)[data-menu] :is(.oui-cols-side, .oui-cols-list-body, .oui-wcol, .oui-menu-scroll) { padding-left: 8px; padding-right: 2px; scrollbar-gutter: stable; }
+:root:not(#_)[data-menu] :is(.oui-cols-side, .oui-cols-list-body, .oui-wcol, .oui-menu-scroll)::-webkit-scrollbar { width: 6px; }
+/* The bar an app styles through ::-webkit-scrollbar, whose width is known;
+   scrollbar-width and scrollbar-color would switch that off. */
+@supports selector(::-webkit-scrollbar) {
+  :root:not(#_)[data-menu] :is(.oui-cols-side, .oui-cols-list-body, .oui-wcol, .oui-menu-scroll) { scrollbar-width: auto; scrollbar-color: auto; }
+}
+:root:not(#_)[data-menu] .oui-cols:not([data-narrow="1"]) .oui-cols-list-body { margin-left: .75rem; margin-right: 2px; padding-right: 0; }
+@supports (not selector(::-webkit-scrollbar)) or (not (scrollbar-gutter: stable)) {
+  :root:not(#_)[data-menu] :is(.oui-cols-side, .oui-cols-list-body, .oui-wcol, .oui-menu-scroll) { padding-right: 8px; scrollbar-gutter: auto; }
+  :root:not(#_)[data-menu] .oui-cols:not([data-narrow="1"]) .oui-cols-list-body { padding-right: 6px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  :root:not(#_)[data-menu] :is(.oui-cols-side, .oui-cols-list-body, .oui-wcol, .oui-menu-scroll) { padding-right: 8px; scrollbar-gutter: auto; }
+  :root:not(#_)[data-menu] .oui-cols:not([data-narrow="1"]) .oui-cols-list-body { padding-right: 6px; }
+}
 /* The glyphs alone. */
 :root:not(#_)[data-menu] :is(.oui-cols-side.is-rail, .oui-wcols[data-size="rail"] .oui-wcol) .oui-col-row { min-height: 0; padding: .45rem; }
 /* One level at a time, on a phone. */
