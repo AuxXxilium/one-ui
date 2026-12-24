@@ -75,25 +75,24 @@
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row.is-selected { position: relative; -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row.nav-corner::after { content: none; }
 
-/* One UI: a bar down the left edge that follows the rounding, on the faint
-   grey step Corner has too, name and glyph in the group's colour. */
+/* The picked row in both: on a faint matt step of the group's colour, the name
+   in the colour of the text, the glyph in the group's (owner, 2026-12-24). */
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) :is(.oui-col-row, .oui-side-row).is-selected {
+  background: color-mix(in srgb, var(--row-tone) 11%, transparent); color: #18181b;
+}
+:root.dark:not(#_):is([data-menu="one"], [data-menu="corner"]) :is(.oui-col-row, .oui-side-row).is-selected {
+  background: color-mix(in srgb, var(--row-tone) 14%, transparent); color: #fff;
+}
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) .is-selected .oui-side-label { color: inherit; }
+
+/* One UI: a bar down the left edge that follows the rounding. */
 :root:not(#_)[data-menu="one"] :is(.oui-col-row, .oui-side-row).is-selected {
-  color: color-mix(in srgb, var(--row-tone) 80%, black);
-  background: rgb(0 0 0 / .045);
   box-shadow: inset 4px 0 0 0 color-mix(in srgb, var(--row-tone) 75%, transparent);
 }
-:root.dark:not(#_)[data-menu="one"] :is(.oui-col-row, .oui-side-row).is-selected {
-  color: color-mix(in srgb, var(--row-tone) 65%, white);
-  background: rgb(255 255 255 / .07);
-}
-:root:not(#_)[data-menu="one"] .is-selected :is(.oui-glyph-tile, .oui-side-glyph, .oui-side-label) { color: inherit; }
 
 /* Corner: a line round the upper left corner in the group's colour, fading
-   out along both edges, on a faint step; the name keeps its colour. A row
-   with a status corner has that one alone. */
-:root:not(#_)[data-menu="corner"] :is(.oui-col-row, .oui-side-row).is-selected { position: relative; background: rgb(0 0 0 / .045); color: #18181b; box-shadow: none; }
-:root.dark:not(#_)[data-menu="corner"] :is(.oui-col-row, .oui-side-row).is-selected { background: rgb(255 255 255 / .07); color: #fff; }
-:root:not(#_)[data-menu="corner"] .is-selected .oui-side-label { color: inherit; }
+   out along both edges. A row with a status corner has that one alone. */
+:root:not(#_)[data-menu="corner"] :is(.oui-col-row, .oui-side-row).is-selected { position: relative; box-shadow: none; }
 :root:not(#_)[data-menu="corner"] :is(.oui-col-row:not(.oui-state-edge), .oui-side-row).is-selected::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   border-top: 2px solid var(--row-tone); border-left: 2px solid var(--row-tone);

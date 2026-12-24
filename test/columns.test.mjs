@@ -140,8 +140,8 @@ try {
   await page.setViewport({ width: 1400, height: 900 });
   await page.goto(url('side=1&state=1&menu=one'));
   ok(await css(NOT + ':not(:has(.oui-col-sub)) .oui-glyph-tile', 'backgroundColor') === 'rgba(0, 0, 0, 0)', 'menu, One UI: no tile behind the glyph');
-  ok((await css(SEL, 'boxShadow')).includes('4px 0px 0px 0px inset') && (await css(SEL, 'backgroundImage')) === 'none' && /^rgba\((0, 0, 0, 0\.04|255, 255, 255, 0\.07)/.test(await css(SEL, 'backgroundColor')), 'menu, One UI: the bar on the grey step');
-  ok(await css(SEL + ' .oui-glyph-tile', 'color') === await css(SEL + ' .oui-col-label', 'color'), 'menu, One UI: name and glyph in one colour');
+  ok((await css(SEL, 'boxShadow')).includes('4px 0px 0px 0px inset') && (await css(SEL, 'backgroundImage')) === 'none' && /^color\(srgb .* \/ 0\.11\)$/.test(await css(SEL, 'backgroundColor')), "menu, One UI: the bar on a faint step of the group's colour");
+  ok(await css(SEL + ' .oui-col-label', 'color') === 'rgb(24, 24, 27)' && await css(SEL + ' .oui-glyph-tile', 'color') === RED, 'menu, One UI: the name stays dark, the glyph in the colour');
   await page.evaluate(() => window.applyMenu('corner'));
   ok(await css(SEL, 'borderTopColor', '::before') === RED && await css(SEL, 'borderTopWidth', '::before') === '2px', "menu, Corner: the line in the group's colour");
   ok(await css(SEL + ' .oui-col-label', 'color') === 'rgb(24, 24, 27)' && await css(SEL + ' .oui-glyph-tile', 'color') === RED, 'menu, Corner: the name stays dark, the glyph in the colour');
