@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Chips, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -103,4 +103,13 @@ const Desk = () => (
   </div>
 );
 
-render(q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));
+// Pages in files of their own: one that is there, one whose file is gone.
+const later = (v, ms) => new Promise((ok, no) => setTimeout(() => (v ? ok(v) : no(new Error('gone'))), ms));
+const Here = lazyPage(() => { log('load'); return later({ default: ({ n }) => <p id="here">page {n}</p> }, 60); }, { waiting: <p id="waiting">wait</p> });
+const Gone = lazyPage(() => later(null, 10), { waiting: null, failed: (e) => log(`failed ${e.message}`) });
+const Pages = () => {
+  const [n, setN] = useState(1);
+  return <div><button id="other" onClick={() => setN(n + 1)}>other</button><Here key={n} n={n} /><Gone /></div>;
+};
+
+render(q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));

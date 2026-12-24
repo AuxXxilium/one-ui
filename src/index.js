@@ -54,3 +54,5 @@ export {
   WALLPAPER_IDS, DEFAULT_WALLPAPER,
 } from './wallpapers';
 export { useVisiblePoll } from './useVisiblePoll';
+export { newBuildOf } from './useNewBuild';
+export { lazyPage, preloadPages } from './lazyPage';

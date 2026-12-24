@@ -1144,6 +1144,8 @@ src/                  The preset (Preact + Tailwind)
   theme.js              the five colours and the light/dark/glass switches
   useTheme.js           all of the above for a Preact app, remembered
   useVisiblePoll.js     poll only while the page is on screen
+  useNewBuild.js        whether a newer build of the app is installed, and a reload onto it
+  lazyPage.js           a page in a file of its own, loaded when opened or once the app is idle
   useWallpaper.jsx      the wallpaper, remembered, for AppShell
   useLayout.js          Classic or Desktop, remembered, for AppShell
   wallpapers.js         the wallpapers, drawn

@@ -118,6 +118,15 @@ try {
   await page.click('#toast'); await wait(300);
   ok(await page.$eval('[role="status"]', (e) => e.matches(':popover-open') && e.getBoundingClientRect().top < 20 && e.querySelectorAll('button').length === 2), 'toasts at the top, in the top layer');
 
+  // Pages in files of their own
+  await page.goto(url('view=pages'));
+  ok(await count('#waiting') === 1 && await count('#here') === 0, 'lazyPage: waiting shows while the file is on the way');
+  await wait(150);
+  ok(await text('#here') === 'page 1' && await count('#waiting') === 0, 'lazyPage: then the page, with its props');
+  await page.click('#other');
+  ok(await text('#here') === 'page 2' && await page.evaluate(() => window.LOG.filter((x) => x === 'load').length) === 1, 'lazyPage: a later visit draws at once, without loading again');
+  ok(await page.evaluate(() => window.LOG.includes('failed gone')), 'lazyPage: a file that is gone is reported');
+
   // Desktop
   await page.goto(url('view=desktop')); await wait(100);
   const W = '[data-win="sys"]';
