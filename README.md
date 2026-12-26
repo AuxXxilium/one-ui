@@ -915,7 +915,7 @@ const press = { drives: openDisks };
   more={(n) => `and ${n} more`} onMore={press} />
 ```
 
-A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines.
+A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines and `at` for where they end.
 
 ### StatsWidget
 

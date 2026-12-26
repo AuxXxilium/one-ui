@@ -24,8 +24,9 @@ const MAX_DRIVES = 8;
 // that evens the two out.
 const FULL_LEFT = 5;
 
-// Where the lines end, in the drawing's own 120 x 120.
-const AT = { cpu: [45, 36], igpu: [52, 43], port: [20, 99], slot: [38, 69.5], nvme: [38, 82.5], nvmeR: [62, 80], ram: [93, 38], sata: [77, 107] };
+// Where the lines end, in the drawing's own 120 x 120: the two halves of the
+// chip, and the middle of each slot and connector.
+const AT = { cpu: [49.5, 36], igpu: [49.5, 43], port: [20, 99], slot: [38, 69.5], nvme: [38, 82.5], nvmeR: [61, 82.5], ram: [93, 38], sata: [77, 107] };
 
 export const cleanName = (s) => String(s || '').replace(/\((R|TM|C)\)/gi, '').replace(/\s+/g, ' ').trim();
 // "13th Gen Intel(R) Core(TM) i5-14400 CPU @ 2.50GHz" -> "Core i5-14400".
@@ -144,7 +145,7 @@ const Side = ({ parts, side }) => {
 // The lines, from where the names and the drawing really are: a stub from each
 // name, the names of one part gathered on an upright line, and from its middle
 // one line to the part.
-const linesOf = (box, pic) => {
+const linesOf = (box, pic, spots) => {
   const b = box.getBoundingClientRect();
   const p = pic.getBoundingClientRect();
   if (!b.width || !p.width) return [];
@@ -161,8 +162,8 @@ const linesOf = (box, pic) => {
     const ys = rows.map((r) => r.y);
     const top = Math.min(...ys);
     const bottom = Math.max(...ys);
-    const tx = p.left - b.left + (AT[at][0] / 120) * p.width;
-    const ty = p.top - b.top + (AT[at][1] / 120) * p.height;
+    const tx = p.left - b.left + (spots[at][0] / 120) * p.width;
+    const ty = p.top - b.top + (spots[at][1] / 120) * p.height;
     // Leaves the upright line as near to the part as it reaches.
     const from = Math.min(bottom, Math.max(top, ty));
     const d = rows.map((r) => `M${r.x.toFixed(1)} ${r.y.toFixed(1)}H${x.toFixed(1)}`).join('')
@@ -179,9 +180,10 @@ const linesOf = (box, pic) => {
 //   onWide     called with true while the names are shown, to read them again
 //              only then
 //   drawing    the app's own picture of a board in place of this one, laid out
-//              the same; lineClass then the colour of the lines
+//              much the same; lineClass then the colour of the lines and `at`
+//              where they end in it, { cpu: [x, y] } of 120 x 120
 //   children   laid over the drawing (a button to choose a picture)
-const BoardView = ({ onWide, drawing, lineClass = 'text-blue-500 dark:text-blue-400', children, ...devices }) => {
+const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-blue-400', children, ...devices }) => {
   const box = useRef(null);
   const pic = useRef(null);
   const [wide, setWide] = useState(false);
@@ -193,7 +195,7 @@ const BoardView = ({ onWide, drawing, lineClass = 'text-blue-500 dark:text-blue-
     if (!el) return;
     const w = el.clientWidth >= MIN_WIDTH;
     setWide(w);
-    const next = w && pic.current ? linesOf(el, pic.current) : [];
+    const next = w && pic.current ? linesOf(el, pic.current, { ...AT, ...at }) : [];
     setLines((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
   };
   // After every render (a reading can make a name wider), and on every change
