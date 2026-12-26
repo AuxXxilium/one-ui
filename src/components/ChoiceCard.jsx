@@ -115,7 +115,8 @@ const ChoiceCard = ({ value, title, term, text, picture, facts = [], badge, pros
               {text && <div id={`${id}-t`} className="text-xs text-gray-600 dark:text-gray-300">{text}</div>}
             </div>
             {shown.length > 0 && (
-              <div className="grid gap-x-4 gap-y-2 max-w-full" style={{ gridTemplateColumns: shown.map((f) => f.width || 'auto').join(' ') }}>
+              <div className="grid gap-x-3 gap-y-2 w-full justify-between grid-cols-[var(--narrow)] @min-[34rem]/card:w-auto @min-[34rem]/card:gap-x-4 @min-[34rem]/card:grid-cols-[var(--wide)]"
+                style={{ '--narrow': `repeat(${shown.length}, auto)`, '--wide': shown.map((f) => f.width || 'auto').join(' ') }}>
                 {shown.map((f) => (
                   <div key={f.label} className="min-w-0" title={f.title}>
                     <div className="text-[11px] text-gray-500 dark:text-gray-400">{f.label}</div>
@@ -124,6 +125,7 @@ const ChoiceCard = ({ value, title, term, text, picture, facts = [], badge, pros
                 ))}
               </div>
             )}
+            {disabled && reason && !shown.length && <div id={`${id}-r`} className="text-xs text-gray-900 dark:text-white">{reason}</div>}
           </div>
         </div>
       ) : (
@@ -151,7 +153,7 @@ const ChoiceCard = ({ value, title, term, text, picture, facts = [], badge, pros
           )}
         </div>
       )}
-      {disabled && reason && <div id={`${id}-r`} className="mt-1.5 text-xs text-gray-600 dark:text-gray-300">{reason}</div>}
+      {disabled && reason && !(row && !shown.length) && <div id={`${id}-r`} className="mt-1.5 text-xs text-gray-600 dark:text-gray-300">{reason}</div>}
       {more && (
         <div className="mt-2.5 pt-2.5 border-t border-gray-200 dark:border-white/10 space-y-2">
           <ProsCons pros={pros} cons={cons} goodLabel={goodLabel} badLabel={badLabel} />
