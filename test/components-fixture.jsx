@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, BoardView, PathLine, DrivePicture, shortCpu, shortGpu, shortNic,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, BoardView, PathLine, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, shortCpu, shortGpu, shortNic,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -136,6 +136,12 @@ const Boards = () => (
     <div id="path" style="width:420px"><PathLine large label="Way" points={[{ id: 'net', icon: 'globe', label: 'Internet', state: 'unknown', says: 'Not checked' }, { id: 'router', icon: 'server', label: 'Router', detail: '10.0.0.1', state: 'ok', line: 'unknown', onClick: () => log('router') }, { id: 'me', icon: 'chip', label: 'This device', state: 'error', self: true, note: '2.5 Gb/s', says: 'No cable' }]} /></div>
     <div id="pathsmall" style="width:300px"><PathLine label="Way" points={[{ id: 'a', icon: 'chip', label: 'A', state: 'ok' }, { id: 'b', icon: 'globe', label: 'B', state: 'warning' }]} /></div>
     <div id="drives"><DrivePicture kind="hdd" state="ok" /><DrivePicture kind="ssd" /><DrivePicture kind="ssd" state="error" width={26} /><DrivePicture kind="hdd" free state="ok" /></div>
+    <div id="phone" style="width:300px"><BoardView list {...few} nvme={nv(2)} /></div>
+    <div id="state" style="width:860px"><StateCard state="ok" title="Runs" finding={{ text: 'No driver', so: 'Not usable', tone: 'warning' }} actions={<button>Show</button>} rings={[{ key: 'cpu', label: 'CPU', pct: 6, value: '6 %' }, { key: 'disk', label: 'Storage', pct: null, value: '–', onClick: () => log('ring') }]} /></div>
+    <div id="section" style="width:340px"><SectionCard title="Network" note="Connected" tone="ok">x</SectionCard></div>
+    <div id="statephone" style="width:340px"><StateCard state="unknown" title="Not everything could be read" rings={[1, 2, 3, 4].map((k) => ({ key: k, label: 'Memory', pct: 20, value: '20 %' }))} /></div>
+    <div id="time" style="width:400px"><Timeline items={[{ id: 1, tone: 'ok', text: 'RAID complete', when: 'today' }, null, { id: 2, tone: 'error', text: 'Fan stopped', detail: '0 rpm', onClick: () => log('event') }]} /><Timeline items={[]} empty="Nothing new" /></div>
+    <div id="apps" style="width:400px"><AppGrid><AppTile label="Photos" icon="image" hue="#a78bfa" state="ok" says="Running" onClick={() => log('app')} /><AppTile label="Off" state="off" note="Update" noteTone="warning" /><AppTile label="Plain" /></AppGrid></div>
     <div id="narrow" style="width:300px;height:300px;position:relative"><BoardView {...few} nvme={nv(2)} /></div>
   </div>
 );
