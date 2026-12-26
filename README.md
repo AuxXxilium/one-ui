@@ -917,7 +917,35 @@ const press = { drives: openDisks };
 
 A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines and `at` for where they end.
 
-With `large` the drawing and the names are bigger where the box has the room (620 px).
+With `large` the drawing and the names are bigger where the box has the room (620 px). With `list` a narrow box, a phone, shows the devices with their readings as a list under the drawing instead of leaving them out; `BoardList` is that list alone.
+
+### StateCard
+
+**The head of a page:** how it is in one plain sentence, the worst finding with what it means, the button that puts it right, and up to four rings. `state` is `ok`, `warning`, `error`, `busy`, `unknown` (something could not be read: never green) or `quiet` (nobody looks).
+
+```jsx
+<StateCard state="ok" title="Your NAS is running"
+  finding={{ tone: 'warning', text: '1 device has no driver', so: 'It cannot be used until one is there.' }}
+  actions={<Button onClick={openDrivers}>Show</Button>}
+  rings={[{ key: 'mem', label: 'Memory', pct: 22, value: '22%' }, { key: 'disk', label: 'Storage', pct: 61, value: '61%', onClick: openStorage }]} />
+```
+
+### Timeline
+
+**What happened lately, or what comes next,** newest first: `{ id, tone, text, detail, when, onClick }`, `tone` being `ok`, `warning`, `error`, `info` or `off`. `empty` is what stands there while there is nothing.
+
+### SectionCard
+
+A card of such a page: a keyword as title, at its right one or two words for how it is
+(`note` with `tone` ok, warning, error) or `actions`, no band and no glyph beside the title.
+
+```jsx
+<SectionCard title="Network" note="Connected" tone="ok"><PathLine large points={way} /></SectionCard>
+```
+
+### AppTile
+
+**An app as on a home screen:** its own picture (`image`) or a glyph in its colour (`icon`, `hue`), the name and a mark for its state. No `state` means not known, and no mark. `AppGrid` lays them out.
 
 ### PathLine
 

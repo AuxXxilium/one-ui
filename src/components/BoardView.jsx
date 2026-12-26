@@ -107,6 +107,10 @@ const sidesOf = ({ cpu, graphics = [], cards = [], ports = [], nvme = [], memory
   };
 };
 
+const Reading = ({ p, big }) => (
+  <span title={p.title} className={`px-1.5 py-px rounded-md ${big ? 'text-[11px] leading-4' : 'text-[10px] leading-[14px]'} font-medium tabular-nums whitespace-nowrap ${TONES[p.tone || '']}`}>{p.text}</span>
+);
+
 const Row = ({ part, side, big }) => {
   const Tag = part.onClick ? 'button' : 'div';
   const end = side === 'left';
@@ -118,12 +122,32 @@ const Row = ({ part, side, big }) => {
       <span className={`max-w-full ${big ? 'line-clamp-2 break-words text-[13px] leading-5' : 'block truncate text-[11px] leading-4'} font-medium text-gray-900 dark:text-white`}>{part.type || part.name}</span>
       {part.pills.length > 0 && (
         <span className={`flex flex-wrap gap-1 ${end ? 'justify-end' : ''}`}>
-          {part.pills.map((p) => (
-            <span key={p.text} title={p.title} className={`px-1.5 py-px rounded-md ${big ? 'text-[11px] leading-4' : 'text-[10px] leading-[14px]'} font-medium tabular-nums whitespace-nowrap ${TONES[p.tone || '']}`}>{p.text}</span>
-          ))}
+          {part.pills.map((p) => <Reading key={p.text} p={p} big={big} />)}
         </span>
       )}
     </Tag>
+  );
+};
+
+// The devices as a short list, where the drawing has no room for them beside
+// it or the picture is somebody's own: the name, its readings at the right.
+export const BoardList = ({ className = '', ...devices }) => {
+  const { left, right } = sidesOf(devices);
+  return (
+    <ul className={`oui-board-list min-w-0 divide-y divide-gray-200/70 dark:divide-white/[0.07] ${className}`}>
+      {[...left, ...right].map((part) => {
+        const Tag = part.onClick ? 'button' : 'div';
+        return (
+          <li key={`${part.at}-${part.key}`}>
+            <Tag type={part.onClick ? 'button' : undefined} onClick={part.onClick} title={[part.name, part.title].filter(Boolean).join(' · ')}
+              className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-left">
+              <span className="min-w-0 text-[13px] leading-5 font-medium text-gray-900 dark:text-white wrap-anywhere">{part.type || part.name}</span>
+              {part.pills.length > 0 && <span className="ml-auto flex flex-wrap justify-end gap-1">{part.pills.map((p) => <Reading key={p.text} p={p} big />)}</span>}
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
   );
 };
 
@@ -186,8 +210,11 @@ const linesOf = (box, pic, spots, big) => {
 //              much the same; lineClass then the colour of the lines and `at`
 //              where they end in it, { cpu: [x, y] } of 120 x 120
 //   large      a bigger drawing and bigger names where the box has the room
+//   list       too narrow for names beside it: the drawing smaller, and under it
+//              the devices as a list (BoardList). The box then has the height
+//              it needs
 //   children   laid over the drawing (a button to choose a picture)
-const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-blue-400', large, children, ...devices }) => {
+const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-blue-400', large, list, children, ...devices }) => {
   const box = useRef(null);
   const pic = useRef(null);
   const [wide, setWide] = useState(false);
@@ -219,6 +246,17 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
   }, []);
 
   const parts = wide ? sidesOf(devices) : null;
+  if (list && !wide) {
+    return (
+      <div ref={box}>
+        <div ref={pic} className="group/pic relative w-full max-w-56 aspect-square mx-auto">
+          <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
+          {children}
+        </div>
+        <BoardList {...devices} className="mt-3" />
+      </div>
+    );
+  }
   return (
     <div ref={box} className={wide ? `relative h-full grid content-center ${big ? 'grid-cols-[minmax(0,1fr)_minmax(15rem,42%)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)]'} gap-x-7` : 'absolute inset-0'}>
       {wide && <Side parts={parts.left} side="left" big={big} />}
