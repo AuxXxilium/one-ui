@@ -1036,6 +1036,38 @@ The last readings as small filled lines without axes, the figures beside it. Eac
 
 **An app as on a home screen:** its own picture (`image`) or a glyph in its colour (`icon`, `hue`), the name and a mark for its state. No `state` means not known, and no mark. `AppGrid` lays them out.
 
+### FillList, FillBox, FillPick
+
+Cards side by side that use their height. The row is as high as the card that
+needs the most; the others put more of their own content into it instead of a
+hole. Each is a box in a column: the card is `flex flex-col` and stretched by
+its grid.
+
+```jsx
+const [shown, setShown] = useState(list.length);
+
+<section className="flex flex-col">
+  <header>Adapters {list.length > shown && <Button>{list.length - shown} more</Button>}</header>
+  <FillList min={2} tile={200} onShown={setShown}>{list.map((a) => <Tile key={a.id} {...a} />)}</FillList>
+</section>
+```
+
+- `FillList` shows as many of its children as fit, never fewer than `min`. What
+  matters most comes first; `onShown(shown, all)` is for the number in the
+  head. With all of them shown the rows grow up to `grow` times and share the
+  rest. A child with `data-full` has a row to itself, the last one shown gets
+  `data-last`, `as="ul"` makes it a list.
+- `FillBox` draws one thing larger: `children(extra)` gets the px it may add
+  to its height (`rows` times, at most `most`), for example
+  `<PathLine large size={48 + extra} />`.
+- `FillPick` takes several ways to show a thing, the fullest first, and shows
+  the first one that fits; the last one is what the card needs.
+
+What a card needs is its `min-height`, everything beyond hangs in it without
+giving it height. So filling never makes a card higher, and what is measured
+does not depend on what is shown. In a card with nothing beside it there is no
+height to fill: give `min` what it should show.
+
 ### PathLine
 
 **The way from here to there,** with a state for each point: `ok`, `warning`, `error`, `off` (not on this way) or `unknown`, which is never green.
@@ -1047,7 +1079,7 @@ The last readings as small filled lines without axes, the figures beside it. Eac
 ]} />
 ```
 
-With `large` the points are big tiles, for a card that is about the way: `self` marks this device in the accent, `note` stands under the line to a point ("2.5 Gb/s"), `line` is that line's own state where it differs from the point's, and `onClick` makes a point a button.
+With `large` the points are big tiles, for a card that is about the way: `self` marks this device in the accent, `note` stands under the line to a point ("2.5 Gb/s"), `line` is that line's own state where it differs from the point's, and `onClick` makes a point a button. `size` is the width of those tiles in px (48).
 
 ### DriveTile
 

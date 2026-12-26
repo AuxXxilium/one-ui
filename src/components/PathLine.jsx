@@ -16,7 +16,7 @@ import { Icon } from '../icons';
 //
 // large: big glyph tiles instead of the small round ones, for a card that is
 // about the way. A tile is marked only where something is wrong; what is fine
-// is said by the green line and the detail.
+// is said by the green line and the detail. size: px of a tile (48).
 const DOT = {
   ok: 'text-green-700 bg-green-100 dark:text-green-400 dark:bg-green-900/40',
   warning: 'text-amber-700 bg-amber-100 dark:text-amber-400 dark:bg-amber-900/40',
@@ -27,7 +27,7 @@ const DOT = {
 const BAR = { ok: 'bg-green-600', warning: 'bg-amber-500', error: 'bg-red-500', off: 'bg-gray-300 dark:bg-white/15', unknown: 'bg-gray-300 dark:bg-white/20' };
 const MARK = { ok: 'check', warning: 'warning', error: 'close' };
 
-const Large = ({ points, label, className }) => (
+const Large = ({ points, label, size, className }) => (
   <ol aria-label={label} className={`flex items-start justify-center w-full min-w-0 ${className}`}>
     {points.map((p, i) => {
       const Tag = p.onClick ? 'button' : 'span';
@@ -35,15 +35,15 @@ const Large = ({ points, label, className }) => (
       return (
         <Fragment key={p.id}>
           {i > 0 && (
-            <li aria-hidden="true" data-line={p.line || p.state} className="flex-1 min-w-4 max-w-36 pt-[15px] text-center">
+            <li aria-hidden="true" data-line={p.line || p.state} className="flex-1 min-w-4 max-w-36 text-center" style={{ paddingTop: `${size / 2 - 9}px` }}>
               <span className="h-[18px] flex items-center"><span className={`h-0.5 w-full rounded-full ${BAR[p.line || p.state] || BAR.unknown}`} /></span>
               {p.note && <span className="block text-[11px] -mx-5 text-gray-500 dark:text-gray-400 whitespace-nowrap">{p.note}</span>}
             </li>
           )}
-          <li data-point={p.id} data-state={p.state} className="w-[78px] @sm:w-[92px] min-w-0">
+          <li data-point={p.id} data-state={p.state} className="w-[78px] @sm:w-[92px]" style={{ minWidth: `${size + 12}px` }}>
             <Tag type={p.onClick ? 'button' : undefined} onClick={p.onClick} title={p.says} className="group/pt w-full flex flex-col items-center text-center rounded-xl">
-              <span className={`relative w-12 h-12 rounded-2xl grid place-items-center transition-colors ${p.self ? 'bg-blue-500 text-onaccent' : `bg-gray-100 dark:bg-white/[0.07] ${p.state === 'off' || p.state === 'unknown' ? 'text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}`} ${p.onClick && !p.self ? 'group-hover/pt:bg-gray-200 dark:group-hover/pt:bg-white/[0.12]' : ''}`}>
-                <Icon icon={p.icon} size={22} />
+              <span style={{ width: `${size}px`, height: `${size}px` }} className={`relative rounded-2xl grid place-items-center transition-colors ${p.self ? 'bg-blue-500 text-onaccent' : `bg-gray-100 dark:bg-white/[0.07] ${p.state === 'off' || p.state === 'unknown' ? 'text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}`} ${p.onClick && !p.self ? 'group-hover/pt:bg-gray-200 dark:group-hover/pt:bg-white/[0.12]' : ''}`}>
+                <Icon icon={p.icon} size={Math.round(size * 0.46)} />
                 {wrong && <span className={`absolute -top-1.5 -right-1.5 grid place-items-center w-[18px] h-[18px] rounded-full text-white ${BAR[p.state]}`}><Icon icon={MARK[p.state]} size={11} /></span>}
               </span>
               <span className="mt-1.5 text-xs leading-tight font-semibold text-gray-900 dark:text-white max-w-full line-clamp-2 break-words">{p.label}</span>
@@ -57,7 +57,7 @@ const Large = ({ points, label, className }) => (
   </ol>
 );
 
-const PathLine = ({ points, label, large, className = '' }) => (large ? <Large points={points} label={label} className={className} /> : (
+const PathLine = ({ points, label, large, size = 48, className = '' }) => (large ? <Large points={points} label={label} size={size} className={className} /> : (
   <ol aria-label={label} className={`flex items-start w-full min-w-0 ${className}`}>
     {points.map((p, i) => (
       <Fragment key={p.id}>

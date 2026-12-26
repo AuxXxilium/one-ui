@@ -245,6 +245,24 @@ try {
   ok(await page.evaluate(() => { const m = document.querySelector('[data-modal]'); const h = m.querySelector('h2').getBoundingClientRect(); const x = m.querySelector('[aria-label="Schließen"]').getBoundingClientRect(); const n = m.querySelector('nav'); const v = [...n.querySelectorAll('li')].filter((l) => l.offsetWidth).map((l) => l.textContent); return x.top < h.bottom && x.right <= 375 && v.join() === '1Name & Dateisystem,1 von 4' && n.getBoundingClientRect().top >= h.bottom && m.scrollWidth <= 375; }), 'StepDialog: on a phone the current step and "1 of 4", the close button beside the title');
   await page.setViewport({ width: 1300, height: 800 });
 
+  // Cards that use the height of the one beside them
+  await page.goto(url('view=fill')); await page.waitForSelector('#filllist [data-last]'); await wait(150);
+  const fill = () => page.evaluate(() => {
+    const seen = [...document.querySelectorAll('#filllist [data-item]')].filter((e) => e.offsetHeight);
+    return [document.getElementById('fill').offsetHeight, document.getElementById('filllist').dataset.shown, seen.length, seen.findIndex((e) => e.dataset.last !== undefined) + 1,
+      document.querySelector('[data-extra]').dataset.extra, [...document.querySelectorAll('[data-way]')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.dataset.way).join()].join(' ');
+  });
+  const filled = async (h, c) => { await page.evaluate((a, b) => window.FILL(a, b), h, c); await wait(120); return fill(); };
+  const a = await fill();
+  ok(a === '300 11/12 11 11 100 200', `FillList, FillBox, FillPick: as much as the height holds, no higher for it: ${a}`);
+  const b = await filled(150, 12);
+  ok(b === '150 5/12 5 5 100 80', `less height: fewer, a row begun is finished: ${b}`);
+  const c = await filled(0, 12);
+  ok(c === '88 3/12 3 3 36 80', `no height: what is needed: ${c}`);
+  const d = await filled(300, 12);
+  ok(d === a, `and back to the same: ${d}`);
+  ok(await filled(300, 3) === '300 3/3 3 3 100 200' && await page.$eval('#filllist [data-item]', (e) => e.offsetHeight) === 54, 'all shown: the rows grow, up to a limit');
+
   // Desktop
   await page.goto(url('view=desktop')); await wait(100);
   const W = '[data-win="sys"]';

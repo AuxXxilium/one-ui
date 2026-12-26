@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -207,4 +207,24 @@ const StepsDemo = () => {
   );
 };
 
-render(q.get('view') === 'steps' ? <StepsDemo /> : q.get('view') === 'board' ? <Boards /> : q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));
+// Cards beside one that needs `need` px: a list, a thing drawn larger, two ways.
+const Fill = () => {
+  const [need, setNeed] = useState(300);
+  const [n, setN] = useState(12);
+  const [shown, setShown] = useState('');
+  window.FILL = (px, c) => { setNeed(px); setN(c); };
+  return (
+    <div id="fill" style="display:grid;grid-template-columns:repeat(4,1fr);width:1000px">
+      <div style={{ height: need + 'px' }} />
+      <section id="filllist" className="flex flex-col" data-shown={shown}>
+        <FillList min={2} tile={100} onShown={(a, b) => setShown(a + '/' + b)}>
+          {Array.from({ length: n }, (_, i) => <div key={i} data-item data-full={i === 0 ? '' : undefined} style="min-height:40px">{i}</div>)}
+        </FillList>
+      </section>
+      <section id="fillbox" className="flex flex-col"><FillBox most={100}>{(extra) => <div data-extra={extra} style={{ height: 50 + extra + 'px' }} />}</FillBox></section>
+      <section id="fillpick" className="flex flex-col"><FillPick ways={[200, 80].map((px) => <div key={px} data-way={px} style={{ height: px + 'px' }}>{px}</div>)} /></section>
+    </div>
+  );
+};
+
+render(q.get('view') === 'fill' ? <Fill /> : q.get('view') === 'steps' ? <StepsDemo /> : q.get('view') === 'board' ? <Boards /> : q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));

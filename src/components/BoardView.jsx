@@ -19,8 +19,8 @@ import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 const MIN_WIDTH = 440;
 // With `large`: from this width on the drawing and the names are bigger.
 const LARGE_WIDTH = 620;
-// The share of the width the large drawing takes, and what it takes in a box
-// that is high enough for it, instead of standing small in an empty one.
+// The share of the width the large drawing takes, and the most it takes in a
+// box that is higher than it needs, instead of standing small in an empty one.
 const SHARE = 0.42;
 const TALL_SHARE = 0.5;
 // How many of a kind are named; the rest is one line with their number.
@@ -223,7 +223,7 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
   const pic = useRef(null);
   const [wide, setWide] = useState(false);
   const [big, setBig] = useState(false);
-  const [tall, setTall] = useState(false);
+  const [share, setShare] = useState(SHARE);
   const [lines, setLines] = useState([]);
   useEffect(() => { if (onWide) onWide(wide); }, [wide]);
 
@@ -234,7 +234,7 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
     const l = !!large && el.clientWidth >= LARGE_WIDTH;
     setWide(w);
     setBig(l);
-    setTall(l && el.clientHeight >= el.clientWidth * TALL_SHARE);
+    if (l) setShare(Math.round(Math.min(TALL_SHARE, Math.max(SHARE, el.clientHeight / el.clientWidth)) * 200) / 200);
     const next = w && pic.current ? linesOf(el, pic.current, { ...AT, ...at }, l) : [];
     setLines((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
   };
@@ -264,10 +264,12 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
     );
   }
   return (
-    <div ref={box} style={wide && big ? { gridTemplateColumns: `minmax(0,1fr) minmax(15rem,${(tall ? TALL_SHARE : SHARE) * 100}%) minmax(0,1fr)` } : undefined}
+    <div ref={box} style={wide && big ? { gridTemplateColumns: `minmax(0,1fr) minmax(15rem,${share * 100}%) minmax(0,1fr)` } : undefined}
       className={wide ? `relative h-full grid content-center ${big ? '' : 'grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)]'} gap-x-7` : 'absolute inset-0'}>
       {wide && <Side parts={parts.left} side="left" big={big} />}
-      <div ref={pic} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : 'absolute inset-0'}`}>
+      {/* What it grows by is no height it asks for: else it would hold its box
+          at that height once it had it. */}
+      <div ref={pic} style={wide && big && share > SHARE ? { marginBlock: `${(SHARE / share - 1) * 50}%` } : undefined} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : 'absolute inset-0'}`}>
         <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
         {children}
       </div>
