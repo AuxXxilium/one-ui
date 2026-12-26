@@ -1,0 +1,235 @@
+import { h } from 'preact';
+import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+
+// A mainboard, drawn, with what sits where (the owner, 2026-12-26, from a
+// sketch): a line from each part of the drawing to the device there and its
+// readings as pills. Where the box is too narrow for names on both sides the
+// drawing stands alone. The app hands in the devices; the sides, the limits
+// and the lines are done here.
+//
+//   <BoardView cpu={d} graphics={[d]} cards={[d]} ports={[d]} nvme={[d]}
+//     memory={d} drives={[d]} more={(n) => `and ${n} more`} onMore={{ drives }} />
+//
+// A device: { key, type, name, title, onClick, pills }. `type` is what it is
+// ("Intel X550T") and is shown; `name` which one it is ("eth1"), for the
+// tooltip, and shown where there is no type. A pill: { text, title, tone },
+// tone 'warn' or 'bad'; an empty one is skipped, so `cond && {...}` is fine.
+
+// Room for the drawing and a name on either side, in px.
+const MIN_WIDTH = 440;
+// How many of a kind are named; the rest is one line with their number.
+const MAX_LEFT = 4;
+const MAX_DRIVES = 8;
+// More names than this on the left, and the NVMe drives go to the right where
+// that evens the two out.
+const FULL_LEFT = 5;
+
+// Where the lines end, in the drawing's own 120 x 120.
+const AT = { cpu: [45, 36], igpu: [52, 43], port: [20, 99], slot: [38, 69.5], nvme: [38, 82.5], nvmeR: [62, 80], ram: [93, 38], sata: [77, 107] };
+
+export const cleanName = (s) => String(s || '').replace(/\((R|TM|C)\)/gi, '').replace(/\s+/g, ' ').trim();
+// "13th Gen Intel(R) Core(TM) i5-14400 CPU @ 2.50GHz" -> "Core i5-14400".
+export const shortCpu = (s) => cleanName(cleanName(s)
+  .replace(/^\d+th Gen /i, '').replace(/^(Intel|AMD) /i, '')
+  .replace(/ (CPU )?@ .*$/i, '').replace(/ with Radeon.*$/i, '').replace(/ \d+-Core Processor$/i, '').replace(/ (CPU|Processor)$/i, ''));
+export const shortGpu = (s) => cleanName(s).replace(/^(Intel|AMD|NVIDIA) (GeForce )?(?=\S)/i, '');
+
+// A network adapter by its maker and chip: "Realtek Semiconductor Co., Ltd." /
+// "RTL8127 10GbE Controller" -> "Realtek RTL8127"; its driver where the tables
+// do not know the chip.
+export const shortNic = (id, driver) => {
+  const device = cleanName(id && id.device).replace(/ 10\/100[\w/.]*/, '');
+  const maker = cleanName(id && id.vendor).split(' ')[0].replace(/,$/, '');
+  if (!device || /^Device [0-9a-f]{4}$/i.test(device)) return [maker, driver].filter(Boolean).join(' ');
+  const family = /^MT\d/.test(device) && (device.match(/\[(ConnectX[^\]]*)\]/) || [])[1];
+  const chip = family || device.split(/[\s/[\]]+/).find((w) => /^[A-Z]{0,7}-?\d[\w-]{2,}$/i.test(w) && !/^\d+(\.\d+)?-?G/i.test(w))
+    || device.replace(/ (Ethernet|Network) (Controller|Connection|Adapter)$/i, '');
+  return !maker || chip.toLowerCase().indexOf(maker.toLowerCase()) === 0 ? chip : `${maker} ${chip}`;
+};
+
+// The rest about an adapter, for its tooltip: "eth1 · ixgbe · Ethernet
+// Controller 10G X550T".
+export const nicTitle = (n, id) => [n.name, n.driver, cleanName(id && id.device)].filter(Boolean).join(' · ');
+
+const TONES = {
+  '': 'bg-gray-500/10 text-gray-700 dark:text-gray-200',
+  warn: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+  bad: 'bg-red-500/15 text-red-700 dark:text-red-400',
+};
+
+// The board: the outline and connectors in the text colour, the processor,
+// slots and battery in the accent.
+export const BoardDrawing = () => (
+  <svg viewBox="0 0 120 120" className="w-full h-full" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g className="text-gray-600 dark:text-gray-300" stroke="currentColor">
+      <rect x="20" y="10" width="85" height="100" rx="3" />
+      <rect x="16" y="19" width="8" height="6" rx="1" />
+      <rect x="15" y="29" width="10" height="20" rx="1" />
+      <rect x="16" y="53" width="8" height="6" rx="1" />
+      <rect x="15" y="94" width="10" height="10" rx="1" />
+      <rect x="32" y="22" width="35" height="35" rx="3" />
+      <rect x="74" y="27" width="8" height="40" rx="1" />
+      <rect x="89" y="27" width="8" height="40" rx="1" />
+      <rect x="71" y="104" width="12" height="6" />
+    </g>
+    <g className="text-blue-500" stroke="currentColor">
+      <rect x="42" y="32" width="15" height="15" />
+      <path d="M45 28v4M49.5 28v4M54 28v4M45 47v4M49.5 47v4M54 47v4M38 35h4M38 39.5h4M38 44h4M57 35h4M57 39.5h4M57 44h4" />
+      <rect x="32" y="66" width="35" height="7" rx="1" />
+      <rect x="32" y="79" width="35" height="7" rx="1" />
+      <rect x="32" y="92" width="35" height="7" rx="1" />
+      <circle cx="88" cy="88" r="6.5" />
+      <circle cx="27" cy="15" r="0.8" />
+      <circle cx="98" cy="15" r="0.8" />
+      <circle cx="27" cy="104" r="0.8" />
+    </g>
+  </svg>
+);
+
+// The devices by the side they stand on, each with its place on the board.
+const sidesOf = ({ cpu, graphics = [], cards = [], ports = [], nvme = [], memory, drives = [], more = (n) => `and ${n} more`, onMore = {} }) => {
+  // The first few of a list and, past them, one line for the others.
+  const few = (list, max, at, onClick) => (list.length <= max ? list
+    : [...list.slice(0, max - 1), { key: `${at}-more`, name: more(list.length - max + 1), onClick }]).map((d) => ({ ...d, at }));
+  const slots = few(cards, MAX_LEFT, 'slot', onMore.cards);
+  const sockets = few(ports, MAX_LEFT, 'port', onMore.ports);
+  const others = (cpu ? 1 : 0) + graphics.length + slots.length + sockets.length;
+  const beside = Math.min(nvme.length, MAX_LEFT);
+  const over = others + beside > FULL_LEFT && 1 + Math.min(drives.length, MAX_DRIVES) + beside < others + beside;
+  const sticks = few(nvme, over ? Math.max(MAX_LEFT, MAX_DRIVES - drives.length) : MAX_LEFT, over ? 'nvmeR' : 'nvme', onMore.nvme);
+  const tidy = (l) => l.filter(Boolean).map((d) => ({ ...d, pills: (d.pills || []).filter((p) => p && p.text) }));
+  return {
+    left: tidy([cpu && { ...cpu, key: 'cpu', at: 'cpu' }, ...graphics.map((d) => ({ ...d, at: 'igpu' })), ...slots, ...(over ? [] : sticks), ...sockets]),
+    right: tidy([memory && { ...memory, key: 'ram', at: 'ram' }, ...(over ? sticks : []), ...few(drives, MAX_DRIVES, 'sata', onMore.drives)]),
+  };
+};
+
+const Row = ({ part, side }) => {
+  const Tag = part.onClick ? 'button' : 'div';
+  const end = side === 'left';
+  return (
+    <Tag type={part.onClick ? 'button' : undefined} onClick={part.onClick} title={[part.name, part.title].filter(Boolean).join(' · ')} data-at={part.at}
+      className={`oui-board-item relative z-10 flex flex-col gap-0.5 min-w-0 max-w-full ${end ? 'items-end text-right self-end' : 'items-start text-left self-start'}`}>
+      {/* What it is, not which one: "NVMe 1" is in the tooltip (the owner,
+          2026-12-26), and stands here only where the device has no name. */}
+      <span className="block max-w-full truncate text-[11px] leading-4 font-medium text-gray-900 dark:text-white">{part.type || part.name}</span>
+      {part.pills.length > 0 && (
+        <span className={`flex flex-wrap gap-1 ${end ? 'justify-end' : ''}`}>
+          {part.pills.map((p) => (
+            <span key={p.text} title={p.title} className={`px-1.5 py-px rounded-md text-[10px] leading-[14px] font-medium tabular-nums whitespace-nowrap ${TONES[p.tone || '']}`}>{p.text}</span>
+          ))}
+        </span>
+      )}
+    </Tag>
+  );
+};
+
+// One side: devices at the same part of the board close together, the groups
+// spread over the height (the owner, 2026-12-26).
+const Side = ({ parts, side }) => {
+  const groups = [];
+  parts.forEach((p) => {
+    const last = groups[groups.length - 1];
+    if (last && last[0].at === p.at) last.push(p); else groups.push([p]);
+  });
+  return (
+    <div className="flex flex-col justify-between gap-3 min-w-0 py-1">
+      {groups.map((g) => (
+        <div key={g[0].at} className="flex flex-col gap-1.5 min-w-0">{g.map((p) => <Row key={p.key} part={p} side={side} />)}</div>
+      ))}
+    </div>
+  );
+};
+
+// The lines, from where the names and the drawing really are: a stub from each
+// name, the names of one part gathered on an upright line, and from its middle
+// one line to the part.
+const linesOf = (box, pic) => {
+  const b = box.getBoundingClientRect();
+  const p = pic.getBoundingClientRect();
+  if (!b.width || !p.width) return [];
+  const groups = {};
+  box.querySelectorAll('.oui-board-item').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    const left = r.left < p.left;
+    const g = groups[el.dataset.at] || (groups[el.dataset.at] = { left, rows: [] });
+    g.rows.push({ x: (left ? r.right + 6 : r.left - 6) - b.left, y: r.top + 8 - b.top });
+  });
+  return Object.keys(groups).map((at) => {
+    const { left, rows } = groups[at];
+    const x = left ? p.left - b.left - 4 : p.right - b.left + 4;
+    const ys = rows.map((r) => r.y);
+    const top = Math.min(...ys);
+    const bottom = Math.max(...ys);
+    const tx = p.left - b.left + (AT[at][0] / 120) * p.width;
+    const ty = p.top - b.top + (AT[at][1] / 120) * p.height;
+    // Leaves the upright line as near to the part as it reaches.
+    const from = Math.min(bottom, Math.max(top, ty));
+    const d = rows.map((r) => `M${r.x.toFixed(1)} ${r.y.toFixed(1)}H${x.toFixed(1)}`).join('')
+      + (bottom > top ? `M${x.toFixed(1)} ${top.toFixed(1)}V${bottom.toFixed(1)}` : '')
+      + `M${x.toFixed(1)} ${from.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}`;
+    return { at, d, tx, ty };
+  });
+};
+
+//   graphics   built into the processor; a graphics card is one of `cards`
+//   ports      the network sockets on the edge (onboard and USB)
+//   drives     on SATA and SAS
+//   onMore     { cards, ports, nvme, drives }: a press on "and 3 more"
+//   onWide     called with true while the names are shown, to read them again
+//              only then
+//   drawing    the app's own picture of a board in place of this one, laid out
+//              the same; lineClass then the colour of the lines
+//   children   laid over the drawing (a button to choose a picture)
+const BoardView = ({ onWide, drawing, lineClass = 'text-blue-500 dark:text-blue-400', children, ...devices }) => {
+  const box = useRef(null);
+  const pic = useRef(null);
+  const [wide, setWide] = useState(false);
+  const [lines, setLines] = useState([]);
+  useEffect(() => { if (onWide) onWide(wide); }, [wide]);
+
+  const measure = () => {
+    const el = box.current;
+    if (!el) return;
+    const w = el.clientWidth >= MIN_WIDTH;
+    setWide(w);
+    const next = w && pic.current ? linesOf(el, pic.current) : [];
+    setLines((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+  };
+  // After every render (a reading can make a name wider), and on every change
+  // of size.
+  useLayoutEffect(measure);
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const ro = new ResizeObserver(() => requestAnimationFrame(measure));
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, []);
+
+  const parts = wide ? sidesOf(devices) : null;
+  return (
+    <div ref={box} className={wide ? 'relative h-full grid grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)] gap-x-7' : 'absolute inset-0'}>
+      {wide && <Side parts={parts.left} side="left" />}
+      <div ref={pic} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : 'absolute inset-0'}`}>
+        <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
+        {children}
+      </div>
+      {wide && <Side parts={parts.right} side="right" />}
+      {wide && (
+        <svg className={`absolute inset-0 w-full h-full pointer-events-none ${lineClass}`} fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">
+          {lines.map((l) => (
+            <g key={l.at}>
+              <path d={l.d} opacity="0.75" />
+              <circle cx={l.tx} cy={l.ty} r="3" fill="currentColor" stroke="none" />
+            </g>
+          ))}
+        </svg>
+      )}
+    </div>
+  );
+};
+
+export default BoardView;

@@ -4,7 +4,7 @@ import {
   AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
-  Chips, Ring, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
+  Chips, Ring, BoardView, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
   RestartScreen, useWallpaper, useLayout, SideTabs,
   inputClass, labelClass, hintClass, useTheme, storeValue,
 } from '../../src/index';
@@ -445,6 +445,18 @@ const Components = () => {
           </div>
         </Example>
 
+        <Example title="BoardView" subtitle="A mainboard and what is in it, with live readings" icon="cpu">
+          <div className="relative min-h-60">
+            <BoardView
+              cpu={{ type: 'Core i5-14400', name: 'CPU', pills: [{ text: '2.3 GHz' }, { text: '47 °C' }, { text: '6.4 W' }] }}
+              cards={[{ key: 'gpu', type: 'RTX 4070', name: 'GPU', pills: [{ text: '2.6 GHz' }, { text: '84 °C', tone: 'warn' }] }, { key: 'nic', type: 'Intel X550T', name: 'eth1', pills: [{ text: '10 Gb/s' }] }]}
+              ports={[{ key: 'lan', type: 'Intel I226-V', name: 'eth0', pills: [{ text: '2.5 Gb/s' }] }]}
+              nvme={[{ key: 'n1', type: 'NVMe SSD 1TB', name: 'NVMe 1', pills: [{ text: '954 GB' }, { text: '36 °C' }] }, { key: 'n2', type: 'NVMe SSD 2TB', name: 'NVMe 2', pills: [{ text: '1.8 TB' }, { text: '38 °C' }] }]}
+              memory={{ type: 'DDR5 5600 MT/s', name: 'RAM', pills: [{ text: '32 GB' }] }}
+              drives={[{ key: 'd1', type: 'HDD 18TB', name: 'HDD 1', pills: [{ text: '18 TB' }, { text: '41 °C' }] }]}
+            />
+          </div>
+        </Example>
         <Example title="Ring" subtitle="A share of a whole, as a dial" icon="gauge">
           <div className="flex flex-wrap items-start gap-6">
             <Ring label="Storage" pct={R.int(20, 60)} />

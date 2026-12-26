@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Chips, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, BoardView, shortCpu, shortGpu, shortNic,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -112,4 +112,18 @@ const Pages = () => {
   return <div><button id="other" onClick={() => setN(n + 1)}>other</button><Here key={n} n={n} /><Gone /></div>;
 };
 
-render(q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));
+// The board: few devices, many, and too narrow for names.
+const nv = (n) => Array.from({ length: n }, (_, i) => ({ key: `n${i}`, type: 'Stick', name: `NVMe ${i + 1}`, pills: [{ text: '1 TB' }] }));
+const few = { cpu: { type: 'Chip', name: 'CPU', pills: [false, { text: '40 °C' }, { text: '' }] }, memory: { type: 'DDR5', name: 'RAM' }, ports: [{ key: 'p', name: 'eth0', onClick: () => log('port') }] };
+window.SHORT = { cpu: shortCpu('13th Gen Intel(R) Core(TM) i5-14400 CPU @ 2.50GHz'), gpu: shortGpu('NVIDIA GeForce RTX 4070'),
+  nic: [['Intel Corporation', 'Ethernet Controller 10G X550T'], ['Realtek', 'USB 10/100/1G/2.5G LAN'], ['Realtek Semiconductor Co., Ltd.', 'Device 8127'], ['Mellanox Technologies', 'MT27710 Family [ConnectX-4 Lx]'], ['VMware', 'VMXNET3 Ethernet Controller']]
+    .map(([vendor, device]) => shortNic({ vendor, device }, 'drv')) };
+const Boards = () => (
+  <div>
+    <div id="few" style="width:700px"><BoardView {...few} nvme={nv(2)} /></div>
+    <div id="many" style="width:700px"><BoardView {...few} cards={nv(6).map((d) => ({ ...d, key: `c${d.key}` }))} nvme={nv(3)} more={(n) => `+${n}`} onMore={{ cards: () => log('more') }} /></div>
+    <div id="narrow" style="width:300px;height:300px;position:relative"><BoardView {...few} nvme={nv(2)} /></div>
+  </div>
+);
+
+render(q.get('view') === 'board' ? <Boards /> : q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));

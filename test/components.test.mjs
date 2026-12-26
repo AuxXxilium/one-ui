@@ -127,6 +127,17 @@ try {
   ok(await text('#here') === 'page 2' && await page.evaluate(() => window.LOG.filter((x) => x === 'load').length) === 1, 'lazyPage: a later visit draws at once, without loading again');
   ok(await page.evaluate(() => window.LOG.includes('failed gone')), 'lazyPage: a file that is gone is reported');
 
+  // The board
+  await page.goto(url('view=board')); await wait(150);
+  const side = (id, n) => page.$$eval(`${id} > div > div:nth-child(${n}) .oui-board-item`, (e) => e.map((x) => x.firstElementChild.textContent).join());
+  ok(await side('#few', 1) === 'Chip,Stick,Stick,eth0' && await side('#few', 3) === 'DDR5', 'BoardView: devices by their side, a nameless one by which it is');
+  ok(await page.$$eval('#few > div > div:nth-child(1) > div:first-child .oui-board-item span span', (e) => e.length) === 1, 'BoardView: empty pills are left out');
+  ok(await side('#many', 1) === 'Chip,Stick,Stick,Stick,+3,eth0' && await side('#many', 3) === 'DDR5,Stick,Stick,Stick', 'BoardView: long lists end in a number, NVMe goes right when the left is full');
+  ok(await count('#narrow .oui-board-item') === 0 && await count('#narrow svg') === 1, 'BoardView: the drawing alone where it is narrow');
+  ok(await count('#many svg path[opacity]') === 5, 'BoardView: a line for each place in use');
+  await page.click('#few button.oui-board-item'); ok(await page.evaluate(() => window.LOG.includes('port')), 'BoardView: a device can be pressed');
+  ok(await page.evaluate(() => JSON.stringify(window.SHORT)) === '{"cpu":"Core i5-14400","gpu":"RTX 4070","nic":["Intel X550T","Realtek USB LAN","Realtek drv","Mellanox ConnectX-4 Lx","VMware VMXNET3"]}', 'short names');
+
   // Desktop
   await page.goto(url('view=desktop')); await wait(100);
   const W = '[data-win="sys"]';

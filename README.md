@@ -901,6 +901,21 @@ An item is `{ name, url, kind, download }`, where `kind` is `image`, `video` or 
 
 ![Chips and rings](docs/renders/components-amber.png)
 
+### BoardView
+
+**A mainboard, drawn, with what is in it.** Lines lead from the processor, the slots and the connectors to each device's name, with its readings as pills under it. In a box narrower than 440 px the drawing stands alone.
+
+```jsx
+<BoardView
+  cpu={{ type: shortCpu(model), pills: [{ text: '2.3 GHz' }, { text: '84 °C', tone: 'warn' }] }}
+  graphics={[...]} cards={[...]} ports={[{ key: 'eth0', type: shortNic({ vendor, device }, driver), name: 'eth0', pills: [{ text: '10 Gb/s' }] }]}
+  nvme={[...]} memory={{ type: 'DDR5 5600 MT/s', pills: [{ text: '32 GB' }] }} drives={[...]}
+  more={(n) => `and ${n} more`} onMore={{ drives: openDisks }}
+/>
+```
+
+A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines.
+
 ### StatsWidget
 
 **A small live reading in the bottom-right corner**, from Firevisor's host widget. Closed it is one button. Open it shows up to three dials (shares of a whole: CPU, memory, storage), tiles of paired rates (network down and up, disk read and write), a bar per volume and one figure in the title bar, such as the hottest sensor. Whether it is open is remembered.
