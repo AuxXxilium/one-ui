@@ -28,6 +28,8 @@ export { default as BoardView, BoardDrawing, cleanName, shortCpu, shortGpu, shor
 export { default as DeviceName, deviceNames } from './components/DeviceName';
 export { default as TileRows, rowsOf } from './components/TileRows';
 export { default as Ring, ringTone } from './components/Ring';
+export { default as PathLine } from './components/PathLine';
+export { default as DrivePic } from './components/DrivePic';
 export { default as Segmented } from './components/Segmented';
 export { default as Modal, setPageLock } from './components/Modal';
 export { default as CopyField, copyText } from './components/CopyField';

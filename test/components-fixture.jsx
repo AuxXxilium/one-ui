@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, BoardView, shortCpu, shortGpu, shortNic,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, BoardView, PathLine, DrivePic, shortCpu, shortGpu, shortNic,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -133,6 +133,9 @@ const Boards = () => (
       <div style="width:180px"><FactTile icon="cpu" caption="Processor" value="Name" pills={[{ label: '10 cores' }, { label: '16 threads' }]} /></div>
       <div style="width:220px"><FactTile icon="cpu" caption="Kernel" value="Name" pills={[]} /></div>
     </div>
+    <div id="path" style="width:420px"><PathLine large label="Way" points={[{ id: 'net', icon: 'globe', label: 'Internet', state: 'unknown', says: 'Not checked' }, { id: 'router', icon: 'server', label: 'Router', detail: '10.0.0.1', state: 'ok', line: 'unknown', onClick: () => log('router') }, { id: 'me', icon: 'chip', label: 'This device', state: 'error', self: true, note: '2.5 Gb/s', says: 'No cable' }]} /></div>
+    <div id="pathsmall" style="width:300px"><PathLine label="Way" points={[{ id: 'a', icon: 'chip', label: 'A', state: 'ok' }, { id: 'b', icon: 'globe', label: 'B', state: 'warning' }]} /></div>
+    <div id="drives"><DrivePic kind="hdd" state="ok" /><DrivePic kind="ssd" /><DrivePic kind="ssd" state="error" width={26} /><DrivePic kind="hdd" as="free" state="ok" /></div>
     <div id="narrow" style="width:300px;height:300px;position:relative"><BoardView {...few} nvme={nv(2)} /></div>
   </div>
 );
