@@ -38,7 +38,7 @@ export const tileStyle = (app, glow) => (app.color ? {
 } : undefined);
 
 // The launcher: every page, searchable, as tiles, grouped as the sidebar
-// groups them. Right-click a tile for the app's menu; drag one out onto the
+// groups them (an `unlisted` one only when searched for). Right-click a tile for the app's menu; drag one out onto the
 // desktop to put it there.
 const Launcher = ({ apps, text, glyph, onOpen, onContextMenu, appMenu, onClose, footer, gap = 8 }) => {
   const [q, setQ] = useState('');
@@ -46,8 +46,8 @@ const Launcher = ({ apps, text, glyph, onOpen, onContextMenu, appMenu, onClose, 
   useEffect(() => { if (input.current) input.current.focus(); }, []);
   const needle = q.trim().toLowerCase();
   const hits = needle
-    ? apps.filter((a) => `${a.label} ${a.subtitle || ''} ${a.sectionLabel || a.section || ''}`.toLowerCase().includes(needle))
-    : apps;
+    ? apps.filter((a) => `${a.label} ${a.words || ''} ${a.subtitle || ''} ${a.sectionLabel || a.section || ''}`.toLowerCase().includes(needle))
+    : apps.filter((a) => !a.unlisted);
   const groups = needle ? [{ name: 'results', label: text.results, apps: hits }] : groupApps(hits, text.apps);
 
   const tile = (app) => (

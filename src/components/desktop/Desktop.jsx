@@ -18,10 +18,14 @@ import { readDesktop, writeDesktop, APP_MIME } from './state';
 // app's whole frame on its own.
 //
 //   apps          the pages: AppShell's nav items, { id, label, icon,
-//                 subtitle?, section?, sectionLabel?, color?, tone?, href? }. One
+//                 subtitle?, section?, sectionLabel?, color?, tone?, href?,
+//                 words?, unlisted? }. One
 //                 with href opens that address in a new tab from the launcher
 //                 instead of a window. color (a hex value) is what its tile
 //                 and its section's name are drawn in, the accent without.
+//                 words: more the launcher's search finds it by. unlisted:
+//                 opened by the app (open(id)) and found by the search, not
+//                 among the launcher's tiles.
 //   renderApp     (id, open) => the page; `open(id)` opens another page
 //   title, logo   the launcher's button
 //   tray          the app's own controls at the right of the taskbar
