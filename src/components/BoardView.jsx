@@ -17,6 +17,8 @@ import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 
 // Room for the drawing and a name on either side, in px.
 const MIN_WIDTH = 440;
+// With `large`: from this width on the drawing and the names are bigger.
+const LARGE_WIDTH = 620;
 // How many of a kind are named; the rest is one line with their number.
 const MAX_LEFT = 4;
 const MAX_DRIVES = 8;
@@ -105,7 +107,7 @@ const sidesOf = ({ cpu, graphics = [], cards = [], ports = [], nvme = [], memory
   };
 };
 
-const Row = ({ part, side }) => {
+const Row = ({ part, side, big }) => {
   const Tag = part.onClick ? 'button' : 'div';
   const end = side === 'left';
   return (
@@ -113,11 +115,11 @@ const Row = ({ part, side }) => {
       className={`oui-board-item relative z-10 flex flex-col gap-0.5 min-w-0 max-w-full ${end ? 'items-end text-right self-end' : 'items-start text-left self-start'}`}>
       {/* What it is, not which one: "NVMe 1" is in the tooltip (the owner,
           2026-12-26), and stands here only where the device has no name. */}
-      <span className="block max-w-full truncate text-[11px] leading-4 font-medium text-gray-900 dark:text-white">{part.type || part.name}</span>
+      <span className={`max-w-full ${big ? 'line-clamp-2 break-words text-[13px] leading-5' : 'block truncate text-[11px] leading-4'} font-medium text-gray-900 dark:text-white`}>{part.type || part.name}</span>
       {part.pills.length > 0 && (
         <span className={`flex flex-wrap gap-1 ${end ? 'justify-end' : ''}`}>
           {part.pills.map((p) => (
-            <span key={p.text} title={p.title} className={`px-1.5 py-px rounded-md text-[10px] leading-[14px] font-medium tabular-nums whitespace-nowrap ${TONES[p.tone || '']}`}>{p.text}</span>
+            <span key={p.text} title={p.title} className={`px-1.5 py-px rounded-md ${big ? 'text-[11px] leading-4' : 'text-[10px] leading-[14px]'} font-medium tabular-nums whitespace-nowrap ${TONES[p.tone || '']}`}>{p.text}</span>
           ))}
         </span>
       )}
@@ -128,7 +130,7 @@ const Row = ({ part, side }) => {
 // One side: devices at the same part of the board close together, the groups
 // spread over the board's own height, or what they need where that is more: not over
 // a taller box, which made the lines long (the owner, 2026-12-26).
-const Side = ({ parts, side }) => {
+const Side = ({ parts, side, big }) => {
   const groups = [];
   parts.forEach((p) => {
     const last = groups[groups.length - 1];
@@ -137,7 +139,7 @@ const Side = ({ parts, side }) => {
   return (
     <div className="flex flex-col justify-between gap-3 min-w-0 py-1">
       {groups.map((g) => (
-        <div key={g[0].at} className="flex flex-col gap-1.5 min-w-0">{g.map((p) => <Row key={p.key} part={p} side={side} />)}</div>
+        <div key={g[0].at} className="flex flex-col gap-1.5 min-w-0">{g.map((p) => <Row key={p.key} part={p} side={side} big={big} />)}</div>
       ))}
     </div>
   );
@@ -146,7 +148,7 @@ const Side = ({ parts, side }) => {
 // The lines, from where the names and the drawing really are: a stub from each
 // name, the names of one part gathered on an upright line, and from its middle
 // one line to the part.
-const linesOf = (box, pic, spots) => {
+const linesOf = (box, pic, spots, big) => {
   const b = box.getBoundingClientRect();
   const p = pic.getBoundingClientRect();
   if (!b.width || !p.width) return [];
@@ -155,7 +157,7 @@ const linesOf = (box, pic, spots) => {
     const r = el.getBoundingClientRect();
     const left = r.left < p.left;
     const g = groups[el.dataset.at] || (groups[el.dataset.at] = { left, rows: [] });
-    g.rows.push({ x: (left ? r.right + 6 : r.left - 6) - b.left, y: r.top + 8 - b.top });
+    g.rows.push({ x: (left ? r.right + 6 : r.left - 6) - b.left, y: r.top + (big ? 10 : 8) - b.top });
   });
   return Object.keys(groups).map((at) => {
     const { left, rows } = groups[at];
@@ -183,11 +185,13 @@ const linesOf = (box, pic, spots) => {
 //   drawing    the app's own picture of a board in place of this one, laid out
 //              much the same; lineClass then the colour of the lines and `at`
 //              where they end in it, { cpu: [x, y] } of 120 x 120
+//   large      a bigger drawing and bigger names where the box has the room
 //   children   laid over the drawing (a button to choose a picture)
-const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-blue-400', children, ...devices }) => {
+const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-blue-400', large, children, ...devices }) => {
   const box = useRef(null);
   const pic = useRef(null);
   const [wide, setWide] = useState(false);
+  const [big, setBig] = useState(false);
   const [lines, setLines] = useState([]);
   useEffect(() => { if (onWide) onWide(wide); }, [wide]);
 
@@ -195,8 +199,10 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
     const el = box.current;
     if (!el) return;
     const w = el.clientWidth >= MIN_WIDTH;
+    const l = !!large && el.clientWidth >= LARGE_WIDTH;
     setWide(w);
-    const next = w && pic.current ? linesOf(el, pic.current, { ...AT, ...at }) : [];
+    setBig(l);
+    const next = w && pic.current ? linesOf(el, pic.current, { ...AT, ...at }, l) : [];
     setLines((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
   };
   // After every render (a reading can make a name wider), and on every change
@@ -214,13 +220,13 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
 
   const parts = wide ? sidesOf(devices) : null;
   return (
-    <div ref={box} className={wide ? 'relative h-full grid content-center grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)] gap-x-7' : 'absolute inset-0'}>
-      {wide && <Side parts={parts.left} side="left" />}
+    <div ref={box} className={wide ? `relative h-full grid content-center ${big ? 'grid-cols-[minmax(0,1fr)_minmax(15rem,42%)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)]'} gap-x-7` : 'absolute inset-0'}>
+      {wide && <Side parts={parts.left} side="left" big={big} />}
       <div ref={pic} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : 'absolute inset-0'}`}>
         <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
         {children}
       </div>
-      {wide && <Side parts={parts.right} side="right" />}
+      {wide && <Side parts={parts.right} side="right" big={big} />}
       {wide && (
         <svg className={`absolute inset-0 w-full h-full pointer-events-none ${lineClass}`} fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">
           {lines.map((l) => (

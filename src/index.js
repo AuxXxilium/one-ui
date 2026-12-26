@@ -34,7 +34,7 @@ export { default as StepDialog, StepLine, ReviewList } from './components/StepDi
 export { default as ChoiceCard, ChoiceGroup, ProsCons } from './components/ChoiceCard';
 export { default as CapacityBar } from './components/CapacityBar';
 export { default as Levels, LevelMark, LevelLegend, LEVEL_WORDS } from './components/Levels';
-export { default as Drawing, DriveRow, DRAWINGS } from './components/Drawings';
+export { default as Drawing, DriveRow, DriveLegend, driveBlock, DRAWINGS } from './components/Drawings';
 export { default as PathLine } from './components/PathLine';
 export { default as CopyField, copyText } from './components/CopyField';
 export { default as TimePicker } from './components/TimePicker';

@@ -762,12 +762,12 @@ const picture = <Drawing name="blocks" />;
 
 ### Drawing and DriveRow
 
-**Small line drawings that say what a choice does,** in the accent and in light and dark. `DRAWINGS` lists the names. `DriveRow` draws drives in the colours of the CapacityBar: `d` data, `p` protection, and `how` for spread over all (`stripe`), joined end to end (`chain`) or each on its own (`apart`). `Empty` takes a drawing as `picture`, with a `title` and the first `action`.
+**Small line drawings that say what a choice does,** in the accent and in light and dark. `DRAWINGS` lists the names. `DriveRow` draws drives with four blocks each, a row of blocks for each stripe, in the colours of the CapacityBar: `parity` blocks of protection in each row, `copies` for a mirror, and `how` for joined end to end (`chain`) or each on its own (`apart`). `DriveLegend` says once what the two colours are. `Empty` takes a drawing as `picture`, with a `title` and the first `action`.
 
 ```jsx
 <Drawing name="bridge" />
-<DriveRow roles="ddpp" />
-<DriveRow roles="ddd" how="chain" />
+<DriveRow drives={4} parity={2} />
+<DriveRow drives={3} how="chain" />
 ```
 
 ### PathLine
@@ -992,6 +992,8 @@ const press = { drives: openDisks };
 ```
 
 A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines and `at` for where they end.
+
+With `large` the drawing and the names are bigger where the box has the room (620 px).
 
 ### DeviceName
 

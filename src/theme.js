@@ -104,6 +104,9 @@ export function applyAccent(id, fallback = DEFAULT_ACCENT, root = typeof documen
   });
   // Always set: going from amber to another has to take its dark text away.
   root.style.setProperty('--accent-on', preset.on || '255 255 255');
+  // What protects, beside data in the accent (DriveRow, CapacityBar): green,
+  // and another colour where the accent is green.
+  root.style.setProperty('--accent-safe', preset.safe || '22 163 74');
   // The checkbox tick and the radio dot, in the same colour as text on the
   // accent, so they turn dark on amber like a primary button's label. A data
   // URL cannot read a CSS variable, so the SVG is built here with the colour

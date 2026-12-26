@@ -10,6 +10,10 @@ import { h } from 'preact';
 const A = 'text-blue-500';
 const G = 'text-green-600 dark:text-green-500';
 const M = 'text-gray-400 dark:text-gray-500';
+// What protects, in the drawings of drives and the CapacityBar: green, or
+// violet where the accent is green itself (theme.js, --accent-safe).
+export const SAFE_TEXT = 'text-[rgb(var(--accent-safe,22_163_74))]';
+export const SAFE_BG = 'bg-[rgb(var(--accent-safe,22_163_74))]';
 
 const Box = ({ x, y, w, h: hh, r = 3.5, o = 0.2, c = A, dash }) => (
   <rect x={x} y={y} width={w} height={hh} rx={r} fill="currentColor" fill-opacity={o} stroke="currentColor" stroke-width="1.6" stroke-dasharray={dash} className={c} />
@@ -99,45 +103,62 @@ export const Drawing = ({ name, width = 84, className = '' }) => {
   );
 };
 
-// A row of small drives: what each one holds, in the colours of the
-// CapacityBar.
+// A row of small drives and how data and protection are spread over them:
+// four blocks a drive, each row of blocks one stripe across all, the accent
+// what is yours, the other colour (CapacityBar's) what protects it.
 //
-//   roles    one letter a drive: d data, p protection (a parity or a copy),
-//            - left out
-//   how      stripe   every file is spread over all of them (bands across)
-//            chain    joined end to end: filled one after the other, an arrow
-//                     to the next
-//            apart    each on its own, room between them
-//            left out: drives side by side
-//   max      as many as are drawn; more end in three dots
-const DW = 15;
-export const DriveRow = ({ roles, how, max = 6, className = '' }) => {
-  const all = String(roles || '').split('');
-  // Shortened in the middle of the data drives, so the protection stays seen.
-  const cut = all.length > max;
-  const list = cut ? [...all.slice(0, Math.ceil(max / 2) - 1), '…', ...all.slice(all.length - Math.floor(max / 2))] : all;
+//   drives   how many
+//   parity   so many blocks of protection in each row, one drive on from row
+//            to row (RAID 5: 1, RAID 6: 2)
+//   copies   2: every second drive holds what the one before it does (RAID
+//            10); "all": every drive what the first does (a mirror)
+//   how      chain   joined end to end, an arrow to the next
+//            apart   each on its own, room between them
+//   max      as many as are drawn; for more, "+ 6" stands behind them. Drawn
+//            are the ones the protection of these four rows is on.
+//   label    what a screen reader says; without it the words beside say it
+const DW = 16;
+const DH = 38;
+export const driveBlock = (i, row, { drives, parity = 0, copies }) => {
+  if (copies === 'all') return i > 0;
+  if (copies) return i % copies !== 0;
+  // From the last drive to the first, one further with every row.
+  const from = ((drives - 1 - row - i) % drives + drives) % drives;
+  return from < parity;
+};
+export const DriveRow = ({ drives, parity = 0, copies, how, max = how === 'chain' ? 5 : 6, label, className = '' }) => {
+  const n = Math.max(1, drives || 1);
+  const shown = n > max ? max - 1 : n;
+  const first = parity && !copies ? n - shown : 0;
+  const more = n > shown ? `+ ${n - shown}` : '';
   const gap = how === 'chain' ? 11 : how === 'apart' ? 9 : 4;
-  const wide = list.length * DW + Math.max(0, list.length - 1) * gap;
-  const at = (i) => i * (DW + gap);
+  const wide = shown * DW + (shown - 1) * gap + (more ? 24 : 0);
   return (
-    <svg width={wide} height="30" viewBox={`0 0 ${wide} 30`} fill="none" aria-hidden="true" data-drives={all.join('')} data-how={how || undefined} className={`shrink-0 max-w-full ${className}`}>
-      {how === 'stripe' && [8, 13, 18].map((y) => <path key={y} d={`M2 ${y}H${wide - 2}`} stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2" className={A} />)}
-      {list.map((c, i) => {
-        const x = at(i);
-        if (c === '…') return <g key={i} className={M}>{[3, 7.5, 12].map((d) => <circle key={d} cx={x + d} cy="15" r="1.4" fill="currentColor" />)}</g>;
-        // Joined end to end: the first is full, the next half, the rest wait.
-        const rows = how === 'chain' ? (i === 0 ? 3 : i === 1 ? 1 : 0) : 3;
+    <svg width={wide} height={DH} viewBox={`0 0 ${wide} ${DH}`} fill="none" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}
+      data-drives={n} data-how={how || undefined} className={`shrink-0 max-w-full ${className}`}>
+      {Array.from({ length: shown }, (_, k) => {
+        const x = k * (DW + gap);
         return (
-          <g key={i} className={c === 'p' ? G : c === '-' ? M : A}>
-            <rect x={x + 0.75} y="1.75" width={DW - 1.5} height="26.5" rx="3" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.5" />
-            {[0, 1, 2].slice(3 - rows).map((r) => <rect key={r} x={x + 3.5} y={6.5 + r * 5} width={DW - 7} height="3" rx="1" fill="currentColor" />)}
-            <circle cx={x + DW / 2} cy="24.2" r="1.4" fill="currentColor" />
-            {how === 'chain' && i < list.length - 1 && <path d={`M${x + DW + 2} 15h6.5M${x + DW + 6} 12l3 3-3 3`} stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />}
+          <g key={k}>
+            <rect x={x + 0.75} y="0.75" width={DW - 1.5} height={DH - 1.5} rx="3.5" stroke="currentColor" stroke-width="1.3" className="text-gray-400 dark:text-gray-500" />
+            {[0, 1, 2, 3].map((r) => {
+              const safe = driveBlock(first + k, r, { drives: n, parity, copies });
+              return <rect key={r} x={x + 3.5} y={4 + r * 8} width={DW - 7} height="6" rx="1.5" fill="currentColor" data-block={safe ? 'safe' : 'data'} className={safe ? SAFE_TEXT : A} />;
+            })}
+            {how === 'chain' && k < shown - 1 && <path d={`M${x + DW + 2} 19h6.5M${x + DW + 6} 16l3 3-3 3`} stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" className={A} />}
           </g>
         );
       })}
+      {more && <text x={wide - 22} y="23" font-size="11" font-weight="600" fill="currentColor" className="text-gray-500 dark:text-gray-400">{more}</text>}
     </svg>
   );
 };
+
+// What the two colours are, once for all the pictures on a page.
+export const DriveLegend = ({ data = 'Your data', safe = 'Protection', className = '' }) => (
+  <p className={`flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300 ${className}`}>
+    {[[data, 'bg-blue-500'], [safe, SAFE_BG]].map(([word, c]) => <span key={word} className="inline-flex items-center gap-1.5"><i className={`w-2.5 h-2.5 rounded-[3px] ${c}`} />{word}</span>)}
+  </p>
+);
 
 export default Drawing;

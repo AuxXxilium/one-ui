@@ -180,7 +180,9 @@ try {
   ok(await now() === 'Laufwerke & Schutz' && await page.evaluate(() => document.activeElement.getAttribute('role')) === 'group', 'StepDialog: Enter on a card goes on, the step takes the focus');
   ok(await page.$eval('[data-choice=r6]', (e) => { const i = e.querySelector('input'); return i.disabled && document.getElementById(i.getAttribute('aria-describedby')).textContent === 'Mindestens 4 Laufwerke'; }), 'ChoiceCard: what cannot be chosen stays, with the reason');
   ok(await page.$$eval('[data-part]', (e) => e.map((x) => `${x.dataset.part} ${Math.round(parseFloat(x.style.width))}`).join()) === 'use 67,safe 33', 'CapacityBar: parts by their share, none for nothing');
-  ok(await page.$eval('[data-choice=lin] svg', (e) => e.dataset.how === 'chain' && e.querySelectorAll('g').length === 4 && e.innerHTML !== document.querySelector('[data-choice=r0] svg').innerHTML), 'DriveRow: many drives are shortened; joined is not drawn as striped');
+  ok(await page.$eval('[data-choice=lin] svg', (e) => e.dataset.how === 'chain' && e.querySelectorAll('g').length === 3 && /\+ 7/.test(e.textContent)), 'DriveRow: many drives are shortened, the rest counted');
+  const share = (id) => page.$$eval(`[data-choice=${id}] svg [data-block]`, (l) => [l.length, l.filter((b) => b.dataset.block === 'safe').length].join());
+  ok(await share('r5') === '12,4' && await share('r6') === '16,8' && await share('r0') === '16,0', 'DriveRow: one block of protection in a row for RAID 5, two for RAID 6, none for RAID 0');
   await page.click('[data-choice=b]'); ok(await text('#many') === 'a,b', 'ChoiceGroup multiple: checkboxes');
   await page.click('[data-modal] nav button'); await wait(40);
   ok(await now() === 'Name & Dateisystem' && await page.$eval('#name', (e) => e.value) === 'daten', 'StepDialog: a step done can be pressed to go back');

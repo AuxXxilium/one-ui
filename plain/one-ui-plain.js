@@ -113,6 +113,7 @@
       root.style.setProperty(`--accent-${shade}`, preset.shades[shade]);
     });
     root.style.setProperty("--accent-on", preset.on || "255 255 255");
+    root.style.setProperty("--accent-safe", preset.safe || "22 163 74");
     const on = `rgb(${(preset.on || "255 255 255").split(" ").join(",")})`;
     const svg = (body) => `url("data:image/svg+xml,${encodeURIComponent(
       `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>${body}</svg>`

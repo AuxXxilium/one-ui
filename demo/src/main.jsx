@@ -2,7 +2,7 @@ import { h, Fragment, render } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import {
   AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
-  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, PathLine,
+  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DriveLegend, PathLine,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
   Chips, Ring, BoardView, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
@@ -202,9 +202,9 @@ const FILE_SYSTEMS = [
   { id: 'btrfs', picture: 'layers', text: 'Snapshots and compression', read: 0, write: -1, snap: 'Yes' },
 ];
 const LEVELS = [
-  { id: 'raid6', title: 'RAID 6', roles: 'ddpp', how: 'stripe', use: 2, fail: '2 drives', read: 1, write: -2, badge: 'Recommended', pros: ['Any two drives may fail.'], cons: ['Two drives of space go to the protection.'] },
-  { id: 'linear', title: 'Joined end to end', roles: 'dddd', how: 'chain', use: 4, fail: 'none', read: 0, write: 0 },
-  { id: 'raid3', title: 'Three copies', roles: 'dpppp', use: 0, fail: '', off: 'At least 5 drives' },
+  { id: 'raid6', title: 'RAID 6', drives: 4, parity: 2, use: 2, fail: '2 drives', read: 1, write: -2, badge: 'Recommended', pros: ['Any two drives may fail.'], cons: ['Two drives of space go to the protection.'] },
+  { id: 'linear', title: 'Joined end to end', drives: 4, how: 'chain', use: 4, fail: 'none', read: 0, write: 0 },
+  { id: 'raid3', title: 'Three copies', drives: 5, copies: 'all', use: 0, fail: '', off: 'At least 5 drives' },
 ];
 const Volume = () => {
   const [open, setOpen] = useState(false);
@@ -239,12 +239,12 @@ const Volume = () => {
           </div>
         )}
         {step === 1 && (
-          <ChoiceGroup label="Protection" value={level} onChange={setLevel}>
+          <div className="space-y-3"><DriveLegend /><ChoiceGroup label="Protection" value={level} onChange={setLevel}>
             {LEVELS.map((x) => (
-              <ChoiceCard key={x.id} row value={x.id} title={x.title} badge={x.badge} disabled={!!x.off} reason={x.off} pros={x.pros} cons={x.cons} picture={<DriveRow roles={x.roles} how={x.how} />}
+              <ChoiceCard key={x.id} row value={x.id} title={x.title} badge={x.badge} disabled={!!x.off} reason={x.off} pros={x.pros} cons={x.cons} picture={<DriveRow drives={x.drives} parity={x.parity} copies={x.copies} how={x.how} />}
                 facts={x.off ? [] : [{ label: 'Usable', value: `${x.use * 8} TB`, width: '4rem' }, { label: 'Speed', value: <Levels items={[{ label: 'Read', level: x.read }, { label: 'Write', level: x.write }]} />, width: '9rem' }, { label: 'May fail', value: x.fail, tone: x.fail === 'none' ? 'bad' : 'good', width: '4.5rem' }]} />
             ))}
-          </ChoiceGroup>
+          </ChoiceGroup></div>
         )}
         {step === 2 && <ReviewList onEdit={setStep} rows={[{ label: 'Name', value: name, step: 0 }, { label: 'File system', value: fs, step: 0 }, { label: 'Protection', value: l.title, step: 1 }]} />}
       </StepDialog>

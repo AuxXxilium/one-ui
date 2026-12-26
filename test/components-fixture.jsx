@@ -164,10 +164,10 @@ const StepsDemo = () => {
         </div>}
         {step === 1 && <div className="space-y-4">
           <ChoiceGroup label="Schutz" value={raid} onChange={setRaid}>
-            <ChoiceCard row value="r5" title="RAID 5" picture={<DriveRow roles="ddp" />} facts={[{ label: 'Nutzbar', value: '2 TB', width: '4.5rem' }]} />
-            <ChoiceCard row value="r6" title="RAID 6" picture={<DriveRow roles="ddpp" />} disabled reason="Mindestens 4 Laufwerke" facts={[{ label: 'Nutzbar', value: '-', width: '4.5rem' }]} />
-            <ChoiceCard row value="r0" title="RAID 0" picture={<DriveRow roles="dddd" how="stripe" />} />
-            <ChoiceCard row value="lin" title="Aneinandergehängt" picture={<DriveRow roles="dddddddddd" how="chain" max={4} />} />
+            <ChoiceCard row value="r5" title="RAID 5" picture={<DriveRow drives={3} parity={1} />} facts={[{ label: 'Nutzbar', value: '2 TB', width: '4.5rem' }]} />
+            <ChoiceCard row value="r6" title="RAID 6" picture={<DriveRow drives={4} parity={2} />} disabled reason="Mindestens 4 Laufwerke" facts={[{ label: 'Nutzbar', value: '-', width: '4.5rem' }]} />
+            <ChoiceCard row value="r0" title="RAID 0" picture={<DriveRow drives={4} />} />
+            <ChoiceCard row value="lin" title="Aneinandergehängt" picture={<DriveRow drives={10} how="chain" max={4} />} />
           </ChoiceGroup>
           <ChoiceGroup multiple label="Mehrere" value={many} onChange={setMany}><ChoiceCard value="a" title="A" /><ChoiceCard value="b" title="B" /></ChoiceGroup>
           <span id="many">{many.join()}</span>

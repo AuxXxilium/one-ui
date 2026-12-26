@@ -1,14 +1,15 @@
 import { h } from 'preact';
+import { SAFE_BG } from './Drawings';
 
 // Where the space of several drives goes: what can be used in the accent,
-// what the protection takes green, what is left over grey - the colours
+// what the protection takes green (violet beside a green accent), what is left over grey - the colours
 // DriveRow draws the drives in.
 //
 // parts: [{ id, label, value, text, tone }]: tone use, safe or idle; value a
 // number (their sum is the whole bar), text how it is written ("14.6 TB"). A
 // part of 0 keeps its place in the legend, so nothing jumps as drives are
 // chosen.
-const FILL = { use: 'bg-blue-500', safe: 'bg-green-600', idle: 'bg-gray-300 dark:bg-white/20' };
+const FILL = { use: 'bg-blue-500', safe: SAFE_BG, idle: 'bg-gray-300 dark:bg-white/20' };
 
 const CapacityBar = ({ parts, label, note, className = '' }) => {
   const list = parts.filter(Boolean);
