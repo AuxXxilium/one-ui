@@ -705,6 +705,71 @@ A long dialog scrolls inside. When it holds a list that scrolls by itself (`over
 
 <img src="docs/renders/dialog-list.png" alt="A dialog with a list that scrolls on its own" width="720">
 
+### StepDialog
+
+**A "create" or "set up" with several decisions, in two to four steps.** The header shows where one stands; a step that is done can be pressed to go back, and on a phone only the current one and "2 of 4" are left. Enter goes on, so somebody who knows what they want is through in seconds. It never presses a button that erases something. One simple setting stays a plain Modal.
+
+```jsx
+const steps = [
+  { id: 'name', label: 'Name', problem: name ? '' : 'It needs a name.' },
+  { id: 'check', label: 'Review' },
+];
+
+<StepDialog isOpen={open} onClose={close} title="Create volume" steps={steps} step={step} onStep={setStep}
+  onFinish={create} finishLabel="Erase and create" finishVariant="danger" info={bar}>
+  {step === 0 ? fields : review}
+</StepDialog>
+```
+
+`problem` is what is still missing: Next stays pressable and says it. `info` stays beside the buttons on every step (a CapacityBar). `ReviewList` lists what was decided, each line with a button back to its step. `words` carries the app's language, `StepLine` is the line alone.
+
+### ChoiceCard
+
+**A choice of consequence as cards:** a picture, a name, one short sentence, and the same facts on every card so they can be compared. They are real radio buttons (or checkboxes with `multiple`). What cannot be chosen stays in the list, dimmed, with the reason. A plain list of values stays a select. `title` is in everyday words, `term` the technical name beside it.
+
+```jsx
+const facts = [{ label: 'Snapshots', value: 'No' }];
+const pros = ['Runs everywhere'];
+const picture = <Drawing name="blocks" />;
+
+<ChoiceGroup label="File system" note="Cannot be changed later" value={fs} onChange={setFs} min={210}>
+  <ChoiceCard value="ext4" title="ext4" text="Simple and proven" badge="Recommended" picture={picture} facts={facts} pros={pros} />
+  <ChoiceCard value="zfs" title="ZFS" picture={picture} disabled reason="Not on this system" />
+</ChoiceGroup>
+```
+
+`min` is a card's least width; without it the cards lie flat under one another (`row`).
+
+### Levels
+
+**How fast something is, as a mark:** ++ + o − −−. The pills have one width, so they line up from card to card; the word is the tooltip and what a screen reader says. `LevelLegend` explains them once a page. They are ratings against something you name, not measurements.
+
+```jsx
+<Levels items={[{ label: 'Read', level: 2 }, { label: 'Write', level: -1 }]} />
+<LevelLegend lead="Compared with one single drive" />
+```
+
+### CapacityBar
+
+**Where the space of several drives goes:** usable, protection, left over.
+
+```jsx
+<CapacityBar label="Space" parts={[
+  { label: 'Usable', value: 16, text: '16 TB', tone: 'use' },
+  { label: 'For protection', value: 8, text: '8 TB', tone: 'safe' },
+]} />
+```
+
+### Drawing and DriveRow
+
+**Small line drawings that say what a choice does,** in the accent and in light and dark. `DRAWINGS` lists the names. `DriveRow` draws drives with four blocks each, a row of blocks for each stripe, in the colours of the CapacityBar: `parity` blocks of protection in each row, `copies` for a mirror, and `how` for joined end to end (`chain`) or each on its own (`apart`). `DriveLegend` says once what the two colours are. `Empty` takes a drawing as `picture`, with a `title` and the first `action`.
+
+```jsx
+<Drawing name="bridge" />
+<DriveRow drives={4} parity={2} />
+<DriveRow drives={3} how="chain" />
+```
+
 ### Toast
 
 **A short confirmation at the bottom middle of the screen, for three seconds.** "Saved.", "Link copied." A click dismisses it early, and at most three show at once.

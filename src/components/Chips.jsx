@@ -24,8 +24,7 @@ import { Icon } from '../icons';
 //            whole of it on hover. A list of separate things stays separate
 //            pills.
 //   small    the size for a box's header line: 10 px, no vertical padding
-//   tile     with joined: on the grey of a TILE, where the usual fill cannot be
-//            seen in light mode (FactTile's pills); one item is drawn the same way, and
+//   tile     with joined: on a TILE (FactTile's pills); one item is drawn the same way, and
 //            the tile's own tooltip shows over it. In a tile too narrow for
 //            the pill its last parts go on in a second line, and a text too long for a line wraps
 //
@@ -40,10 +39,8 @@ const SEG = {
   warning: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
   error: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   info: 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300',
-  default: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
+  default: 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
 };
-
-const ON_TILE = 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
 
 const Chips = ({ items, className = '', joined = false, small = false, tile = false }) => {
   const list = (items || []).filter(Boolean);
@@ -62,7 +59,7 @@ const Chips = ({ items, className = '', joined = false, small = false, tile = fa
           <span
             key={`${i}-${c.label}`}
             title={c.title || (!tile && typeof c.label === 'string' ? c.label : undefined)}
-            className={`inline-flex items-center gap-1 ${tile ? 'px-1.5 grow' : 'px-2'} ${tile || (typeof c.label === 'string' && c.label.length > 16) ? 'min-w-0' : 'shrink-0'} ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || (tile ? ON_TILE : SEG.default)}`}
+            className={`inline-flex items-center gap-1 ${tile ? 'px-1.5 grow' : 'px-2'} ${tile || (typeof c.label === 'string' && c.label.length > 16) ? 'min-w-0' : 'shrink-0'} ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || SEG.default}`}
           >
             {c.icon && <Icon icon={c.icon} size={small ? 10 : 11} className={`shrink-0 ${c.flip ? 'rotate-180' : ''}`} />}
             <span className={tile ? 'min-w-0 whitespace-normal wrap-anywhere' : 'truncate'}>{c.label}</span>

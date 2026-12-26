@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, BoardView, PathLine, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, shortCpu, shortGpu, shortNic,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, Empty, BoardView, shortCpu, shortGpu, shortNic, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -146,4 +146,50 @@ const Boards = () => (
   </div>
 );
 
-render(q.get('view') === 'board' ? <Boards /> : q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));
+// Steps, cards, drives and the capacity bar.
+const LV = ['sehr schnell', 'schnell', 'normal', 'langsamer', 'langsam'];
+const StepsDemo = () => {
+  const [open, setOpen] = useState(true);
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [fs, setFs] = useState('ext4');
+  const [raid, setRaid] = useState('r5');
+  const [many, setMany] = useState(['a']);
+  const danger = !q.get('safe');
+  const steps = [{ id: 'a', label: 'Name & Dateisystem', problem: name ? '' : 'Ein Name fehlt.' }, { id: 'b', label: 'Laufwerke & Schutz' }, { id: 'c', label: 'Optionen' }, { id: 'd', label: 'Prüfen' }];
+  return (
+    <div>
+      <StepDialog isOpen={open} onClose={() => { log('close'); setOpen(false); }} title="Volume anlegen" steps={steps} step={step} onStep={setStep}
+        finishLabel="Löschen und anlegen" finishVariant={danger ? 'danger' : 'primary'} onFinish={() => { log('finish'); return new Promise((r) => { window.settle = r; }); }}
+        words={{ next: 'Weiter', back: 'Zurück', cancel: 'Abbrechen', close: 'Schließen', count: (n, t) => `${n} von ${t}` }}
+        info={step === 1 && <CapacityBar label="Platz" parts={[{ label: 'Nutzbar', value: 2, text: '2 TB', tone: 'use' }, { label: 'Schutz', value: 1, text: '1 TB', tone: 'safe' }, { label: 'Ungenutzt', value: 0, text: '0', tone: 'idle' }]} />}>
+        {step === 0 && <div className="space-y-4">
+          <input id="name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
+          <ChoiceGroup label="Dateisystem" note="fest" value={fs} onChange={setFs} min={210}>
+            {['ext4', 'xfs', 'btrfs', 'zfs'].map((x, i) => <ChoiceCard key={x} value={x} title={x} text="Ein Satz" picture={<Drawing name={DRAWINGS[i]} />} badge={!i && 'Empfohlen'}
+              facts={[{ label: 'Tempo', value: <Levels words={LV} items={[{ label: 'Lesen', level: 1 }, { label: 'Schreiben', level: -2 }]} /> }, { label: 'Snapshots', value: 'Ja', tone: 'good' }]} pros={['gut']} cons={['teuer']} />)}
+          </ChoiceGroup>
+          <LevelLegend words={LV} lead="Verglichen" />
+        </div>}
+        {step === 1 && <div className="space-y-4">
+          <ChoiceGroup label="Schutz" value={raid} onChange={setRaid}>
+            <ChoiceCard row value="r5" title="RAID 5" picture={<DriveRow drives={3} parity={1} />} facts={[{ label: 'Nutzbar', value: '2 TB', width: '4.5rem' }]} />
+            <ChoiceCard row value="r6" title="RAID 6" picture={<DriveRow drives={4} parity={2} />} disabled reason="Mindestens 4 Laufwerke" facts={[{ label: 'Nutzbar', value: '-', width: '4.5rem' }]} />
+            <ChoiceCard row value="r0" title="RAID 0" picture={<DriveRow drives={4} />} />
+            <ChoiceCard row value="lin" title="Aneinandergehängt" picture={<DriveRow drives={10} how="chain" max={4} />} />
+          </ChoiceGroup>
+          <ChoiceGroup multiple label="Mehrere" value={many} onChange={setMany}><ChoiceCard value="a" title="A" /><ChoiceCard value="b" title="B" /></ChoiceGroup>
+          <span id="many">{many.join()}</span>
+        </div>}
+        {step === 2 && <textarea id="area" />}
+        {step === 3 && <ReviewList onEdit={setStep} rows={[{ label: 'Name', value: name, step: 0 }, { label: 'Schutz', value: raid, step: 1 }]} />}
+      </StepDialog>
+      <div id="path" style="width:320px"><div id="tiles" style={{ width: 318 }}><DriveTiles label="Platten">{['ok', 'error', 'unknown', 'warning'].map((x) => <DriveTile key={x} kind={x === 'ok' ? 'ssd' : 'hdd'} state={x} name={x} says={x} lines={['8 TB']} onClick={() => {}} />)}</DriveTiles></div>
+            <PathLine label="Weg" points={[{ id: 'a', icon: 'server', label: 'Ignis', state: 'ok', says: 'Kabel da' }, { id: 'b', icon: 'wifi', label: 'Router', detail: '10.0.0.1', state: 'error', says: 'antwortet nicht' }, { id: 'c', icon: 'globe', label: 'Internet', state: 'unknown', says: 'nicht geprüft' }]} /></div>
+      <div id="empty"><Empty picture={<Drawing name="drive" />} title="Noch kein Volume" action={<Button>Anlegen</Button>}>Ein Satz.</Empty></div>
+      <div id="draw">{DRAWINGS.map((d) => <Drawing key={d} name={d} />)}</div>
+    </div>
+  );
+};
+
+render(q.get('view') === 'steps' ? <StepsDemo /> : q.get('view') === 'board' ? <Boards /> : q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));

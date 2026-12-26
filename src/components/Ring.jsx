@@ -51,7 +51,7 @@ const Ring = ({ pct, label, value, sub, title, tone, size = 56, format = pctText
           )}
         </svg>
         <span className={`absolute inset-0 flex items-center justify-center font-semibold tabular-nums text-gray-700 dark:text-gray-200 ${
-          size >= 64 ? 'text-xs' : 'text-[11px]'}`}>
+          size >= 88 ? 'text-lg font-bold' : size >= 64 ? 'text-xs' : 'text-[11px]'}`}>
           {shown}
         </span>
       </div>
