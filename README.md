@@ -725,7 +725,7 @@ const steps = [
 
 ### ChoiceCard
 
-**A choice of consequence as cards:** a picture, a name, one short sentence, and the same facts on every card so they can be compared. They are real radio buttons (or checkboxes with `multiple`). What cannot be chosen stays in the list, dimmed, with the reason. A plain list of values stays a select.
+**A choice of consequence as cards:** a picture, a name, one short sentence, and the same facts on every card so they can be compared. They are real radio buttons (or checkboxes with `multiple`). What cannot be chosen stays in the list, dimmed, with the reason. A plain list of values stays a select. `title` is in everyday words, `term` the technical name beside it.
 
 ```jsx
 const facts = [{ label: 'Snapshots', value: 'No' }];

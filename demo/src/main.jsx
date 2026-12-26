@@ -202,7 +202,7 @@ const FILE_SYSTEMS = [
   { id: 'btrfs', picture: 'layers', text: 'Snapshots and compression', read: 0, write: -1, snap: 'Yes' },
 ];
 const LEVELS = [
-  { id: 'raid6', title: 'RAID 6', drives: 4, parity: 2, use: 2, fail: '2 drives', read: 1, write: -2, badge: 'Recommended', pros: ['Any two drives may fail.'], cons: ['Two drives of space go to the protection.'] },
+  { id: 'raid6', title: 'Two drives may fail', term: 'RAID 6', drives: 4, parity: 2, use: 2, fail: '2 drives', read: 1, write: -2, badge: 'Recommended', pros: ['Any two drives may fail.'], cons: ['Two drives of space go to the protection.'] },
   { id: 'linear', title: 'Joined end to end', drives: 4, how: 'chain', use: 4, fail: 'none', read: 0, write: 0 },
   { id: 'raid3', title: 'Three copies', drives: 5, copies: 'all', use: 0, fail: '', off: 'At least 5 drives' },
 ];
@@ -241,7 +241,7 @@ const Volume = () => {
         {step === 1 && (
           <div className="space-y-3"><DriveLegend /><ChoiceGroup label="Protection" value={level} onChange={setLevel}>
             {LEVELS.map((x) => (
-              <ChoiceCard key={x.id} row value={x.id} title={x.title} badge={x.badge} disabled={!!x.off} reason={x.off} pros={x.pros} cons={x.cons} picture={<DriveRow drives={x.drives} parity={x.parity} copies={x.copies} how={x.how} />}
+              <ChoiceCard key={x.id} row value={x.id} title={x.title} term={x.term} badge={x.badge} disabled={!!x.off} reason={x.off} pros={x.pros} cons={x.cons} picture={<DriveRow drives={x.drives} parity={x.parity} copies={x.copies} how={x.how} />}
                 facts={x.off ? [] : [{ label: 'Usable', value: `${x.use * 8} TB`, width: '4rem' }, { label: 'Speed', value: <Levels items={[{ label: 'Read', level: x.read }, { label: 'Write', level: x.write }]} />, width: '9rem' }, { label: 'May fail', value: x.fail, tone: x.fail === 'none' ? 'bad' : 'good', width: '4.5rem' }]} />
             ))}
           </ChoiceGroup></div>

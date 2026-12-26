@@ -69,7 +69,9 @@ export const ProsCons = ({ pros = [], cons = [], goodLabel = 'Good', badLabel = 
 );
 
 // ChoiceCard
-//   value, title, text     text is one short sentence at most
+//   value, title, text     title in everyday words; text is one short
+//                          sentence at most
+//   term                   the technical name, small beside the title: "RAID 6"
 //   picture                a Drawing, a DriveRow, anything small
 //   facts                  [{ label, value, tone, title }]: tone good, warn,
 //                          bad, quiet; value may be an element (Levels)
@@ -80,7 +82,7 @@ export const ProsCons = ({ pros = [], cons = [], goodLabel = 'Good', badLabel = 
 //                          it stays in the list, dimmed, the reason readable
 //   row                    lies flat, its facts in columns, for a list of them
 //   children               more for the chosen card, under its pros and cons
-const ChoiceCard = ({ value, title, text, picture, facts = [], badge, pros, cons, goodLabel, badLabel, disabled = false, reason, row = false, tip, className = '', children }) => {
+const ChoiceCard = ({ value, title, term, text, picture, facts = [], badge, pros, cons, goodLabel, badLabel, disabled = false, reason, row = false, tip, className = '', children }) => {
   const g = useContext(Group);
   const id = useId('oui-card-');
   const on = g.multiple ? (g.value || []).includes(value) : g.value === value;
@@ -108,7 +110,7 @@ const ChoiceCard = ({ value, title, text, picture, facts = [], badge, pros, cons
             <div className="w-[7.5rem] shrink-0 flex items-center">{picture}</div>
             <div className="min-w-0 flex-1 basis-28">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span id={`${id}-n`} className="text-sm font-semibold text-gray-900 dark:text-white">{title}</span>{pill}
+                <span id={`${id}-n`} className="text-sm font-semibold text-gray-900 dark:text-white">{title}{term && <span className="font-normal text-xs text-gray-500 dark:text-gray-400"> ({term})</span>}</span>{pill}
               </div>
               {text && <div id={`${id}-t`} className="text-xs text-gray-600 dark:text-gray-300">{text}</div>}
             </div>
@@ -132,7 +134,7 @@ const ChoiceCard = ({ value, title, text, picture, facts = [], badge, pros, cons
             {picture && <div className="shrink-0 -ml-1">{picture}</div>}
             <div className="min-w-0 flex-1 @max-[17rem]/card:mt-2">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span id={`${id}-n`} className="text-sm font-semibold text-gray-900 dark:text-white">{title}</span>{pill}
+                <span id={`${id}-n`} className="text-sm font-semibold text-gray-900 dark:text-white">{title}{term && <span className="font-normal text-xs text-gray-500 dark:text-gray-400"> ({term})</span>}</span>{pill}
               </div>
               {text && <div id={`${id}-t`} className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{text}</div>}
             </div>
