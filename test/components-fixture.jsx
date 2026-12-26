@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, Empty, BoardView, shortCpu, shortGpu, shortNic, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Spark, CoreBars, FanPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -140,6 +140,10 @@ const Boards = () => (
     <div id="state" style="width:860px"><StateCard state="ok" title="Runs" finding={{ text: 'No driver', so: 'Not usable', tone: 'warning' }} actions={<button>Show</button>} rings={[{ key: 'cpu', label: 'CPU', pct: 6, value: '6 %' }, { key: 'disk', label: 'Storage', pct: null, value: '–', onClick: () => log('ring') }]} /></div>
     <div id="section" style="width:340px"><SectionCard title="Network" note="Connected" tone="ok">x</SectionCard></div>
     <div id="statephone" style="width:340px"><StateCard state="unknown" title="Not everything could be read" rings={[1, 2, 3, 4].map((k) => ({ key: k, label: 'Memory', pct: 20, value: '20 %' }))} /></div>
+    <div id="facts" style="width:560px"><Facts title="Link" items={[['Speed', '2.5 Gb/s'], ['Duplex', 'half', { tone: 'warn' }], ['MTU', ''], false]} /></div>
+    <div id="spark" style="width:200px"><Spark label="Traffic" series={[{ key: 'rx', values: [1, null, 3, 4] }, { key: 'tx', values: [1] }]} /></div>
+    <div id="fans"><FanPicture rpm={1200} /><FanPicture rpm={0} /><FanPicture rpm={null} /></div>
+    <div id="cores" style="width:340px"><CoreBars label="Threads" cores={[...Array.from({ length: 40 }, (_, i) => ({ id: i, pct: i * 2, kind: 'P-cores' })), { id: 40, off: true, kind: 'E-cores' }]} onClick={(c) => log(`core${c.id}`)} /></div>
     <div id="time" style="width:400px"><Timeline items={[{ id: 1, tone: 'ok', text: 'RAID complete', when: 'today' }, null, { id: 2, tone: 'error', text: 'Fan stopped', detail: '0 rpm', onClick: () => log('event') }]} /><Timeline items={[]} empty="Nothing new" /></div>
     <div id="apps" style="width:400px"><AppGrid><AppTile label="Photos" icon="image" hue="#a78bfa" state="ok" says="Running" onClick={() => log('app')} /><AppTile label="Off" state="off" note="Update" noteTone="warning" /><AppTile label="Plain" /></AppGrid></div>
     <div id="narrow" style="width:300px;height:300px;position:relative"><BoardView {...few} nvme={nv(2)} /></div>

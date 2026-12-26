@@ -145,6 +145,10 @@ try {
   ok(await page.$eval('#state section', (e) => e.className.includes('oui-state-warn') && e.querySelector('h2').textContent === 'Runs' && e.innerText.includes('Not usable')), 'StateCard: the edge carries the finding, the title stays calm');
   ok(await page.$eval('#state [data-ring=disk]', (e) => e.tagName) === 'BUTTON' && await page.$eval('#state [data-ring=cpu]', (e) => e.tagName) === 'DIV', 'StateCard: a ring with a press is a button');
   ok(await page.$eval('#section section', (e) => e.getAttribute('aria-label') === 'Network' && e.innerText.includes('Connected')), 'SectionCard: named by its title, the state beside it');
+  ok(await page.$eval('#facts', (e) => e.querySelectorAll('dt').length === 2 && e.innerText.includes('half')), 'Facts: an empty value is left out with its label');
+  ok(await page.$eval('#spark', (e) => e.querySelectorAll('g').length === 1), 'Spark: a line needs two readings');
+  ok(await page.$$eval('#fans svg', (l) => l.map((e) => e.dataset.turning).join()) === 'yes,no,no', 'FanPicture: turns only with revolutions');
+  ok(await page.$eval('#cores', (e) => e.scrollWidth <= e.clientWidth && e.querySelectorAll('[data-core]').length === 41 && /off/.test(e.querySelector('[data-core="40"]').title)), 'CoreBars: every thread, in rows that fit');
   ok(await page.$eval('#statephone section', (e) => e.scrollWidth <= e.clientWidth && [...e.querySelectorAll('[data-ring]')].every((r) => r.getBoundingClientRect().right <= e.getBoundingClientRect().right)), 'StateCard: four rings fit on a phone');
   ok(await count('#time li') === 2 && await count('#time li button') === 1 && await page.$eval('#time', (e) => e.innerText.includes('Nothing new')), 'Timeline: an empty entry is skipped, an empty list says so');
   ok(await count('#apps button') === 1 && await page.$$eval('#apps [data-state] .absolute', (e) => e.length) === 2, 'AppTile: a mark only where the state is known');

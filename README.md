@@ -1008,6 +1008,26 @@ A card of such a page: a keyword as title, at its right one or two words for how
 <SectionCard title="Network" note="Connected" tone="ok"><PathLine large points={way} /></SectionCard>
 ```
 
+### Facts
+
+**What stands behind "All details":** exact values as label and value, one column or two where there is room. A value that is empty is left out with its label.
+
+```jsx
+<Facts title="Link" items={[['Speed', '2.5 Gb/s'], ['Duplex', 'half', { tone: 'warn' }], ['MAC', mac, { mono: true }]]} />
+```
+
+### Spark
+
+The last readings as small filled lines without axes, the figures beside it. Each series has its `values` (null where nothing was read) and a `tone`; `max` fixes the top of the scale.
+
+### FanPicture
+
+**A fan that turns,** faster with a higher `rpm`; at 0 it stands still, without a reading it is dashed.
+
+### CoreBars
+
+**The threads of a CPU as upright bars,** filled by their load; one that is off is an empty dashed frame. `kind` groups them in rows ("P-cores", "E-cores"), `onClick` makes each a button.
+
 ### AppTile
 
 **An app as on a home screen:** its own picture (`image`) or a glyph in its colour (`icon`, `hue`), the name and a mark for its state. No `state` means not known, and no mark. `AppGrid` lays them out.

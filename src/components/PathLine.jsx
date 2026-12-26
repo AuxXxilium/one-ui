@@ -40,7 +40,7 @@ const Large = ({ points, label, className }) => (
               {p.note && <span className="block text-[11px] -mx-5 text-gray-500 dark:text-gray-400 whitespace-nowrap">{p.note}</span>}
             </li>
           )}
-          <li data-point={p.id} data-state={p.state} className="w-[92px] min-w-0">
+          <li data-point={p.id} data-state={p.state} className="w-[78px] @sm:w-[92px] min-w-0">
             <Tag type={p.onClick ? 'button' : undefined} onClick={p.onClick} title={p.says} className="group/pt w-full flex flex-col items-center text-center rounded-xl">
               <span className={`relative w-12 h-12 rounded-2xl grid place-items-center transition-colors ${p.self ? 'bg-blue-500 text-onaccent' : `bg-gray-100 dark:bg-white/[0.07] ${p.state === 'off' || p.state === 'unknown' ? 'text-gray-400 dark:text-gray-500' : 'text-gray-700 dark:text-gray-200'}`} ${p.onClick && !p.self ? 'group-hover/pt:bg-gray-200 dark:group-hover/pt:bg-white/[0.12]' : ''}`}>
                 <Icon icon={p.icon} size={22} />
