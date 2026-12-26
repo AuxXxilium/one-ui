@@ -40,6 +40,8 @@ import { readDesktop, writeDesktop, APP_MIME } from './state';
 //   onFocusChange (id) the app whose window is in front; onFront the same,
 //                 and null when none is
 //   onHelp        (id) adds a "?" to each window and Help to its menu
+//   titleExtra    (id, className) => a button of the app's own in a window's
+//                 title bar, before the "?"; className is the bar's look
 //   glyph         (app, size) => an app's glyph, for icons of another kind
 //                 than ICONS' (an extension's emoji)
 //   appItems      (app, { open, close, reload }) => more entries for an app's
@@ -165,7 +167,7 @@ const useAreaSize = (ref) => {
 
 const Desktop = ({
   apps: allApps = [], renderApp, title, logo, tray, wallpaper, storageKey = 'oneui_desktop',
-  store, defaultIcons, initialApp, onFocusChange, onHelp, clock = true, onClockSettings, openRef, footer, text: words,
+  store, defaultIcons, initialApp, onFocusChange, onHelp, titleExtra, clock = true, onClockSettings, openRef, footer, text: words,
   glyph = drawIcon, appItems, desktopItems, onWallpaper, notices, onFront, onWindowFocus, brand, showDesktopButton = true,
 }) => {
   const text = { ...TEXT, ...words };
@@ -691,6 +693,7 @@ const Desktop = ({
               onSnapPreview={setPreview}
               onBusy={setBusy}
               onHelp={onHelp ? () => onHelp(w.id) : null}
+              titleExtra={titleExtra ? (cls) => titleExtra(w.id, cls) : null}
               onTitleMenu={onContextMenu(appMenu(w.id, 'title'))}
               glyph={glyph}
             >

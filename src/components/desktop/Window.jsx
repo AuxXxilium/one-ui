@@ -83,7 +83,7 @@ const HANDLES = [
 
 const Window = ({
   win, app, z, focused, area, areaRef, text,
-  onFocus, onChange, onClose, onMinimize, onToggleMax, onSnapPreview, onBusy, onHelp, onTitleMenu,
+  onFocus, onChange, onClose, onMinimize, onToggleMax, onSnapPreview, onBusy, onHelp, titleExtra, onTitleMenu,
   glyph, children,
 }) => {
   const drag = useRef(null);
@@ -284,6 +284,7 @@ const Window = ({
           <span className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{app.label}</span>
         </div>
         <div className="flex items-center gap-0.5 shrink-0">
+          {titleExtra && titleExtra(`${CONTROL} ${CONTROL_HOVER}`)}
           {onHelp && (
             <button type="button" className={`${CONTROL} ${CONTROL_HOVER} text-[13px] font-semibold`} onClick={onHelp} aria-label={text.help} title={text.help}>?</button>
           )}
