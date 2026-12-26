@@ -141,6 +141,16 @@ try {
   await page.click('#few button.oui-board-item'); ok(await page.evaluate(() => window.LOG.includes('port')), 'BoardView: a device can be pressed');
   ok(await page.evaluate(() => JSON.stringify(window.SHORT)) === '{"cpu":"Core i5-14400","gpu":"RTX 4070","nic":["Intel X550T","Realtek USB LAN","Realtek drv","Mellanox ConnectX-4 Lx","VMware VMXNET3"]}', 'short names');
 
+  // Devices by name
+  const names = () => page.$$eval('#names p', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()).join());
+  ok(await names() === 'Fast SSD,Fast SSD,Big HDD sda,Big HDD sdb,vda', 'DeviceName: the product, two of a kind told apart, the system\'s name where there is no other');
+  await page.focus('#names p:first-child .oui-device');
+  ok(await names() === 'Fast SSD nvme0,Fast SSD,Big HDD sda,Big HDD sdb,vda' && await page.$eval('#names .oui-device', (e) => e.title) === 'Fast SSD · nvme0n1', 'DeviceName: focused, it shows the system\'s name');
+
+  // A fact as a pill
+  ok(await page.$eval('#fact button', (e) => e.title === 'whole' && !e.querySelector('[title]') && e.offsetWidth <= 220 && e.offsetHeight > 30 && [...e.querySelectorAll('span')].every((s) => s.scrollWidth <= s.clientWidth + 1 || getComputedStyle(s).display === 'inline')), 'Chips: a fact goes on in a second line, nothing is cut');
+  await page.click('#fact button'); ok(await page.evaluate(() => window.LOG.includes('fact')), 'Chips: a joined pill can be pressed');
+
   // Desktop
   await page.goto(url('view=desktop')); await wait(100);
   const W = '[data-win="sys"]';

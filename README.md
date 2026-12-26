@@ -873,7 +873,11 @@ An item is `{ name, url, kind, download }`, where `kind` is `image`, `video` or 
 <Chips joined items={[{ label: '6.6 MB/s', icon: 'arrowUp', flip: true, status: 'info' }, { label: '790 KB/s', icon: 'arrowUp', status: 'info' }]} />
 ```
 
-`joined` puts the figures of one thing in one pill, divided by thin lines; separate things stay separate pills. An item takes `status` (like StatusBadge), `icon` (`flip` turns it over), `mono` for a code, `tone` for a colour of its own that is not a status, and `title`. `small` is the size for a box's title line.
+`joined` puts the figures of one thing in one pill, divided by thin lines; separate things stay separate pills. An item takes `status` (like StatusBadge), `icon` (`flip` turns it over), `mono` for a code, `tone` for a colour of its own that is not a status, and `title`. `small` is the size for a box's title line. For a fact, `wrap` lets a long text go on in a second line instead of being cut, and `onClick` (with `title`) makes the joined pill a button:
+
+```jsx
+<Chips joined wrap title="/dev/sda" onClick={open} items={[{ icon: 'hardDrive', label: 'HDD · 4 TB' }, { label: 'WDC WD40EFRX' }]} />
+```
 
 ### Fold
 
@@ -916,6 +920,18 @@ const press = { drives: openDisks };
 ```
 
 A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines and `at` for where they end.
+
+### DeviceName
+
+**A drive or an adapter by what it is**, not by the system's name for it. That one is in the tooltip, and a touch or the Tab key shows it; where two are the same, each has it in small.
+
+```jsx
+const nameOf = deviceNames(drives.map((d) => ({ dev: d.name, name: d.model })));
+<DeviceName of={nameOf('nvme0n1')} />          // Samsung SSD 990 PRO 2TB
+nameOf('nvme0n1').text                         // one string: "Samsung SSD 990 PRO 2TB (nvme0n1)" for one of two
+```
+
+`plain` is for a name inside a button, `wrap` lets a long one go on in a second line. A device without a name of its own keeps the system's.
 
 ### TileRows
 

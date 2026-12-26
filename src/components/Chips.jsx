@@ -23,6 +23,10 @@ import { Icon } from '../icons';
 //            name) shortens with "..." rather than running past its card, the
 //            whole of it on hover. A list of separate things stays separate
 //            pills.
+//   wrap     with joined, for a fact ( Board | ASUS PRIME X570-PRO ): a text
+//            too long for the room goes on in a second line, never "..."
+//   onClick  with joined: the whole pill is a button; title is its tooltip,
+//            in place of each segment's own text
 //   small    the size for a box's header line: 10 px, no vertical padding
 //
 // In dark mode the accent's badge is a step lighter than StatusBadge's own:
@@ -39,7 +43,11 @@ const SEG = {
   default: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
 };
 
-const Chips = ({ items, className = '', joined = false, small = false }) => {
+// A fact stands on the card itself, not in its title band: a step darker, or
+// it had no visible ground there in light mode.
+const ON_CARD = 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+
+const Chips = ({ items, className = '', joined = false, small = false, wrap = false, title, onClick }) => {
   const list = (items || []).filter(Boolean);
   if (!list.length) return null;
   const inner = (c) => (
@@ -48,21 +56,24 @@ const Chips = ({ items, className = '', joined = false, small = false }) => {
       {c.label}
     </Fragment>
   );
-  if (joined && list.length > 1) {
+  if (joined && (list.length > 1 || wrap || onClick)) {
+    const Tag = onClick ? 'button' : 'span';
     return (
-      <span className={`inline-flex items-stretch max-w-full min-w-0 rounded-full overflow-hidden font-medium tabular-nums whitespace-nowrap divide-x divide-black/10 dark:divide-white/10 ${
+      <Tag type={onClick ? 'button' : undefined} onClick={onClick} title={title}
+        className={`inline-flex items-stretch max-w-full min-w-0 overflow-hidden font-medium tabular-nums divide-x ${
+        wrap ? 'rounded-xl text-left' : 'rounded-full whitespace-nowrap'} ${onClick ? 'transition hover:brightness-95 dark:hover:brightness-125' : ''} divide-black/10 dark:divide-white/10 ${
         small ? 'text-[10px] leading-[1.34] shrink-0' : 'text-xs'} ${className}`}>
         {list.map((c, i) => (
           <span
             key={`${i}-${c.label}`}
-            title={c.title || (typeof c.label === 'string' ? c.label : undefined)}
-            className={`inline-flex items-center gap-1 px-2 ${typeof c.label === 'string' && c.label.length > 16 ? 'min-w-0' : 'shrink-0'} ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || SEG.default}`}
+            title={c.title || (!title && typeof c.label === 'string' ? c.label : undefined)}
+            className={`inline-flex items-center gap-1 px-2 ${typeof c.label === 'string' && c.label.length > 16 ? 'min-w-0' : 'shrink-0'} ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || (wrap ? ON_CARD : SEG.default)}`}
           >
             {c.icon && <Icon icon={c.icon} size={small ? 10 : 11} className={`shrink-0 ${c.flip ? 'rotate-180' : ''}`} />}
-            <span className="truncate">{c.label}</span>
+            <span className={wrap ? 'min-w-0 wrap-anywhere' : 'truncate'}>{c.label}</span>
           </span>
         ))}
-      </span>
+      </Tag>
     );
   }
   return (

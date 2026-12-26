@@ -25,6 +25,7 @@ export { default as AutoRefresh, useAutoRefresh } from './components/AutoRefresh
 export { default as Chips } from './components/Chips';
 export { default as Fold } from './components/Fold';
 export { default as BoardView, BoardDrawing, cleanName, shortCpu, shortGpu, shortNic, nicTitle } from './components/BoardView';
+export { default as DeviceName, deviceNames } from './components/DeviceName';
 export { default as TileRows, rowsOf } from './components/TileRows';
 export { default as Ring, ringTone } from './components/Ring';
 export { default as Segmented } from './components/Segmented';
