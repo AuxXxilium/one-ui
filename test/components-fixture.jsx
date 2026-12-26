@@ -121,6 +121,7 @@ window.SHORT = { cpu: shortCpu('13th Gen Intel(R) Core(TM) i5-14400 CPU @ 2.50GH
 const Boards = () => (
   <div>
     <div id="few" style="width:700px"><BoardView {...few} nvme={nv(2)} /></div>
+    <div id="tall" className="dark:bg-zinc-800" style="width:650px;height:560px;position:relative"><BoardView cpu={{ type: 'Core i5-14400', pills: [{ text: '2.2 GHz' }, { text: '47 °C' }, { text: '16 W' }] }} graphics={[{ key: 'g', type: 'UHD Graphics 730', pills: [{ text: '600 MHz' }] }]} cards={nv(4)} ports={few.ports} memory={{ type: 'DDR5', pills: [{ text: '62 GB' }] }} nvme={nv(2)} drives={nv(3)} /></div>
     <div id="many" style="width:700px"><BoardView {...few} cards={nv(6).map((d) => ({ ...d, key: `c${d.key}` }))} nvme={nv(3)} more={(n) => `+${n}`} onMore={{ cards: () => log('more') }} /></div>
     {[[5, 700], [9, 700], [3, 300], [7, 400], [1, 700]].map(([n, w]) => <div key={n} id={`rows${n}`} style={`width:${w}px`}><TileRows min={160}>{nv(n).map((d) => <b key={d.key}>{d.key}</b>)}{null}</TileRows></div>)}
     <div id="names">{['nvme0n1', 'nvme0', 'sda', 'sdb2', 'vda'].map((d) => <p key={d}><DeviceName of={deviceNames([{ dev: 'nvme0n1', name: 'Fast  SSD', short: 'nvme0' }, { dev: 'sda', name: 'Big HDD' }, { dev: 'sdb', name: 'Big HDD' }, { dev: 'vda', name: 'unknown' }])(d)} /></p>)}</div>

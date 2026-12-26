@@ -124,7 +124,8 @@ const Row = ({ part, side }) => {
 };
 
 // One side: devices at the same part of the board close together, the groups
-// spread over the height (the owner, 2026-12-26).
+// spread over the board's own height, or what they need where that is more: not over
+// a taller box, which made the lines long (the owner, 2026-12-26).
 const Side = ({ parts, side }) => {
   const groups = [];
   parts.forEach((p) => {
@@ -211,7 +212,7 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
 
   const parts = wide ? sidesOf(devices) : null;
   return (
-    <div ref={box} className={wide ? 'relative h-full grid grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)] gap-x-7' : 'absolute inset-0'}>
+    <div ref={box} className={wide ? 'relative h-full grid content-center grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)] gap-x-7' : 'absolute inset-0'}>
       {wide && <Side parts={parts.left} side="left" />}
       <div ref={pic} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : 'absolute inset-0'}`}>
         <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
