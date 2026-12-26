@@ -163,6 +163,51 @@ try {
   ok(fact[5].top === fact[0].top, 'FactTile: no details, the name at the same height');
   ok(await page.$eval('#fact .oui-pill', (e) => !e.querySelector('[title]')), 'FactTile: the tile\'s tooltip shows over its pill');
 
+  // Steps, choice cards, the capacity bar
+  await page.goto(url('view=steps')); await wait(100);
+  const now = () => page.$eval('[aria-current=step]', (e) => e.textContent.replace(/^\d/, ''));
+  const key = async (k) => { await page.keyboard.press(k); await wait(40); };
+  ok(await page.evaluate(() => document.activeElement.id) === 'name', 'StepDialog: opens on its first field');
+  await key('Enter');
+  ok(await now() === 'Name & Dateisystem' && await text('[data-modal] [role=alert]') === 'Ein Name fehlt.', 'StepDialog: Enter does not pass an incomplete step, it says what is missing');
+  await page.type('#name', 'daten');
+  await page.focus('[data-choice=ext4] input'); await key('ArrowRight');
+  ok(await page.$eval('[data-choice=xfs] input', (e) => e.type === 'radio' && e.checked && document.activeElement === e), 'ChoiceCard: real radio buttons, the arrow keys choose');
+  ok(await page.$eval('[data-choice=xfs]', (e) => e.textContent.includes('teuer')) && !(await page.$eval('[data-choice=ext4]', (e) => e.textContent.includes('teuer'))), 'ChoiceCard: for and against only on the chosen one');
+  ok(await page.$$eval('[data-choice]', (e) => new Set(e.map((x) => x.getBoundingClientRect().top)).size) === 1, 'ChoiceGroup: four cards side by side where there is room');
+  ok(await page.$eval('[data-choice=ext4]', (e) => { const m = [...e.querySelectorAll('[data-level]')]; return m[0].textContent === '+' && m[1].textContent === '−−' && m[1].getAttribute('aria-label') === 'Schreiben: langsam' && m[1].title === 'Schreiben: langsam' && m[0].offsetWidth === m[1].offsetWidth && e.querySelector('input').getAttribute('aria-labelledby') !== null; }), 'Levels: signs of one width, the word for everyone else');
+  await key('Enter');
+  ok(await now() === 'Laufwerke & Schutz' && await page.evaluate(() => document.activeElement.getAttribute('role')) === 'group', 'StepDialog: Enter on a card goes on, the step takes the focus');
+  ok(await page.$eval('[data-choice=r6]', (e) => { const i = e.querySelector('input'); return i.disabled && document.getElementById(i.getAttribute('aria-describedby')).textContent === 'Mindestens 4 Laufwerke'; }), 'ChoiceCard: what cannot be chosen stays, with the reason');
+  ok(await page.$$eval('[data-part]', (e) => e.map((x) => `${x.dataset.part} ${Math.round(parseFloat(x.style.width))}`).join()) === 'use 67,safe 33', 'CapacityBar: parts by their share, none for nothing');
+  ok(await page.$eval('[data-choice=lin] svg', (e) => e.dataset.how === 'chain' && e.querySelectorAll('g').length === 4 && e.innerHTML !== document.querySelector('[data-choice=r0] svg').innerHTML), 'DriveRow: many drives are shortened; joined is not drawn as striped');
+  await page.click('[data-choice=b]'); ok(await text('#many') === 'a,b', 'ChoiceGroup multiple: checkboxes');
+  await page.click('[data-modal] nav button'); await wait(40);
+  ok(await now() === 'Name & Dateisystem' && await page.$eval('#name', (e) => e.value) === 'daten', 'StepDialog: a step done can be pressed to go back');
+  await page.evaluate(() => document.querySelectorAll('[data-modal] nav button')[0].click()); await wait(40);
+  ok(await now() === 'Laufwerke & Schutz', 'StepDialog: and forward again as far as one has been');
+  await key('Enter'); await page.focus('#area'); await key('Enter');
+  ok(await now() === 'Optionen', 'StepDialog: Enter in a text area stays there');
+  await page.evaluate(() => [...document.querySelectorAll('[data-modal] button')].find((b) => b.textContent.includes('Weiter')).click()); await wait(40);
+  await key('Enter'); await key('Enter');
+  ok(await now() === 'Prüfen' && !(await page.evaluate(() => (window.LOG || []).includes('finish'))), 'StepDialog: Enter never presses a button that erases');
+  const fin = () => page.evaluate(() => [...document.querySelectorAll('[data-modal] button')].find((b) => b.textContent.includes('Löschen')).click());
+  await fin(); await wait(30); await fin(); await key('Escape');
+  ok(await page.evaluate(() => window.LOG.filter((x) => x === 'finish').length === 1 && !window.LOG.includes('close')), 'StepDialog: finished once, not closed while it works');
+  await page.evaluate(() => window.settle()); await wait(40);
+  await page.click('[data-modal] dl button'); await wait(40);
+  ok(await now() === 'Name & Dateisystem', 'ReviewList: its button leads to the step');
+  await key('Escape'); ok(await count('[data-modal]') === 0, 'StepDialog: Escape closes it');
+  await page.goto(url('view=steps&safe=1')); await wait(100);
+  await page.type('#name', 'x'); for (let i = 0; i < 4; i += 1) await key('Enter');
+  ok(await page.evaluate(() => (window.LOG || []).join()) === 'finish', 'StepDialog: four times Enter creates what erases nothing');
+  ok(await page.$$eval('#path [data-point]', (e) => e.map((x) => `${x.dataset.point}:${x.dataset.state}`).join()) === 'a:ok,b:error,c:unknown' && await page.$eval('#path', (e) => e.scrollWidth <= 320), 'PathLine: a state for each point');
+  ok(await page.$$eval('#draw svg', (e) => e.every((x) => x.getAttribute('aria-hidden') === 'true' && [...x.querySelectorAll('*')].every((n) => { const b = n.getBBox(); return b.x >= -0.5 && b.y >= -0.5 && b.x + b.width <= 84.5 && b.y + b.height <= 52.5; }))), 'Drawing: none runs over its edge');
+  await page.setViewport({ width: 375, height: 760 });
+  await page.goto(url('view=steps')); await wait(100);
+  ok(await page.evaluate(() => { const m = document.querySelector('[data-modal]'); const h = m.querySelector('h2').getBoundingClientRect(); const x = m.querySelector('[aria-label="Schließen"]').getBoundingClientRect(); const n = m.querySelector('nav'); const v = [...n.querySelectorAll('li')].filter((l) => l.offsetWidth).map((l) => l.textContent); return x.top < h.bottom && x.right <= 375 && v.join() === '1Name & Dateisystem,1 von 4' && n.getBoundingClientRect().top >= h.bottom && m.scrollWidth <= 375; }), 'StepDialog: on a phone the current step and "1 of 4", the close button beside the title');
+  await page.setViewport({ width: 1300, height: 800 });
+
   // Desktop
   await page.goto(url('view=desktop')); await wait(100);
   const W = '[data-win="sys"]';

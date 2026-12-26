@@ -27,11 +27,15 @@ export const Loading = ({ message, size = 16, className = '' }) => (
   </div>
 );
 
-// Nothing to show: an icon and a line, centred and quiet.
-export const Empty = ({ icon = 'info', children, className = '' }) => (
+// Nothing to show: an icon and a line, centred and quiet. A page where
+// something can be made takes a `picture` (a Drawing) in place of the icon, a
+// `title`, and as `action` the button that makes the first one.
+export const Empty = ({ icon = 'info', picture, title, action, children, className = '' }) => (
   <div className={`flex flex-col items-center justify-center gap-2 py-8 text-sm text-gray-500 dark:text-gray-400 text-center ${className}`}>
-    <Icon icon={icon} size={22} className="text-gray-400" />
-    {children}
+    {picture || <Icon icon={icon} size={22} className="text-gray-400" />}
+    {title && <p className="text-base font-semibold text-gray-900 dark:text-white">{title}</p>}
+    {title ? <div className="max-w-md">{children}</div> : children}
+    {action && <div className="mt-1.5">{action}</div>}
   </div>
 );
 

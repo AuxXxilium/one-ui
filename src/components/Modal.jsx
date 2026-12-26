@@ -57,6 +57,8 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 //               a second click before then does nothing
 //   confirmDisabled   the button off, for a form still incomplete
 //   headerExtra controls of the dialog as a whole, before the close button
+//   headerBelow on a phone headerExtra takes a line of its own under the
+//               title, and the close button stays beside the title
 //   hideClose   no x, for a header that has a Cancel of its own
 //   iconSize    the glyphs' in the buttons below, in px (14)
 //   scrollBody  false for content that manages its own height
@@ -72,7 +74,7 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 const Modal = ({
   isOpen, onClose, title, children, message, size = 'md',
   footer, showFooter = true, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check',
-  confirmDisabled = false, headerExtra, hideClose = false, scrollBody = true, type,
+  confirmDisabled = false, headerExtra, headerBelow = false, hideClose = false, scrollBody = true, type,
   iconSize, cancelLabel = 'Cancel', closeLabel = 'Close', successLabel = 'Success',
 }) => {
   const isSuccess = type === 'success';
@@ -161,8 +163,8 @@ const Modal = ({
           noticeably larger than the page that opened it. The title keeps its
           line; the controls beside it wrap. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 shrink-0">
-        <h2 className={`text-base font-semibold text-gray-900 dark:text-white ${headerExtra ? 'shrink-0 whitespace-nowrap' : 'min-w-0 flex-1'}`}>{title}</h2>
-        {headerExtra && <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 ml-auto min-w-0">{headerExtra}</div>}
+        <h2 className={`text-base font-semibold text-gray-900 dark:text-white ${headerExtra ? (headerBelow ? 'min-w-0 max-sm:flex-1 sm:shrink-0 sm:whitespace-nowrap' : 'shrink-0 whitespace-nowrap') : 'min-w-0 flex-1'}`}>{title}</h2>
+        {headerExtra && <div className={`flex flex-wrap items-center justify-end gap-x-3 gap-y-2 ml-auto min-w-0 ${headerBelow ? 'max-sm:order-last max-sm:w-full' : ''}`}>{headerExtra}</div>}
         {!hideClose && (
           <button
             type="button"

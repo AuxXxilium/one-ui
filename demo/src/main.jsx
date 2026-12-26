@@ -2,6 +2,7 @@ import { h, Fragment, render } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import {
   AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
+  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, PathLine,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
   Chips, Ring, BoardView, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
@@ -193,6 +194,63 @@ const Overview = () => {
 const Example = ({ title, subtitle, icon, children }) => (
   <Card title={title} subtitle={subtitle} icon={icon}>{children}</Card>
 );
+
+// A "create" in three steps, with the parts for it.
+const FILE_SYSTEMS = [
+  { id: 'ext4', picture: 'blocks', text: 'Simple and proven', badge: 'Recommended', read: 1, write: 1, snap: 'No' },
+  { id: 'xfs', picture: 'fast', text: 'Fast with large files', read: 2, write: 2, snap: 'No' },
+  { id: 'btrfs', picture: 'layers', text: 'Snapshots and compression', read: 0, write: -1, snap: 'Yes' },
+];
+const LEVELS = [
+  { id: 'raid6', title: 'RAID 6', roles: 'ddpp', how: 'stripe', use: 2, fail: '2 drives', read: 1, write: -2, badge: 'Recommended', pros: ['Any two drives may fail.'], cons: ['Two drives of space go to the protection.'] },
+  { id: 'linear', title: 'Joined end to end', roles: 'dddd', how: 'chain', use: 4, fail: 'none', read: 0, write: 0 },
+  { id: 'raid3', title: 'Three copies', roles: 'dpppp', use: 0, fail: '', off: 'At least 5 drives' },
+];
+const Volume = () => {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const [fs, setFs] = useState('ext4');
+  const [level, setLevel] = useState('raid6');
+  const [name, setName] = useState('media');
+  const l = LEVELS.find((x) => x.id === level);
+  const steps = [
+    { id: 'name', label: 'Name & file system', problem: name ? '' : 'The volume needs a name.' },
+    { id: 'safe', label: 'Protection' },
+    { id: 'check', label: 'Review' },
+  ];
+  return (
+    <Fragment>
+      <Button icon="plus" onClick={() => { setStep(0); setOpen(true); }}>Create volume</Button>
+      <StepDialog isOpen={open} onClose={() => setOpen(false)} title="Create volume" steps={steps} step={step} onStep={setStep}
+        onFinish={() => { setOpen(false); toast('Volume created.'); }}
+        info={step > 0 && <CapacityBar label="Space" parts={[{ label: 'Usable', value: l.use, text: `${l.use * 8} TB`, tone: 'use' }, { label: 'For protection', value: 4 - l.use, text: `${(4 - l.use) * 8} TB`, tone: 'safe' }]} />}>
+        {step === 0 && (
+          <div className="space-y-5">
+            <label className="block max-w-sm text-sm font-semibold text-gray-900 dark:text-white">Name
+              <input type="text" className="mt-2 w-full px-3 py-1.5 rounded-lg text-sm font-normal border border-gray-300 dark:border-transparent bg-white dark:bg-white/10" value={name} onInput={(e) => setName(e.currentTarget.value)} />
+            </label>
+            <ChoiceGroup label="File system" note="Cannot be changed later" value={fs} onChange={setFs} min={210}>
+              {FILE_SYSTEMS.map((x) => (
+                <ChoiceCard key={x.id} value={x.id} title={x.id} text={x.text} badge={x.badge} picture={<Drawing name={x.picture} />}
+                  facts={[{ label: 'Speed', value: <Levels items={[{ label: 'Read', level: x.read }, { label: 'Write', level: x.write }]} /> }, { label: 'Snapshots', value: x.snap, tone: x.snap === 'Yes' ? 'good' : 'quiet' }]} />
+              ))}
+            </ChoiceGroup>
+            <LevelLegend lead="Compared with each other" />
+          </div>
+        )}
+        {step === 1 && (
+          <ChoiceGroup label="Protection" value={level} onChange={setLevel}>
+            {LEVELS.map((x) => (
+              <ChoiceCard key={x.id} row value={x.id} title={x.title} badge={x.badge} disabled={!!x.off} reason={x.off} pros={x.pros} cons={x.cons} picture={<DriveRow roles={x.roles} how={x.how} />}
+                facts={x.off ? [] : [{ label: 'Usable', value: `${x.use * 8} TB`, width: '4rem' }, { label: 'Speed', value: <Levels items={[{ label: 'Read', level: x.read }, { label: 'Write', level: x.write }]} />, width: '9rem' }, { label: 'May fail', value: x.fail, tone: x.fail === 'none' ? 'bad' : 'good', width: '4.5rem' }]} />
+            ))}
+          </ChoiceGroup>
+        )}
+        {step === 2 && <ReviewList onEdit={setStep} rows={[{ label: 'Name', value: name, step: 0 }, { label: 'File system', value: fs, step: 0 }, { label: 'Protection', value: l.title, step: 1 }]} />}
+      </StepDialog>
+    </Fragment>
+  );
+};
 
 // SideTabs: a box whose view is switched by tabs on its side.
 const TabRow = ({ children }) => <div className={`${TILE} px-3 py-2 flex items-center justify-between gap-3 text-sm`}>{children}</div>;
@@ -467,6 +525,22 @@ const Components = () => {
           </div>
         </Example>
 
+        <Example title="StepDialog and ChoiceCard" subtitle="A create in a few steps, its choices as cards" icon="check">
+          <div className="space-y-4">
+            <Volume />
+            <LevelLegend lead="Levels" />
+          </div>
+        </Example>
+        <Example title="Drawing and PathLine" subtitle="Small drawings that say what a choice does; the way from here to there" icon="image">
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-3">{['bridge', 'nat', 'isolated', 'bond', 'guarded', 'windows'].map((n) => <Drawing key={n} name={n} />)}</div>
+            <PathLine label="Way to the internet" points={[
+              { id: 'me', icon: 'server', label: 'This device', state: 'ok', says: 'Cable connected' },
+              { id: 'router', icon: 'network', label: 'Router', state: 'ok', says: 'Answers' },
+              { id: 'net', icon: 'globe', label: 'Internet', state: 'unknown', says: 'Not checked' },
+            ]} />
+          </div>
+        </Example>
         <Example title="Segmented" subtitle="Pick one view out of a few" icon="fader">
           <Segmented
             value={seg}
