@@ -919,6 +919,30 @@ A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name
 
 With `large` the drawing and the names are bigger where the box has the room (620 px).
 
+### PathLine
+
+**The way from here to there,** with a state for each point: `ok`, `warning`, `error`, `off` (not on this way) or `unknown`, which is never green.
+
+```jsx
+<PathLine label="Way to the internet" points={[
+  { id: 'me', icon: 'server', label: 'This device', state: 'ok', says: 'Cable connected' },
+  { id: 'net', icon: 'globe', label: 'Internet', state: 'unknown', says: 'Not checked' },
+]} />
+```
+
+With `large` the points are big tiles, for a card that is about the way: `self` marks this device in the accent, `note` stands under the line to a point ("2.5 Gb/s"), `line` is that line's own state where it differs from the point's, and `onClick` makes a point a button.
+
+### DriveTile
+
+**A real drive with how it is:** a spinning disk (`hdd`) and an SSD drawn differently, the state as colour and a mark. `state` is `ok`, `warning`, `error`, `busy`, `off` or `unknown` (no tick: nobody has asked it), `free` draws it dashed. `DrivePicture` is the picture alone; four tiles fit in a row on a phone.
+
+```jsx
+<DriveTiles label="Drives of media">
+  <DriveTile kind="hdd" state="ok" name="SATA 1" lines={['7.3 TB', '34 °C']} says="Fine" />
+  <DriveTile kind="ssd" state="error" name="M.2 1" lines={['932 GB', { text: 'Read errors', tone: 'bad' }]} />
+</DriveTiles>
+```
+
 ### DeviceName
 
 **A drive or an adapter by what it is**, not by the system's name for it. That one is in the tooltip, and a touch or the Tab key shows it; where two are the same, each has it in small.
