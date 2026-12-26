@@ -104,7 +104,11 @@ export const InfoTile = ({ label, value, mono = true, tone, extra, truncate = fa
 //   badge      the dot's fill class (bg-green-500)
 //   mono, dim  the value in the typewriter face, or stepped back
 //   wrap       the value on two lines before it is cut
-export const FactTile = ({ icon, badge, caption, value, title, mono, dim, wrap, onClick, className = '' }) => {
+//   pills      what else there is to say of it, as <Chips joined>'s items, in one
+//              small pill right behind the value; it goes under the value where the
+//              tile is too narrow for both. caption can be left out then
+export const FactTile = ({ icon, badge, caption, value, title, mono, dim, wrap, pills, onClick, className = '' }) => {
+  const text = <span className={`${pills ? 'min-w-0' : 'block'} text-sm font-semibold ${!wrap ? 'truncate' : pills ? 'wrap-anywhere' : 'line-clamp-2 break-words'} ${mono ? 'font-mono' : ''} ${dim ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>{value}</span>;
   const body = (
     <Fragment>
       <span className="relative shrink-0 w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center text-gray-500 dark:text-gray-400">
@@ -112,8 +116,12 @@ export const FactTile = ({ icon, badge, caption, value, title, mono, dim, wrap, 
         {badge && <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-zinc-800 ${badge}`} />}
       </span>
       <span className="min-w-0">
-        <span className="block text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums">{caption}</span>
-        <span className={`block text-sm font-semibold ${wrap ? 'line-clamp-2 break-words' : 'truncate'} ${mono ? 'font-mono' : ''} ${dim ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>{value}</span>
+        {(caption || !pills) && <span className="block text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums">{caption}</span>}
+        {pills ? (
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            {text}<Chips joined small tile items={pills} className={dim ? 'opacity-60' : ''} />
+          </span>
+        ) : text}
       </span>
     </Fragment>
   );

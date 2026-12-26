@@ -462,7 +462,7 @@ Use green and grey only for things that run or protect. A reading with a plain "
 <InfoTile label="Customer" value="Mira Holt" mono={false} />
 ```
 
-Values are shown in a typewriter font, which suits codes and numbers. Use `mono={false}` for normal words. `tone` colours the value, `extra` puts a quieter note after it, `truncate` keeps both on one line. `FactTile` is the same with a glyph in front (`icon`), a status dot on it (`badge`), a small `caption` above the `value`, and a button when it has an `onClick`. `TILE` is the same grey box as a class, for your own content: `<div className={`${TILE} p-3`}>…</div>`.
+Values are shown in a typewriter font, which suits codes and numbers. Use `mono={false}` for normal words. `tone` colours the value, `extra` puts a quieter note after it, `truncate` keeps both on one line. `FactTile` is the same with a glyph in front (`icon`), a status dot on it (`badge`), a small `caption` above the `value`, and a button when it has an `onClick`. Its `pills` (items like Chips') stand in one small pill right behind the value, or under it where the tile is narrow, and the `caption` can be left out then: `<FactTile icon="hardDrive" value="Samsung SSD 990 PRO 2TB" pills={[{ label: 'NVMe' }, { label: '1.8 TB' }]} />`. `TILE` is the same grey box as a class, for your own content: `<div className={`${TILE} p-3`}>…</div>`.
 
 ### Button
 
@@ -873,11 +873,7 @@ An item is `{ name, url, kind, download }`, where `kind` is `image`, `video` or 
 <Chips joined items={[{ label: '6.6 MB/s', icon: 'arrowUp', flip: true, status: 'info' }, { label: '790 KB/s', icon: 'arrowUp', status: 'info' }]} />
 ```
 
-`joined` puts the figures of one thing in one pill, divided by thin lines; separate things stay separate pills. An item takes `status` (like StatusBadge), `icon` (`flip` turns it over), `mono` for a code, `tone` for a colour of its own that is not a status, and `title`. `small` is the size for a box's title line. For a fact, `wrap` lets a long text go on in a second line instead of being cut, and `onClick` (with `title`) makes the joined pill a button:
-
-```jsx
-<Chips joined wrap title="/dev/sda" onClick={open} items={[{ icon: 'hardDrive', label: 'HDD · 4 TB' }, { label: 'WDC WD40EFRX' }]} />
-```
+`joined` puts the figures of one thing in one pill, divided by thin lines; separate things stay separate pills. An item takes `status` (like StatusBadge), `icon` (`flip` turns it over), `mono` for a code, `tone` for a colour of its own that is not a status, and `title`. `small` is the size for a box's title line. `tile` gives a joined pill a fill that shows on the grey of a `TILE`.
 
 ### Fold
 

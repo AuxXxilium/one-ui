@@ -1,8 +1,8 @@
 import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
-  Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Chips, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, DeviceName, deviceNames, BoardView, shortCpu, shortGpu, shortNic,
+  Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, BoardView, shortCpu, shortGpu, shortNic,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -124,7 +124,11 @@ const Boards = () => (
     <div id="many" style="width:700px"><BoardView {...few} cards={nv(6).map((d) => ({ ...d, key: `c${d.key}` }))} nvme={nv(3)} more={(n) => `+${n}`} onMore={{ cards: () => log('more') }} /></div>
     {[[5, 700], [9, 700], [3, 300], [7, 400], [1, 700]].map(([n, w]) => <div key={n} id={`rows${n}`} style={`width:${w}px`}><TileRows min={160}>{nv(n).map((d) => <b key={d.key}>{d.key}</b>)}{null}</TileRows></div>)}
     <div id="names">{['nvme0n1', 'nvme0', 'sda', 'sdb2', 'vda'].map((d) => <p key={d}><DeviceName of={deviceNames([{ dev: 'nvme0n1', name: 'Fast  SSD', short: 'nvme0' }, { dev: 'sda', name: 'Big HDD' }, { dev: 'sdb', name: 'Big HDD' }, { dev: 'vda', name: 'unknown' }])(d)} /></p>)}</div>
-    <div id="fact" style="width:220px"><Chips joined wrap title="whole" onClick={() => log('fact')} items={[{ icon: 'cpu', label: 'BIOS' }, { label: 'A very long name of a maker, LLC. 1.02' }, false]} /></div>
+    <div id="fact">
+      <div style="width:460px"><FactTile icon="cpu" caption="Processor" value="Core i5" pills={[{ label: '10 cores' }, false, { label: '16 threads' }]} title="whole" onClick={() => log('fact')} /></div>
+      <div style="width:220px"><FactTile icon="hardDrive" wrap value="Samsung SSD 990 PRO" pills={[{ label: 'NVMe' }, { label: '1.8 TB' }]} /></div>
+      <div style="width:220px"><FactTile icon="cpu" caption="Board" value="Plain" /></div>
+    </div>
     <div id="narrow" style="width:300px;height:300px;position:relative"><BoardView {...few} nvme={nv(2)} /></div>
   </div>
 );

@@ -147,9 +147,15 @@ try {
   await page.focus('#names p:first-child .oui-device');
   ok(await names() === 'Fast SSD nvme0,Fast SSD,Big HDD sda,Big HDD sdb,vda' && await page.$eval('#names .oui-device', (e) => e.title) === 'Fast SSD · nvme0n1', 'DeviceName: focused, it shows the system\'s name');
 
-  // A fact as a pill
-  ok(await page.$eval('#fact button', (e) => e.title === 'whole' && !e.querySelector('[title]') && e.offsetWidth <= 220 && e.offsetHeight > 30 && [...e.querySelectorAll('span')].every((s) => s.scrollWidth <= s.clientWidth + 1 || getComputedStyle(s).display === 'inline')), 'Chips: a fact goes on in a second line, nothing is cut');
-  await page.click('#fact button'); ok(await page.evaluate(() => window.LOG.includes('fact')), 'Chips: a joined pill can be pressed');
+  // A fact's pill
+  const fact = await page.$$eval('#fact > div > *', (all) => all.map((e) => {
+    const pill = e.querySelector('.oui-pill'), name = [...e.querySelectorAll('span')].find((x) => x.classList.contains('font-semibold')), p = pill && pill.getBoundingClientRect(), n = name.getBoundingClientRect();
+    return { tag: e.tagName, text: e.innerText.replace(/\s+/g, ' ').trim(), beside: p && p.left >= n.right && p.top < n.bottom, under: p && p.top >= n.bottom, cut: name.scrollWidth > name.clientWidth + 1 && getComputedStyle(name).display !== 'inline' };
+  }));
+  ok(fact[0].tag === 'BUTTON' && fact[0].text === 'Processor Core i5 10 cores 16 threads' && fact[0].beside, 'FactTile: the pill stands behind the value');
+  ok(fact[1].text === 'Samsung SSD 990 PRO NVMe 1.8 TB' && fact[1].under && !fact[1].cut, 'FactTile: in a narrow tile the pill goes under the name, no caption needed');
+  ok(fact[2].text === 'Board Plain' && fact[2].beside === null, 'FactTile: without pills as before');
+  ok(await page.$eval('#fact .oui-pill', (e) => !e.querySelector('[title]')), 'FactTile: the tile\'s tooltip shows over its pill');
 
   // Desktop
   await page.goto(url('view=desktop')); await wait(100);
