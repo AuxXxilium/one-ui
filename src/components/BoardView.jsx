@@ -39,6 +39,8 @@ export const shortGpu = (s) => cleanName(s).replace(/^(Intel|AMD|NVIDIA) (GeForc
 // "RTL8127 10GbE Controller" -> "Realtek RTL8127"; its driver where the tables
 // do not know the chip.
 export const shortNic = (id, driver) => {
+  // The paravirtual one of a virtual machine has no maker to speak of.
+  if (/^virtio.*net/i.test(cleanName(id && id.device)) || ((!id || !id.device) && driver === 'virtio_net')) return 'VirtIO Network';
   const device = cleanName(id && id.device).replace(/ 10\/100[\w/.]*/, '');
   const maker = cleanName(id && id.vendor).split(' ')[0].replace(/,$/, '');
   if (!device || /^Device [0-9a-f]{4}$/i.test(device)) return [maker, driver].filter(Boolean).join(' ');

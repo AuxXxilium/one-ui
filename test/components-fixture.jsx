@@ -116,7 +116,7 @@ const Pages = () => {
 const nv = (n) => Array.from({ length: n }, (_, i) => ({ key: `n${i}`, type: 'Stick', name: `NVMe ${i + 1}`, pills: [{ text: '1 TB' }] }));
 const few = { cpu: { type: 'Chip', name: 'CPU', pills: [false, { text: '40 °C' }, { text: '' }] }, memory: { type: 'DDR5', name: 'RAM' }, ports: [{ key: 'p', name: 'eth0', onClick: () => log('port') }] };
 window.SHORT = { cpu: shortCpu('13th Gen Intel(R) Core(TM) i5-14400 CPU @ 2.50GHz'), gpu: shortGpu('NVIDIA GeForce RTX 4070'),
-  nic: [['Intel Corporation', 'Ethernet Controller 10G X550T'], ['Realtek', 'USB 10/100/1G/2.5G LAN'], ['Realtek Semiconductor Co., Ltd.', 'Device 8127'], ['Mellanox Technologies', 'MT27710 Family [ConnectX-4 Lx]'], ['VMware', 'VMXNET3 Ethernet Controller']]
+  nic: [['Intel Corporation', 'Ethernet Controller 10G X550T'], ['Realtek', 'USB 10/100/1G/2.5G LAN'], ['Realtek Semiconductor Co., Ltd.', 'Device 8127'], ['Mellanox Technologies', 'MT27710 Family [ConnectX-4 Lx]'], ['VMware', 'VMXNET3 Ethernet Controller'], ['Red Hat, Inc.', 'Virtio network device']]
     .map(([vendor, device]) => shortNic({ vendor, device }, 'drv')) };
 const Boards = () => (
   <div>

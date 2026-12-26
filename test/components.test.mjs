@@ -140,7 +140,7 @@ try {
   ok(await rows('#rows5') === '3,2' && await rows('#rows9') === '3,3,3' && await rows('#rows3') === '1,1,1' && await rows('#rows7') === '1,2,2,2' && await rows('#rows1') === '1', 'TileRows: every row is full, none with one tile under a longer one');
   ok(await count('#many svg path[opacity]') === 5, 'BoardView: a line for each place in use');
   await page.click('#few button.oui-board-item'); ok(await page.evaluate(() => window.LOG.includes('port')), 'BoardView: a device can be pressed');
-  ok(await page.evaluate(() => JSON.stringify(window.SHORT)) === '{"cpu":"Core i5-14400","gpu":"RTX 4070","nic":["Intel X550T","Realtek USB LAN","Realtek drv","Mellanox ConnectX-4 Lx","VMware VMXNET3"]}', 'short names');
+  ok(await page.evaluate(() => JSON.stringify(window.SHORT)) === '{"cpu":"Core i5-14400","gpu":"RTX 4070","nic":["Intel X550T","Realtek USB LAN","Realtek drv","Mellanox ConnectX-4 Lx","VMware VMXNET3","VirtIO Network"]}', 'short names');
 
   // Devices by name
   const names = () => page.$$eval('#names p', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()).join());
