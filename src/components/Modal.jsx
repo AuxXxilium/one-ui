@@ -201,7 +201,7 @@ const Modal = ({
     // from one on the page behind it.
     <IconOnly.Provider value={false}>
       <div
-        className="fixed inset-0 z-50 overflow-y-auto scrollbar-thin animate-[oui-fade-in_0.18s_ease-out_backwards] motion-reduce:animate-none"
+        className="fixed inset-0 m-0! z-50 overflow-y-auto scrollbar-thin animate-[oui-fade-in_0.18s_ease-out_backwards] motion-reduce:animate-none"
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
