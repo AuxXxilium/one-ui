@@ -2,10 +2,10 @@ import { h, Fragment, render } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import {
   AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
-  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DriveLegend, DriveTile, DriveTiles, PathLine,
+  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DriveLegend, DriveTile, DriveTiles,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
-  Chips, Ring, BoardView, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
+  Chips, Ring, BoardView, PathLine, DrivePicture, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
   RestartScreen, useWallpaper, useLayout, SideTabs,
   inputClass, labelClass, hintClass, useTheme, storeValue,
 } from '../../src/index';
@@ -514,6 +514,16 @@ const Components = () => {
               drives={[{ key: 'd1', type: 'HDD 18TB', name: 'HDD 1', pills: [{ text: '18 TB' }, { text: '41 °C' }] }]}
             />
           </div>
+        </Example>
+        <Example title="PathLine" subtitle="The way from here to there, and where it breaks" icon="globe">
+          <PathLine large label="Way to the internet" points={[
+            { id: 'net', icon: 'globe', label: 'Internet', detail: 'connected', state: 'ok' },
+            { id: 'router', icon: 'server', label: 'Router', detail: '192.168.1.1', state: 'ok' },
+            { id: 'me', icon: 'chip', label: 'This device', detail: '192.168.1.20', state: 'ok', self: true, note: '2.5 Gb/s' },
+          ]} />
+        </Example>
+        <Example title="DrivePicture" subtitle="A drive with its state; no mark where nobody has looked" icon="hardDrive">
+          <div className="flex flex-wrap items-end gap-6"><DrivePicture kind="hdd" state="ok" /><DrivePicture kind="ssd" state="warning" /><DrivePicture kind="hdd" state="error" /><DrivePicture kind="ssd" /><DrivePicture kind="hdd" free /></div>
         </Example>
         <Example title="Ring" subtitle="A share of a whole, as a dial" icon="gauge">
           <div className="flex flex-wrap items-start gap-6">

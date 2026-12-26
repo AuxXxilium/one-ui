@@ -168,6 +168,7 @@ export const ICONS = {
   battery: <Fragment><rect x="2" y="7" width="17" height="10" rx="2" /><path d="M22 11v2" /><path d="M6 11v2M10 11v2" /></Fragment>,
   eye: <Fragment><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></Fragment>,
   mail: <Fragment><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></Fragment>,
+  router: <Fragment><rect x="3" y="13" width="18" height="7" rx="2" /><path d="M7 16.5h.01M11 16.5h.01M16 13V9" /><path d="M13.5 6.8a3.5 3.5 0 0 1 5 0" /><path d="M11.4 4.4a6.6 6.6 0 0 1 9.2 0" /></Fragment>,
   wifi: <Fragment><path d="M2 8.8a15 15 0 0 1 20 0" /><path d="M5 12.3a10 10 0 0 1 14 0" /><path d="M8.5 15.8a5 5 0 0 1 7 0" /><circle cx="12" cy="19" r="1" /></Fragment>,
 };
 
