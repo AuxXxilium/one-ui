@@ -462,7 +462,7 @@ Use green and grey only for things that run or protect. A reading with a plain "
 <InfoTile label="Customer" value="Mira Holt" mono={false} />
 ```
 
-Values are shown in a typewriter font, which suits codes and numbers. Use `mono={false}` for normal words. `tone` colours the value, `extra` puts a quieter note after it, `truncate` keeps both on one line. `FactTile` is the same with a glyph in front (`icon`), a status dot on it (`badge`), a small `caption` above the `value`, and a button when it has an `onClick`. Its `pills` (items like Chips') stand in one small pill right behind the value, or under it where the tile is narrow, and the `caption` can be left out then: `<FactTile icon="hardDrive" value="Samsung SSD 990 PRO 2TB" pills={[{ label: 'NVMe' }, { label: '1.8 TB' }]} />`. `TILE` is the same grey box as a class, for your own content: `<div className={`${TILE} p-3`}>…</div>`.
+Values are shown in a typewriter font, which suits codes and numbers. Use `mono={false}` for normal words. `tone` colours the value, `extra` puts a quieter note after it, `truncate` keeps both on one line. `FactTile` is the same with a glyph in front (`icon`), a status dot on it (`badge`), a small `caption` above the `value`, and a button when it has an `onClick`. Its `pills` (items like Chips') stand in one small pill at the right end of the caption's line, or without a `caption` right behind the value: `<FactTile icon="hardDrive" value="Samsung SSD 990 PRO 2TB" pills={[{ label: 'NVMe' }, { label: '1.8 TB' }]} />`. `TILE` is the same grey box as a class, for your own content: `<div className={`${TILE} p-3`}>…</div>`.
 
 ### Button
 

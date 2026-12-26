@@ -105,23 +105,28 @@ export const InfoTile = ({ label, value, mono = true, tone, extra, truncate = fa
 //   mono, dim  the value in the typewriter face, or stepped back
 //   wrap       the value on two lines before it is cut
 //   pills      what else there is to say of it, as <Chips joined>'s items, in one
-//              small pill right behind the value; it goes under the value where the
-//              tile is too narrow for both. caption can be left out then
+//              small pill: at the right end of the caption's line (a caption too
+//              long for both is shortened, then the pill takes a line of its own);
+//              without a caption right behind the value, or under it. An empty list
+//              keeps the value at the height of the tiles beside it that have one
 export const FactTile = ({ icon, badge, caption, value, title, mono, dim, wrap, pills, onClick, className = '' }) => {
-  const text = <span className={`${pills ? 'min-w-0' : 'block'} text-sm font-semibold ${!wrap ? 'truncate' : pills ? 'wrap-anywhere' : 'line-clamp-2 break-words'} ${mono ? 'font-mono' : ''} ${dim ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>{value}</span>;
+  const text = <span className={`${pills && !caption ? 'min-w-0' : 'block'} text-sm font-semibold ${!wrap ? 'truncate' : pills ? 'wrap-anywhere' : 'line-clamp-2 break-words'} ${mono ? 'font-mono' : ''} ${dim ? 'text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>{value}</span>;
+  const more = pills && <Chips joined small tile items={pills} className={`${caption ? 'ml-auto' : ''} ${dim ? 'opacity-60' : ''}`} />;
+  const line = pills && caption;
   const body = (
     <Fragment>
       <span className="relative shrink-0 w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center text-gray-500 dark:text-gray-400">
         <Icon icon={icon} size={16} />
         {badge && <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white dark:ring-zinc-800 ${badge}`} />}
       </span>
-      <span className="min-w-0">
-        {(caption || !pills) && <span className="block text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums">{caption}</span>}
-        {pills ? (
-          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            {text}<Chips joined small tile items={pills} className={dim ? 'opacity-60' : ''} />
+      <span className={`min-w-0 ${line ? 'flex-1 self-start' : ''}`}>
+        {line ? (
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <span className="oui-fact-cap grow min-w-0 text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums" style={{ flexBasis: `min(${String(caption).length + 1}ch, 4rem)` }}>{caption}</span>
+            {more}
           </span>
-        ) : text}
+        ) : !pills && <span className="block text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums">{caption}</span>}
+        {pills && !caption ? <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">{text}{more}</span> : text}
       </span>
     </Fragment>
   );

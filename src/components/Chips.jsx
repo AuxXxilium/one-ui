@@ -27,7 +27,7 @@ import { Icon } from '../icons';
 //   tile     with joined: on the grey of a TILE, where the usual fill cannot be
 //            seen in light mode (FactTile's pills); one item is drawn the same way, and
 //            the tile's own tooltip shows over it. In a tile too narrow for
-//            the pill its last parts go on in a second line
+//            the pill its last parts go on in a second line, and a text too long for a line wraps
 //
 // In dark mode the accent's badge is a step lighter than StatusBadge's own:
 // with a dark accent shade (amber's 900 is a brown) its tint all but vanished
@@ -62,10 +62,10 @@ const Chips = ({ items, className = '', joined = false, small = false, tile = fa
           <span
             key={`${i}-${c.label}`}
             title={c.title || (!tile && typeof c.label === 'string' ? c.label : undefined)}
-            className={`inline-flex items-center gap-1 ${tile ? 'px-1.5 grow' : 'px-2'} ${typeof c.label === 'string' && c.label.length > 16 ? 'min-w-0' : 'shrink-0'} ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || (tile ? ON_TILE : SEG.default)}`}
+            className={`inline-flex items-center gap-1 ${tile ? 'px-1.5 grow' : 'px-2'} ${tile || (typeof c.label === 'string' && c.label.length > 16) ? 'min-w-0' : 'shrink-0'} ${small ? '' : 'py-0.5'} ${c.mono ? 'font-mono' : ''} ${c.tone || SEG[c.status] || (tile ? ON_TILE : SEG.default)}`}
           >
             {c.icon && <Icon icon={c.icon} size={small ? 10 : 11} className={`shrink-0 ${c.flip ? 'rotate-180' : ''}`} />}
-            <span className="truncate">{c.label}</span>
+            <span className={tile ? 'min-w-0 whitespace-normal wrap-anywhere' : 'truncate'}>{c.label}</span>
           </span>
         ))}
       </span>

@@ -149,12 +149,17 @@ try {
 
   // A fact's pill
   const fact = await page.$$eval('#fact > div > *', (all) => all.map((e) => {
-    const pill = e.querySelector('.oui-pill'), name = [...e.querySelectorAll('span')].find((x) => x.classList.contains('font-semibold')), p = pill && pill.getBoundingClientRect(), n = name.getBoundingClientRect();
-    return { tag: e.tagName, text: e.innerText.replace(/\s+/g, ' ').trim(), beside: p && p.left >= n.right && p.top < n.bottom, under: p && p.top >= n.bottom, cut: name.scrollWidth > name.clientWidth + 1 && getComputedStyle(name).display !== 'inline' };
+    const box = (x) => x && x.getBoundingClientRect(), pill = e.querySelector('.oui-pill'), cap = e.querySelector('.oui-fact-cap'), name = [...e.querySelectorAll('span')].find((x) => x.classList.contains('font-semibold'));
+    const p = box(pill), n = box(name), c = box(cap), t = box(e);
+    return { tag: e.tagName, text: e.innerText.replace(/\s+/g, ' ').trim(), top: Math.round(n.top - t.top), right: p && Math.abs(t.right - 12 - p.right) < 1.5, inLine: p && c && p.top < c.bottom && p.bottom > c.top, own: p && c && p.top >= c.bottom - 1, above: p && p.bottom <= n.top + 2,
+      under: p && p.top >= n.bottom, short: cap && cap.scrollWidth > cap.clientWidth, cut: pill && [pill, ...pill.querySelectorAll('span')].some((x) => x.scrollWidth > x.clientWidth + 1) };
   }));
-  ok(fact[0].tag === 'BUTTON' && fact[0].text === 'Processor Core i5 10 cores 16 threads' && fact[0].beside, 'FactTile: the pill stands behind the value');
-  ok(fact[1].text === 'Samsung SSD 990 PRO NVMe 1.8 TB' && fact[1].under && !fact[1].cut, 'FactTile: in a narrow tile the pill goes under the name, no caption needed');
-  ok(fact[2].text === 'Board Plain' && fact[2].beside === null, 'FactTile: without pills as before');
+  ok(fact[0].tag === 'BUTTON' && fact[0].text === 'Processor 10 cores 16 threads Core i5' && fact[0].inLine && fact[0].right && fact[0].above && !fact[0].short, 'FactTile: the pill stands at the right of the caption');
+  ok(fact[1].text === 'Samsung SSD 990 PRO NVMe 1.8 TB' && fact[1].under && !fact[1].cut, 'FactTile: without a caption it stands behind the name, under it in a narrow tile');
+  ok(fact[2].text === 'Board Plain', 'FactTile: without pills as before');
+  ok(fact[3].short && fact[3].inLine && fact[3].right && !fact[3].cut, 'FactTile: a long caption is shortened, not the pill');
+  ok(fact[4].own && fact[4].right && !fact[4].cut && !fact[4].short, 'FactTile: no room for both, the pill has a line of its own, at the right');
+  ok(fact[5].top === fact[0].top, 'FactTile: no details, the name at the same height');
   ok(await page.$eval('#fact .oui-pill', (e) => !e.querySelector('[title]')), 'FactTile: the tile\'s tooltip shows over its pill');
 
   // Desktop

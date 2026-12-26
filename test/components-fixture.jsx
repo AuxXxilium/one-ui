@@ -125,9 +125,12 @@ const Boards = () => (
     {[[5, 700], [9, 700], [3, 300], [7, 400], [1, 700]].map(([n, w]) => <div key={n} id={`rows${n}`} style={`width:${w}px`}><TileRows min={160}>{nv(n).map((d) => <b key={d.key}>{d.key}</b>)}{null}</TileRows></div>)}
     <div id="names">{['nvme0n1', 'nvme0', 'sda', 'sdb2', 'vda'].map((d) => <p key={d}><DeviceName of={deviceNames([{ dev: 'nvme0n1', name: 'Fast  SSD', short: 'nvme0' }, { dev: 'sda', name: 'Big HDD' }, { dev: 'sdb', name: 'Big HDD' }, { dev: 'vda', name: 'unknown' }])(d)} /></p>)}</div>
     <div id="fact">
-      <div style="width:460px"><FactTile icon="cpu" caption="Processor" value="Core i5" pills={[{ label: '10 cores' }, false, { label: '16 threads' }]} title="whole" onClick={() => log('fact')} /></div>
+      <div style="width:460px"><FactTile icon="cpu" caption="Processor" value="Core i5" pills={[{ label: '10 cores' }, false, { label: '16 threads' }]} title="whole" className="w-full" onClick={() => log('fact')} /></div>
       <div style="width:220px"><FactTile icon="hardDrive" wrap value="Samsung SSD 990 PRO" pills={[{ label: 'NVMe' }, { label: '1.8 TB' }]} /></div>
       <div style="width:220px"><FactTile icon="cpu" caption="Board" value="Plain" /></div>
+      <div style="width:220px"><FactTile icon="cpu" caption="A caption longer than its room" value="Name" pills={[{ label: '32 GB' }]} /></div>
+      <div style="width:180px"><FactTile icon="cpu" caption="Processor" value="Name" pills={[{ label: '10 cores' }, { label: '16 threads' }]} /></div>
+      <div style="width:220px"><FactTile icon="cpu" caption="Kernel" value="Name" pills={[]} /></div>
     </div>
     <div id="narrow" style="width:300px;height:300px;position:relative"><BoardView {...few} nvme={nv(2)} /></div>
   </div>
