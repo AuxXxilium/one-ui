@@ -140,7 +140,7 @@ const Boards = () => (
     <div id="state" style="width:860px"><StateCard state="ok" title="Runs" finding={{ text: 'No driver', so: 'Not usable', tone: 'warning' }} actions={<button>Show</button>} rings={[{ key: 'cpu', label: 'CPU', pct: 6, value: '6 %' }, { key: 'disk', label: 'Storage', pct: null, value: '–', onClick: () => log('ring') }]} /></div>
     <div id="section" style="width:340px"><SectionCard title="Network" note="Connected" tone="ok">x</SectionCard></div>
     <div id="statephone" style="width:340px"><StateCard state="unknown" title="Not everything could be read" rings={[1, 2, 3, 4].map((k) => ({ key: k, label: 'Memory', pct: 20, value: '20 %' }))} /></div>
-    <div id="facts" style="width:560px"><Facts title="Link" items={[['Speed', '2.5 Gb/s'], ['Duplex', 'half', { tone: 'warn' }], ['MTU', ''], false]} /></div>
+    <div id="facts" style="width:560px"><Facts title="Link" items={[['Speed', '2.5 Gb/s'], ['Duplex', 'half', { tone: 'warn' }], ['MTU', ''], ['Fan', false], false]} /></div>
     <div id="spark" style="width:200px"><Spark label="Traffic" series={[{ key: 'rx', values: [1, null, 3, 4] }, { key: 'tx', values: [1] }]} /></div>
     <div id="fans"><FanPicture rpm={1200} /><FanPicture rpm={0} /><FanPicture rpm={null} /></div>
     <div id="cores" style="width:340px"><CoreBars label="Threads" cores={[...Array.from({ length: 40 }, (_, i) => ({ id: i, pct: i * 2, kind: 'P-cores' })), { id: 40, off: true, kind: 'E-cores' }]} onClick={(c) => log(`core${c.id}`)} /></div>

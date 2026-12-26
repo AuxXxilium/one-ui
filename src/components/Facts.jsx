@@ -5,13 +5,14 @@ import { h } from 'preact';
 // use a picture; this is for the rest.
 //
 //   items   [[label, value, { title, tone, wide, mono }]]; a falsy item, and
-//           one whose value is null, undefined or '', is left out
+//           one whose value is null, undefined, false or '', is
+//           left out
 //           tone warn or bad; wide: a row of its own; mono: typewriter face
 //   title   a heading over the group
 const TONE = { warn: 'text-amber-700 dark:text-amber-400', bad: 'text-red-600 dark:text-red-400' };
 
 const Facts = ({ title, items, className = '' }) => {
-  const rows = (items || []).filter((r) => r && r[1] !== null && r[1] !== undefined && r[1] !== '');
+  const rows = (items || []).filter((r) => r && r[1] !== null && r[1] !== undefined && r[1] !== false && r[1] !== '');
   if (!rows.length) return null;
   return (
     <section aria-label={title} className={`@container min-w-0 ${className}`}>
