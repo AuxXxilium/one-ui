@@ -1,7 +1,7 @@
 import { h } from 'preact';
 
 // The readings of a card as a row of figures: a big value with its word under
-// it. They share the width, so the row is always filled; where they do not all
+// it, and a quiet line under that where there is more to say. They share the width, so the row is always filled; where they do not all
 // fit they go on in equal columns.
 //
 //   items   [{ label, value, sub, title, tone }]; a falsy item, and one whose
@@ -16,12 +16,10 @@ const Figures = ({ items, label, least = 92, className = '' }) => {
   return (
     <dl aria-label={label} className={`oui-figures grid gap-x-3 gap-y-3 min-w-0 ${className}`} style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${least}px, 1fr))` }}>
       {rows.map((x) => (
-        <div key={x.label} title={x.title} className="min-w-0 flex flex-col-reverse justify-end">
-          <dt className="text-xs text-gray-500 dark:text-gray-400 truncate">{x.label}</dt>
-          <dd className="min-w-0">
-            <span className={`block truncate text-lg font-bold leading-tight tabular-nums ${TONE[x.tone] || 'text-gray-900 dark:text-white'}`}>{x.value}</span>
-            {x.sub && <span className="block truncate text-xs tabular-nums text-gray-500 dark:text-gray-400">{x.sub}</span>}
-          </dd>
+        <div key={x.label} title={x.title} className="min-w-0 flex flex-col">
+          <dt className="order-2 text-xs text-gray-500 dark:text-gray-400 truncate">{x.label}</dt>
+          <dd className={`order-1 truncate text-lg font-bold leading-tight tabular-nums ${TONE[x.tone] || 'text-gray-900 dark:text-white'}`}>{x.value}</dd>
+          {x.sub && <dd className="order-3 truncate text-xs tabular-nums text-gray-500 dark:text-gray-400">{x.sub}</dd>}
         </div>
       ))}
     </dl>
