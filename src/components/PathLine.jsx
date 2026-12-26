@@ -37,7 +37,7 @@ const Large = ({ points, label, className }) => (
           {i > 0 && (
             <li aria-hidden="true" data-line={p.line || p.state} className="flex-1 min-w-4 max-w-36 pt-[15px] text-center">
               <span className="h-[18px] flex items-center"><span className={`h-0.5 w-full rounded-full ${BAR[p.line || p.state] || BAR.unknown}`} /></span>
-              {p.note && <span className="block text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">{p.note}</span>}
+              {p.note && <span className="block text-[11px] -mx-5 text-gray-500 dark:text-gray-400 whitespace-nowrap">{p.note}</span>}
             </li>
           )}
           <li data-point={p.id} data-state={p.state} className="w-[92px] min-w-0">
@@ -46,7 +46,7 @@ const Large = ({ points, label, className }) => (
                 <Icon icon={p.icon} size={22} />
                 {wrong && <span className={`absolute -top-1.5 -right-1.5 grid place-items-center w-[18px] h-[18px] rounded-full text-white ${BAR[p.state]}`}><Icon icon={MARK[p.state]} size={11} /></span>}
               </span>
-              <span className="mt-1.5 text-xs font-semibold text-gray-900 dark:text-white max-w-full truncate">{p.label}</span>
+              <span className="mt-1.5 text-xs leading-tight font-semibold text-gray-900 dark:text-white max-w-full line-clamp-2 break-words">{p.label}</span>
               {p.detail && <span className="text-[11px] leading-tight text-gray-500 dark:text-gray-400 max-w-full wrap-anywhere tabular-nums">{p.detail}</span>}
               {p.says && <span className="sr-only">{p.says}</span>}
             </Tag>

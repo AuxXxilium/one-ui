@@ -19,6 +19,10 @@ import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 const MIN_WIDTH = 440;
 // With `large`: from this width on the drawing and the names are bigger.
 const LARGE_WIDTH = 620;
+// The share of the width the large drawing takes, and what it takes in a box
+// that is high enough for it, instead of standing small in an empty one.
+const SHARE = 0.42;
+const TALL_SHARE = 0.5;
 // How many of a kind are named; the rest is one line with their number.
 const MAX_LEFT = 4;
 const MAX_DRIVES = 8;
@@ -219,6 +223,7 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
   const pic = useRef(null);
   const [wide, setWide] = useState(false);
   const [big, setBig] = useState(false);
+  const [tall, setTall] = useState(false);
   const [lines, setLines] = useState([]);
   useEffect(() => { if (onWide) onWide(wide); }, [wide]);
 
@@ -229,6 +234,7 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
     const l = !!large && el.clientWidth >= LARGE_WIDTH;
     setWide(w);
     setBig(l);
+    setTall(l && el.clientHeight >= el.clientWidth * TALL_SHARE);
     const next = w && pic.current ? linesOf(el, pic.current, { ...AT, ...at }, l) : [];
     setLines((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
   };
@@ -258,7 +264,8 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
     );
   }
   return (
-    <div ref={box} className={wide ? `relative h-full grid content-center ${big ? 'grid-cols-[minmax(0,1fr)_minmax(15rem,42%)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)]'} gap-x-7` : 'absolute inset-0'}>
+    <div ref={box} style={wide && big ? { gridTemplateColumns: `minmax(0,1fr) minmax(15rem,${(tall ? TALL_SHARE : SHARE) * 100}%) minmax(0,1fr)` } : undefined}
+      className={wide ? `relative h-full grid content-center ${big ? '' : 'grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)]'} gap-x-7` : 'absolute inset-0'}>
       {wide && <Side parts={parts.left} side="left" big={big} />}
       <div ref={pic} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : 'absolute inset-0'}`}>
         <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
