@@ -134,6 +134,9 @@ try {
   ok(await page.$$eval('#few > div > div:nth-child(1) > div:first-child .oui-board-item span span', (e) => e.length) === 1, 'BoardView: empty pills are left out');
   ok(await side('#many', 1) === 'Chip,Stick,Stick,Stick,+3,eth0' && await side('#many', 3) === 'DDR5,Stick,Stick,Stick', 'BoardView: long lists end in a number, NVMe goes right when the left is full');
   ok(await count('#narrow .oui-board-item') === 0 && await count('#narrow svg') === 1, 'BoardView: the drawing alone where it is narrow');
+  // Tiles in full rows: how many in each, and whether every row ends at the edge.
+  const rows = (id) => page.$eval(`${id} > div`, (e) => { const by = {}; [...e.children].forEach((c) => { const r = c.getBoundingClientRect(); (by[Math.round(r.top)] = by[Math.round(r.top)] || []).push(r.right); }); const end = e.getBoundingClientRect().right; return Object.values(by).map((r) => r.length + (Math.abs(end - Math.max(...r)) < 1.5 ? '' : '!')).join(); });
+  ok(await rows('#rows5') === '3,2' && await rows('#rows9') === '3,3,3' && await rows('#rows3') === '1,1,1' && await rows('#rows7') === '1,2,2,2' && await rows('#rows1') === '1', 'TileRows: every row is full, none with one tile under a longer one');
   ok(await count('#many svg path[opacity]') === 5, 'BoardView: a line for each place in use');
   await page.click('#few button.oui-board-item'); ok(await page.evaluate(() => window.LOG.includes('port')), 'BoardView: a device can be pressed');
   ok(await page.evaluate(() => JSON.stringify(window.SHORT)) === '{"cpu":"Core i5-14400","gpu":"RTX 4070","nic":["Intel X550T","Realtek USB LAN","Realtek drv","Mellanox ConnectX-4 Lx","VMware VMXNET3"]}', 'short names');

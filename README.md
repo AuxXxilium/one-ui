@@ -917,6 +917,14 @@ const press = { drives: openDisks };
 
 A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines and `at` for where they end.
 
+### TileRows
+
+**Tiles in rows that are always full.** As many across as fit, and never one alone under the others: five with room for four become three and two, the shorter row's tiles wider.
+
+```jsx
+<TileRows min={208}>{drives.map((d) => <FactTile key={d.name} label={d.name} value={d.model} />)}</TileRows>
+```
+
 ### StatsWidget
 
 **A small live reading in the bottom-right corner**, from Firevisor's host widget. Closed it is one button. Open it shows up to three dials (shares of a whole: CPU, memory, storage), tiles of paired rates (network down and up, disk read and write), a bar per volume and one figure in the title bar, such as the hottest sensor. Whether it is open is remembered.
