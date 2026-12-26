@@ -26,7 +26,7 @@ const FULL_LEFT = 5;
 
 // Where the lines end, in the drawing's own 120 x 120: the two halves of the
 // chip, and the middle of each slot and connector.
-const AT = { cpu: [49.5, 36], igpu: [49.5, 43], port: [20, 99], slot: [38, 69.5], nvme: [38, 82.5], nvmeR: [61, 82.5], ram: [93, 38], sata: [77, 107] };
+const AT = { cpu: [49.5, 36], igpu: [49.5, 43], port: [20, 98], slot: [38, 69.5], nvme: [38, 82.5], nvmeR: [61, 82.5], ram: [93, 38], sata: [77, 107] };
 
 export const cleanName = (s) => String(s || '').replace(/\((R|TM|C)\)/gi, '').replace(/\s+/g, ' ').trim();
 // "13th Gen Intel(R) Core(TM) i5-14400 CPU @ 2.50GHz" -> "Core i5-14400".
@@ -58,16 +58,16 @@ const TONES = {
   bad: 'bg-red-500/15 text-red-700 dark:text-red-400',
 };
 
-// The board: the outline and connectors in the text colour, the processor,
-// slots and battery in the accent.
+// The board: the outline (open where a connector sits on it) and connectors in
+// the text colour, the processor, slots and battery in the accent.
 export const BoardDrawing = () => (
   <svg viewBox="0 0 120 120" className="w-full h-full" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <g className="text-gray-600 dark:text-gray-300" stroke="currentColor">
-      <rect x="20" y="10" width="85" height="100" rx="3" />
-      <rect x="16" y="19" width="8" height="6" rx="1" />
-      <rect x="15" y="29" width="10" height="20" rx="1" />
-      <rect x="16" y="53" width="8" height="6" rx="1" />
-      <rect x="15" y="94" width="10" height="10" rx="1" />
+      <path d="M20 19V13a3 3 0 0 1 3-3h79a3 3 0 0 1 3 3v94a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3v-5M20 25v4M20 49v4M20 59v35" />
+      <rect x="17" y="19" width="6" height="6" rx="0.6" />
+      <rect x="16" y="29" width="8" height="20" rx="0.6" />
+      <rect x="17" y="53" width="6" height="6" rx="0.6" />
+      <rect x="16" y="94" width="8" height="8" rx="0.6" />
       <rect x="32" y="22" width="35" height="35" rx="3" />
       <rect x="74" y="27" width="8" height="40" rx="1" />
       <rect x="89" y="27" width="8" height="40" rx="1" />
@@ -80,9 +80,7 @@ export const BoardDrawing = () => (
       <rect x="32" y="79" width="35" height="7" rx="1" />
       <rect x="32" y="92" width="35" height="7" rx="1" />
       <circle cx="88" cy="88" r="6.5" />
-      <circle cx="27" cy="15" r="0.8" />
-      <circle cx="98" cy="15" r="0.8" />
-      <circle cx="27" cy="104" r="0.8" />
+      <path d="M26 15.5h0M99 15.5h0M26 104.5h0M99 104.5h0" />
     </g>
   </svg>
 );
