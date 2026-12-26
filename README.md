@@ -770,6 +770,17 @@ const picture = <Drawing name="blocks" />;
 <DriveRow drives={3} how="chain" />
 ```
 
+### DriveTile
+
+**A real drive with how it is:** a spinning disk (`hdd`) and an SSD drawn differently, the state as colour and a mark. `state` is `ok`, `warning`, `error`, `busy`, `off` or `unknown` (no tick: nobody has asked it), `free` draws it dashed. `DrivePicture` is the picture alone; four tiles fit in a row on a phone.
+
+```jsx
+<DriveTiles label="Drives of media">
+  <DriveTile kind="hdd" state="ok" name="SATA 1" lines={['7.3 TB', '34 °C']} says="Fine" />
+  <DriveTile kind="ssd" state="error" name="M.2 1" lines={['932 GB', { text: 'Read errors', tone: 'bad' }]} />
+</DriveTiles>
+```
+
 ### PathLine
 
 **The way from here to there,** with a state for each point: `ok`, `warning`, `error`, `off` (not on this way) or `unknown`, which is never green.

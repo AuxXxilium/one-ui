@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, PathLine, Empty, BoardView, shortCpu, shortGpu, shortNic,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, Empty, BoardView, shortCpu, shortGpu, shortNic,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -175,7 +175,8 @@ const StepsDemo = () => {
         {step === 2 && <textarea id="area" />}
         {step === 3 && <ReviewList onEdit={setStep} rows={[{ label: 'Name', value: name, step: 0 }, { label: 'Schutz', value: raid, step: 1 }]} />}
       </StepDialog>
-      <div id="path" style="width:320px"><PathLine label="Weg" points={[{ id: 'a', icon: 'server', label: 'Ignis', state: 'ok', says: 'Kabel da' }, { id: 'b', icon: 'wifi', label: 'Router', detail: '10.0.0.1', state: 'error', says: 'antwortet nicht' }, { id: 'c', icon: 'globe', label: 'Internet', state: 'unknown', says: 'nicht geprüft' }]} /></div>
+      <div id="path" style="width:320px"><div id="tiles" style={{ width: 318 }}><DriveTiles label="Platten">{['ok', 'error', 'unknown', 'warning'].map((x) => <DriveTile key={x} kind={x === 'ok' ? 'ssd' : 'hdd'} state={x} name={x} says={x} lines={['8 TB']} onClick={() => {}} />)}</DriveTiles></div>
+            <PathLine label="Weg" points={[{ id: 'a', icon: 'server', label: 'Ignis', state: 'ok', says: 'Kabel da' }, { id: 'b', icon: 'wifi', label: 'Router', detail: '10.0.0.1', state: 'error', says: 'antwortet nicht' }, { id: 'c', icon: 'globe', label: 'Internet', state: 'unknown', says: 'nicht geprüft' }]} /></div>
       <div id="empty"><Empty picture={<Drawing name="drive" />} title="Noch kein Volume" action={<Button>Anlegen</Button>}>Ein Satz.</Empty></div>
       <div id="draw">{DRAWINGS.map((d) => <Drawing key={d} name={d} />)}</div>
     </div>

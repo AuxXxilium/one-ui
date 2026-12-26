@@ -2,7 +2,7 @@ import { h, Fragment, render } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import {
   AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
-  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DriveLegend, PathLine,
+  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DriveLegend, DriveTile, DriveTiles, PathLine,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
   Chips, Ring, BoardView, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
@@ -534,6 +534,12 @@ const Components = () => {
         <Example title="Drawing and PathLine" subtitle="Small drawings that say what a choice does; the way from here to there" icon="image">
           <div className="space-y-4">
             <div className="flex flex-wrap gap-3">{['bridge', 'nat', 'isolated', 'bond', 'guarded', 'windows'].map((n) => <Drawing key={n} name={n} />)}</div>
+            <DriveTiles label="Drives">
+              <DriveTile kind="hdd" state="ok" name="SATA 1" lines={['7.3 TB', '34 °C']} says="Fine" />
+              <DriveTile kind="hdd" state="error" name="SATA 2" lines={['7.3 TB', { text: 'Read errors', tone: 'bad' }]} says="Read errors" />
+              <DriveTile kind="ssd" state="ok" name="M.2 1" lines={['932 GB', '41 °C']} says="Fine" />
+              <DriveTile kind="hdd" free name="SATA 3" lines={['7.3 TB']} says="Free" />
+            </DriveTiles>
             <PathLine label="Way to the internet" points={[
               { id: 'me', icon: 'server', label: 'This device', state: 'ok', says: 'Cable connected' },
               { id: 'router', icon: 'network', label: 'Router', state: 'ok', says: 'Answers' },

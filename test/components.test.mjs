@@ -204,6 +204,7 @@ try {
   await page.type('#name', 'x'); for (let i = 0; i < 4; i += 1) await key('Enter');
   ok(await page.evaluate(() => (window.LOG || []).join()) === 'finish', 'StepDialog: four times Enter creates what erases nothing');
   ok(await page.$$eval('#path [data-point]', (e) => e.map((x) => `${x.dataset.point}:${x.dataset.state}`).join()) === 'a:ok,b:error,c:unknown' && await page.$eval('#path', (e) => e.scrollWidth <= 320), 'PathLine: a state for each point');
+  ok(await page.$$eval('#tiles button', (l) => l.length === 4 && new Set(l.map((b) => b.getBoundingClientRect().top)).size === 1 && !/bg-green/.test(l[2].innerHTML)), 'DriveTile: four in a row on a phone, no tick for a drive nobody has asked');
   ok(await page.$$eval('#draw svg', (e) => e.every((x) => x.getAttribute('aria-hidden') === 'true' && [...x.querySelectorAll('*')].every((n) => { const b = n.getBBox(); return b.x >= -0.5 && b.y >= -0.5 && b.x + b.width <= 84.5 && b.y + b.height <= 52.5; }))), 'Drawing: none runs over its edge');
   await page.setViewport({ width: 375, height: 760 });
   await page.goto(url('view=steps')); await wait(100);
