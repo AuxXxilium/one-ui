@@ -58,7 +58,8 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 //   confirmDisabled   the button off, for a form still incomplete
 //   headerExtra controls of the dialog as a whole, before the close button
 //   headerBelow on a phone headerExtra takes a line of its own under the
-//               title, and the close button stays beside the title
+//               title, and the close button stays beside the title; the
+//               buttons below stay in sight however tall they are
 //   hideClose   no x, for a header that has a Cancel of its own
 //   iconSize    the glyphs' in the buttons below, in px (14)
 //   scrollBody  false for content that manages its own height
@@ -156,7 +157,7 @@ const Modal = ({
     </div>
   ) : (
     <div
-      className={`relative panel panel-dialog flex flex-col max-sm:h-dvh max-sm:rounded-none sm:rounded-2xl shadow-2xl ${SIZES[size] || SIZES.md} max-sm:max-w-none w-full`}
+      className={`relative panel panel-dialog flex flex-col max-sm:h-dvh max-sm:rounded-none sm:rounded-2xl shadow-2xl ${SIZES[size] || SIZES.md} max-sm:max-w-none w-full ${headerBelow ? 'sm:max-h-[calc(100dvh-1.5rem)]' : ''}`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* The same scale as a Card header, so a dialog does not arrive
@@ -182,7 +183,7 @@ const Modal = ({
           grows to fit and only the list scrolls, rather than one scrollbar
           beside another. As tall as the window allows. */}
       <div className={scrollBody
-        ? 'px-4 py-3 max-h-[calc(100dvh-8rem)] max-sm:max-h-none max-sm:flex-1 max-sm:min-h-0 overflow-y-auto has-[.overflow-y-auto]:max-h-none has-[.overflow-y-auto]:overflow-visible has-[.overflow-auto]:max-h-none has-[.overflow-auto]:overflow-visible'
+        ? `${headerBelow ? 'min-h-0 ' : ''}` + 'px-4 py-3 max-h-[calc(100dvh-8rem)] max-sm:max-h-none max-sm:flex-1 max-sm:min-h-0 overflow-y-auto has-[.overflow-y-auto]:max-h-none has-[.overflow-y-auto]:overflow-visible has-[.overflow-auto]:max-h-none has-[.overflow-auto]:overflow-visible'
         : 'px-4 py-3 max-sm:flex-1 max-sm:min-h-0 max-sm:overflow-y-auto'}
       >
         {children || (message && <p className="text-sm text-gray-700 dark:text-gray-300">{message}</p>)}
