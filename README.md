@@ -762,7 +762,7 @@ const picture = <Drawing name="blocks" />;
 
 ### Drawing and DriveRow
 
-**Small line drawings that say what a choice does,** in the accent and in light and dark. `DRAWINGS` lists the names. `DriveRow` draws drives with four blocks each, a row of blocks for each stripe, in the colours of the CapacityBar: `parity` blocks of protection in each row, `copies` for a mirror, and `how` for joined end to end (`chain`) or each on its own (`apart`). `DriveLegend` says once what the two colours are. `Empty` takes a drawing as `picture`, with a `title` and the first `action`.
+**Small line drawings that say what a choice does,** in the accent and in light and dark. `DRAWINGS` lists the names: file systems and networks, machines and folders, and for apps power, WiFi, sync directions, the way home from outside, passwords, web pages, cameras, television, schedules and the empty page of each kind of app. `DriveRow` draws drives with four blocks each, a row of blocks for each stripe, in the colours of the CapacityBar: `parity` blocks of protection in each row, `copies` for a mirror, and `how` for joined end to end (`chain`) or each on its own (`apart`). `DriveLegend` says once what the two colours are. `Empty` takes a drawing as `picture`, with a `title` and the first `action`.
 
 ```jsx
 <Drawing name="bridge" />

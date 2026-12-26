@@ -543,7 +543,7 @@ const Components = () => {
         </Example>
         <Example title="Drawing and PathLine" subtitle="Small drawings that say what a choice does; the way from here to there" icon="image">
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-3">{['bridge', 'nat', 'isolated', 'bond', 'guarded', 'windows'].map((n) => <Drawing key={n} name={n} />)}</div>
+            <div className="flex flex-wrap gap-3">{['bridge', 'nat', 'isolated', 'bond', 'guarded', 'windows', 'upscable', 'wifisend', 'bothways', 'tohome', 'cameramotion', 'television', 'photo', 'chat'].map((n) => <Drawing key={n} name={n} />)}</div>
             <DriveTiles label="Drives">
               <DriveTile kind="hdd" state="ok" name="SATA 1" lines={['7.3 TB', '34 °C']} says="Fine" />
               <DriveTile kind="hdd" state="error" name="SATA 2" lines={['7.3 TB', { text: 'Read errors', tone: 'bad' }]} says="Read errors" />

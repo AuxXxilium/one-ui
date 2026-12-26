@@ -44,6 +44,24 @@ const Shield = ({ x, y, s = 1, c = G }) => (
     <path d="M7.5 16l4 4 7.5-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
   </g>
 );
+// A small server, a file, a phone, waves of a radio, an arrow between two things.
+const Server = ({ x, y, c = A }) => (
+  <g><Box x={x} y={y} w={20} h={24} r={3} c={c} /><Line d={`M${x + 4} ${y + 8}h12M${x + 4} ${y + 16}h12`} c={c} /></g>
+);
+const Page = ({ x, y, w = 24, h: hh = 32, c = A, o = 0.2 }) => (
+  <g><path d={`M${x + 3} ${y}h${w - 10}l7 7v${hh - 10}a3 3 0 0 1-3 3h-${w - 6}a3 3 0 0 1-3-3v-${hh - 6}a3 3 0 0 1 3-3z`} fill="currentColor" fill-opacity={o} stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" className={c} /><Line d={`M${x + w - 7} ${y}v7h7`} c={c} w={1.6} /></g>
+);
+const Phone = ({ x, y, c = A, o = 0.2 }) => <g><Box x={x} y={y} w={16} h={28} r={3.5} c={c} o={o} /><Line d={`M${x + 6} ${y + 24}h4`} c={c} /></g>;
+const Waves = ({ x, y, c = A }) => <g><Line d={`M${x - 11} ${y - 7}a16 16 0 0 1 22 0M${x - 6} ${y - 2}a9 9 0 0 1 12 0`} c={c} /><circle cx={x} cy={y + 3} r="1.8" fill="currentColor" className={c} /></g>;
+const Right = ({ x, y, w = 16, c = A }) => <Line d={`M${x} ${y}h${w}M${x + w - 5} ${y - 4}l5 4-5 4`} w={2.2} c={c} />;
+const Left = ({ x, y, w = 16, c = A }) => <Line d={`M${x + w} ${y}h-${w}M${x + 5} ${y - 4}l-5 4 5 4`} w={2.2} c={c} />;
+const Battery = ({ x, y, c = A }) => (
+  <g><Box x={x} y={y} w={22} h={30} r={4} c={c} o={0.12} /><Line d={`M${x + 7} ${y - 3}h8`} c={c} w={2.4} /><path d={`M${x + 12.5} ${y + 6}l-6 10h4.5l-1.5 8 6-10h-4.5z`} fill="currentColor" className={G} /></g>
+);
+const Key = ({ x, y, c = A }) => <g><circle cx={x} cy={y} r="6.5" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" className={c} /><Line d={`M${x + 6.5} ${y}h19M${x + 19} ${y}v6M${x + 25} ${y}v5`} c={c} w={2.2} /></g>;
+const Camera = ({ x, y, c = A }) => <g><Box x={x} y={y} w={30} h={16} r={5} c={c} /><circle cx={x + 22} cy={y + 8} r="3.6" stroke="currentColor" stroke-width="1.6" className={c} /><Line d={`M${x + 12} ${y + 16}v7M${x + 4} ${y + 25}h16`} c={c} /></g>;
+const Clock = ({ x, y, r = 10, c = A }) => <g><circle cx={x} cy={y} r={r} fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.8" className={c} /><Line d={`M${x} ${y - r * 0.55}v${r * 0.55}l${r * 0.4} ${r * 0.25}`} c={c} /></g>;
+
 const four = (last) => [0, 1].map((i) => [0, 1].map((j) => <Box key={`${i}${j}`} x={10 + i * 18} y={9 + j * 18} w={15} h={15} c={i && j && last ? last : A} />));
 
 const PICTURES = {
@@ -87,6 +105,76 @@ const PICTURES = {
   // Empty pages and finished work.
   drive: () => <g><Box x={24} y={4} w={36} h={44} r={5} o={0.12} /><circle cx="42" cy="21" r="11" stroke="currentColor" stroke-width="1.6" className={A} /><circle cx="42" cy="21" r="2.5" fill="currentColor" className={A} /><Line d="M42 21l-8 14" /><circle cx="54" cy="42" r="1.6" fill="currentColor" className={A} /></g>,
   done: () => <Shield x={24} y={3} s={1.38} />,
+
+  // Apps. Power: a UPS on its cable, with a network card, shared by another
+  // device; a plug on its own.
+  upscable: () => <g><Battery x={10} y={12} /><Line d="M32 34h8q4 0 4-4v-6q0-4 4-4h6" w={2.2} /><Server x={55} y={13} /></g>,
+  upsnetwork: () => <g><Battery x={8} y={12} /><Line d="M30 27h5M49 27h6" /><Router x={32} y={23} c={M} /><Server x={56} y={14} /></g>,
+  upsshared: () => <g><Battery x={4} y={12} c={M} /><Line d="M26 27h5" c={M} /><Server x={32} y={15} c={M} /><Right x={54} y={27} w={7} /><Server x={63} y={15} /></g>,
+  plug: () => <g><path d="M30 20h24v7a12 12 0 0 1-24 0z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><Line d="M36 20V9M48 20V9M42 39v8" w={2.4} /></g>,
+  meter: () => <g><path d="M20 40a24 24 0 1 1 44 0" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" className={A} /><Line d="M42 31l10-11M42 11v4M26 18l2.5 2.5M22 32h4M58 32h4" /><circle cx="42" cy="31" r="3" fill="currentColor" className={A} /></g>,
+  // Reach: the nearest place, one picked on the map.
+  nearest: () => <g><Server x={8} y={14} /><Line d="M31 26h12" dash="1 5" w={2.2} /><path d="M58 42c-7-8-11-13-11-19a11 11 0 0 1 22 0c0 6-4 11-11 19z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><circle cx="58" cy="23" r="3.6" fill="currentColor" className={A} /></g>,
+  picklist: () => <g>{[8, 21, 34].map((y, i) => <g key={y}><Box x={16} y={y} w={52} h={10} r={3} o={i === 1 ? 0.35 : 0.08} c={i === 1 ? A : M} /><circle cx="23" cy={y + 5} r="2" fill="currentColor" className={i === 1 ? A : M} /></g>)}</g>,
+  globe: () => <Globe x={42} y={26} r={19} />,
+  // WiFi: sends one, joins one.
+  wifisend: () => <g><Waves x={42} y={17} /><Server x={32} y={25} /><Phone x={8} y={18} c={M} /><Phone x={60} y={18} c={M} /></g>,
+  wifijoin: () => <g><Router x={8} y={26} c={M} /><Waves x={18} y={13} c={M} /><Left x={34} y={26} w={14} /><Server x={54} y={14} /></g>,
+  // Two sides: both ways, only there, only here.
+  bothways: () => <g><Server x={8} y={14} /><Right x={34} y={20} /><Left x={34} y={32} /><Server x={56} y={14} c={M} /></g>,
+  sending: () => <g><Server x={8} y={14} /><Right x={34} y={26} /><Server x={56} y={14} c={M} /></g>,
+  receiving: () => <g><Server x={8} y={14} /><Left x={34} y={26} /><Phone x={58} y={12} c={M} /></g>,
+  // From outside: home only, all traffic through home, only this device; a
+  // tunnel, devices in one net.
+  tohome: () => <g><Phone x={6} y={12} c={M} /><Right x={26} y={26} w={14} /><path d="M46 25l15-13 15 13M50 23v18h22V23" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" className={A} /><Line d="M61 41v-9" /></g>,
+  throughhome: () => <g><Phone x={3} y={12} c={M} /><Right x={22} y={26} w={8} /><path d="M33 25l11-10 11 10M36 23v15h16V23" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" className={A} /><Right x={56} y={26} w={8} /><Globe x={74} y={26} r={7.5} /></g>,
+  todevice: () => <g><Phone x={12} y={12} c={M} /><Right x={34} y={26} /><Server x={56} y={14} /></g>,
+  tunnel: () => <g><Phone x={6} y={12} /><Box x={26} y={19} w={32} h={14} r={7} o={0.12} c={G} /><Line d="M30 26h24" dash="3 4" c={G} /><Server x={62} y={14} /></g>,
+  mesh: () => <g><Line d="M42 12L18 38M42 12l24 26M18 38h48" c={M} /><circle cx="42" cy="12" r="7" fill="currentColor" className={A} /><circle cx="18" cy="38" r="7" fill="currentColor" className={A} /><circle cx="66" cy="38" r="7" fill="currentColor" className={A} /></g>,
+  // Files found bad: locked away, only told.
+  quarantine: () => <g><Page x={30} y={9} c="text-red-500" /><Box x={20} y={4} w={44} h={44} r={5} o={0.04} c={M} /><Line d="M31 4v44M42 4v44M53 4v44" c={M} /></g>,
+  report: () => <g><Page x={16} y={9} c={M} /><path d="M50 33v-9a9 9 0 0 1 18 0v9l3 4H47z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><Line d="M57 41.5a2.5 2.5 0 0 0 4 0" /></g>,
+  // Passwords: kept, asked for, none.
+  key: () => <Key x={29} y={24} />,
+  askkey: () => <g><Box x={12} y={16} w={60} h={20} r={5} o={0.1} /><circle cx="23" cy="26" r="2.2" fill="currentColor" className={A} /><circle cx="32" cy="26" r="2.2" fill="currentColor" className={A} /><circle cx="41" cy="26" r="2.2" fill="currentColor" className={A} /><Line d="M50 21v10" /></g>,
+  unlocked: () => <g><Box x={24} y={24} w={36} h={23} r={5} /><Line d="M31 24v-8a10 10 0 0 1 19-4" w={2.2} /><circle cx="42" cy="35.5" r="3" fill="currentColor" className={A} /></g>,
+  // Pages: files of your own, one written in the browser, one passed on.
+  webpage: () => <g><Box x={12} y={6} w={60} h={40} r={4} o={0.08} /><Line d="M12 15h60M18 10.5h1M23 10.5h1" /><Box x={19} y={21} w={18} h={18} r={2} /><Line d="M43 23h22M43 30h22M43 37h14" /></g>,
+  writing: () => <g><Box x={12} y={6} w={60} h={40} r={4} o={0.08} /><Line d="M12 15h60M20 23h24M20 30h16" /><path d="M42 39l2-7 16-16 5 5-16 16z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /></g>,
+  passon: () => <g><Globe x={13} y={26} /><Right x={24} y={26} w={8} /><Box x={35} y={16} w={14} h={20} r={3} o={0.35} /><Right x={52} y={26} w={8} /><Box x={63} y={18} w={17} h={16} r={3} c={M} /></g>,
+  // Screens: a phone, a window for each app; with a shop, without.
+  phone: () => <g><Phone x={26} y={3} o={0.12} /><Phone x={26} y={3} /><Phone x={46} y={18} c={M} /></g>,
+  appwindows: () => <g><Box x={8} y={6} w={30} h={24} r={3} /><Line d="M8 12h30" /><Box x={44} y={12} w={30} h={24} r={3} /><Line d="M44 18h30" /><Box x={22} y={26} w={30} h={20} r={3} o={0.35} /><Line d="M22 32h30" /></g>,
+  fullscreen: () => <g><Box x={12} y={6} w={60} h={40} r={4} o={0.1} /><Line d="M20 20v-6h7M57 14h7v6M64 32v6h-7M27 38h-7v-6" w={2.2} /></g>,
+  shop: () => <g><path d="M24 17h36l3 28H21z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><Line d="M33 22v-7a9 9 0 0 1 18 0v7" /><path d="M38 28l10 5.5-10 5.5z" fill="currentColor" className={G} /></g>,
+  // Lamps: as the drive does, on, off.
+  lampsauto: () => <g><Box x={12} y={10} w={60} h={32} r={5} o={0.08} />{[24, 36, 48, 60].map((x, i) => <circle key={x} cx={x} cy="26" r="4" fill="currentColor" className={i === 1 ? A : i === 3 ? M : G} />)}</g>,
+  lampson: () => <g><Box x={12} y={10} w={60} h={32} r={5} o={0.08} />{[24, 36, 48, 60].map((x) => <circle key={x} cx={x} cy="26" r="4" fill="currentColor" className={G} />)}</g>,
+  lampsoff: () => <g><Box x={12} y={10} w={60} h={32} r={5} o={0.08} c={M} />{[24, 36, 48, 60].map((x) => <circle key={x} cx={x} cy="26" r="4" stroke="currentColor" stroke-width="1.6" className={M} />)}</g>,
+  // Cameras: one; when something moves; all the time; never.
+  camera: () => <Camera x={27} y={12} />,
+  cameramotion: () => <g><Camera x={8} y={12} /><circle cx="60" cy="14" r="4" fill="currentColor" className={G} /><Line d="M60 19v12M60 31l-5 9M60 31l6 8M52 25l8-3 7 4" c={G} w={2.2} /></g>,
+  cameraalways: () => <g><Camera x={8} y={12} /><Clock x={61} y={26} r={12} /></g>,
+  cameraoff: () => <g><Camera x={27} y={12} c={M} /><Line d="M22 44L62 8" c="text-red-500" w={2.2} /></g>,
+  // Television: channels from the internet, a list, an aerial.
+  television: () => <g><Box x={14} y={8} w={56} h={33} r={4} o={0.12} /><path d="M37 17.5l12 7-12 7z" fill="currentColor" className={A} /><Line d="M31 46h22" w={2.2} /></g>,
+  playlist: () => <g><Page x={26} y={6} w={32} h={40} o={0.1} /><Line d="M39 20h13M39 28h13M39 36h9" /><path d="M31 17.5l4 2.5-4 2.5zM31 25.5l4 2.5-4 2.5zM31 33.5l4 2.5-4 2.5z" fill="currentColor" className={A} /></g>,
+  aerial: () => <g><Waves x={42} y={14} /><Line d="M42 19v26M32 45l10-22 10 22M36 36h12" w={2} /></g>,
+  // When: each night, each hour, each week, by hand.
+  nightly: () => <g><path d="M50 36a18 18 0 1 1-10-29 15 15 0 0 0 10 29z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><Line d="M60 10v6M57 13h6M66 24v4M64 26h4" /></g>,
+  hourly: () => <Clock x={42} y={26} r={19} />,
+  weekly: () => <g><Box x={16} y={9} w={52} h={37} r={5} o={0.1} /><Line d="M16 19h52M28 5v8M56 5v8" />{[0, 1, 2, 3].map((i) => <circle key={i} cx={26 + i * 11} cy="27" r="2" fill="currentColor" className={M} />)}<circle cx="59" cy="37" r="4" fill="currentColor" className={A} /></g>,
+  byhand: () => <g><circle cx="42" cy="26" r="19" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="1.8" className={A} /><path d="M36 17l15 9-15 9z" fill="currentColor" className={A} /></g>,
+  // Empty pages of the apps people live in.
+  photo: () => <g><Box x={22} y={5} w={48} h={34} r={4} o={0.08} c={M} /><Box x={14} y={12} w={48} h={34} r={4} /><circle cx="25" cy="22" r="3.5" fill="currentColor" className={A} /><Line d="M16 41l13-12 9 8 9-10 13 13" /></g>,
+  music: () => <g><Line d="M33 38V12l24-6v26" w={2.2} /><Line d="M33 19l24-6" /><circle cx="27" cy="38" r="6" fill="currentColor" className={A} /><circle cx="51" cy="32" r="6" fill="currentColor" className={A} /></g>,
+  chat: () => <g><path d="M14 8h34a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H27l-8 7v-7h-5a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><path d="M58 20h11a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5h-3v6l-7-6H45a5 5 0 0 1-5-4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" className={M} /><Line d="M19 17h24M19 23h15" /></g>,
+  gamepad: () => <g><path d="M27 14h30c10 0 15 8 15 18 0 8-8 9-12 3l-3-4H27l-3 4c-4 6-12 5-12-3 0-10 5-18 15-18z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><Line d="M28 18v9M23.5 22.5h9" w={2.2} /><circle cx="54" cy="20" r="2.2" fill="currentColor" className={A} /><circle cx="60" cy="25" r="2.2" fill="currentColor" className={A} /></g>,
+  document: () => <g><Page x={38} y={6} w={28} h={36} c={M} o={0.08} /><Page x={20} y={10} w={28} h={36} /><Line d="M26 25h16M26 32h16M26 39h9" /></g>,
+  download: () => <g><Line d="M42 5v24M32 20l10 10 10-10" w={2.4} /><path d="M18 32v7a6 6 0 0 0 6 6h36a6 6 0 0 0 6-6v-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="currentColor" fill-opacity=".12" className={A} /></g>,
+  person: () => <g><circle cx="42" cy="16" r="9" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" className={A} /><path d="M24 46c0-10 8-16 18-16s18 6 18 16z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /></g>,
+  graphics: () => <g><Box x={14} y={12} w={58} h={26} r={4} o={0.12} /><Line d="M10 7v38M22 38v5M29 38v5M36 38v5" /><circle cx="33" cy="25" r="8" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity=".2" className={A} /><circle cx="56" cy="25" r="8" stroke="currentColor" stroke-width="1.8" fill="currentColor" fill-opacity=".2" className={A} /></g>,
+  branches: () => <g><Line d="M26 14v24M26 32c0-8 30-4 30-14" w={2} /><circle cx="26" cy="10" r="5" fill="currentColor" className={A} /><circle cx="26" cy="42" r="5" fill="currentColor" className={A} /><circle cx="56" cy="13" r="5" fill="currentColor" className={G} /></g>,
 };
 
 export const DRAWINGS = Object.keys(PICTURES);
