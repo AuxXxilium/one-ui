@@ -2,11 +2,11 @@ import { h } from 'preact';
 
 // A drive or a network adapter by what it is ("Samsung SSD 990 PRO 2TB"), not
 // by the system's name for it (nvme0n1), which is in the tooltip (the owner,
-// 2026-12-26). Two of the same kind each carry the system's name in small.
+// 2026-12-26), also with two of the same kind.
 //
 //   const nameOf = deviceNames(drives.map((d) => ({ dev: d.name, name: d.model })));
 //   <DeviceName of={nameOf('nvme0n1')} />
-//   nameOf('nvme0n1').text      the same in one string, for a chart's legend
+//   nameOf('nvme0n1').text      in one string, two of a kind told apart: for a chart's legend
 
 const tidy = (s) => {
   const x = String(s || '').replace(/\((R|TM|C)\)/gi, '').replace(/\s+/g, ' ').trim();
@@ -40,8 +40,8 @@ const DeviceName = ({ of, title, plain = false, wrap = false, className = '' }) 
   <span className={`oui-device group/dev inline-flex items-baseline gap-1.5 min-w-0 max-w-full rounded-sm ${wrap ? 'flex-wrap' : ''} ${className}`}
     title={title || [of.name, of.name !== of.dev && of.dev].filter(Boolean).join(' · ')} tabIndex={plain || !of.known ? undefined : 0}>
     <span className={wrap ? 'min-w-0 wrap-anywhere' : 'truncate'}>{of.name}</span>
-    {of.known && (of.twin || !plain) && (
-      <span className={`shrink-0 font-mono font-normal text-[11px] text-gray-500 dark:text-gray-400 ${of.twin ? '' : 'hidden group-focus/dev:inline'}`}>{of.short}</span>
+    {of.known && !plain && (
+      <span className="shrink-0 font-mono font-normal text-[11px] text-gray-500 dark:text-gray-400 hidden group-focus/dev:inline">{of.short}</span>
     )}
   </span>
 );

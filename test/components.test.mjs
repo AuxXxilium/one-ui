@@ -143,9 +143,9 @@ try {
 
   // Devices by name
   const names = () => page.$$eval('#names p', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()).join());
-  ok(await names() === 'Fast SSD,Fast SSD,Big HDD sda,Big HDD sdb,vda', 'DeviceName: the product, two of a kind told apart, the system\'s name where there is no other');
+  ok(await names() === 'Fast SSD,Fast SSD,Big HDD,Big HDD,vda', 'DeviceName: the product alone, also with two of a kind, the system\'s name where there is no other');
   await page.focus('#names p:first-child .oui-device');
-  ok(await names() === 'Fast SSD nvme0,Fast SSD,Big HDD sda,Big HDD sdb,vda' && await page.$eval('#names .oui-device', (e) => e.title) === 'Fast SSD · nvme0n1', 'DeviceName: focused, it shows the system\'s name');
+  ok(await names() === 'Fast SSD nvme0,Fast SSD,Big HDD,Big HDD,vda' && await page.$eval('#names .oui-device', (e) => e.title) === 'Fast SSD · nvme0n1', 'DeviceName: focused, it shows the system\'s name');
 
   // A fact's pill
   const fact = await page.$$eval('#fact > div > *', (all) => all.map((e) => {
