@@ -140,7 +140,7 @@ try {
   ok(await way('#path') === 'net:unknown -gray router:ok -red me:error', `PathLine large: ${await way('#path')}`);
   ok(await count('#path li button') === 1 && await page.$eval('#path [data-line=error]', (e) => e.innerText.trim()) === '2.5 Gb/s', 'PathLine large: a point can be a button, the note is under its line');
   ok(await way('#pathsmall') === 'a:ok -amber b:warning', 'PathLine: the small one as before');
-  ok(await page.$$eval('#drives > span', (e) => e.map((x) => x.querySelectorAll(':scope > span').length).join()) === '1,0,1,0', 'DrivePic: a mark only with a state, none on a free drive');
+  ok(await page.$$eval('#drives > span', (e) => e.map((x) => x.querySelectorAll(':scope > span').length).join()) === '1,0,1,0', 'DrivePicture: a mark only with a state, none on a free drive');
   // Tiles in full rows: how many in each, and whether every row ends at the edge.
   const rows = (id) => page.$eval(`${id} > div`, (e) => { const by = {}; [...e.children].forEach((c) => { const r = c.getBoundingClientRect(); (by[Math.round(r.top)] = by[Math.round(r.top)] || []).push(r.right); }); const end = e.getBoundingClientRect().right; return Object.values(by).map((r) => r.length + (Math.abs(end - Math.max(...r)) < 1.5 ? '' : '!')).join(); });
   ok(await rows('#rows5') === '3,2' && await rows('#rows9') === '3,3,3' && await rows('#rows3') === '1,1,1' && await rows('#rows7') === '1,2,2,2' && await rows('#rows1') === '1', 'TileRows: every row is full, none with one tile under a longer one');

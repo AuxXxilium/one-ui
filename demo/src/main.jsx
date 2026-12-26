@@ -4,7 +4,7 @@ import {
   AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
-  Chips, Ring, BoardView, PathLine, DrivePic, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
+  Chips, Ring, BoardView, PathLine, DrivePicture, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
   RestartScreen, useWallpaper, useLayout, SideTabs,
   inputClass, labelClass, hintClass, useTheme, storeValue,
 } from '../../src/index';
@@ -464,8 +464,8 @@ const Components = () => {
             { id: 'me', icon: 'chip', label: 'This device', detail: '192.168.1.20', state: 'ok', self: true, note: '2.5 Gb/s' },
           ]} />
         </Example>
-        <Example title="DrivePic" subtitle="A drive with its state; no mark where nobody has looked" icon="hardDrive">
-          <div className="flex flex-wrap items-end gap-6"><DrivePic kind="hdd" state="ok" /><DrivePic kind="ssd" state="warning" /><DrivePic kind="hdd" state="error" /><DrivePic kind="ssd" /><DrivePic kind="hdd" as="free" /></div>
+        <Example title="DrivePicture" subtitle="A drive with its state; no mark where nobody has looked" icon="hardDrive">
+          <div className="flex flex-wrap items-end gap-6"><DrivePicture kind="hdd" state="ok" /><DrivePicture kind="ssd" state="warning" /><DrivePicture kind="hdd" state="error" /><DrivePicture kind="ssd" /><DrivePicture kind="hdd" free /></div>
         </Example>
         <Example title="Ring" subtitle="A share of a whole, as a dial" icon="gauge">
           <div className="flex flex-wrap items-start gap-6">

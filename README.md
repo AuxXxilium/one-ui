@@ -932,13 +932,15 @@ With `large` the drawing and the names are bigger where the box has the room (62
 
 With `large` the points are big tiles, for a card that is about the way: `self` marks this device in the accent, `note` stands under the line to a point ("2.5 Gb/s"), `line` is that line's own state where it differs from the point's, and `onClick` makes a point a button.
 
-### DrivePic
+### DriveTile
 
-**One drive, drawn upright:** a disk with its platter or an SSD with its chips, and its state as a mark. Without a `state` there is no mark: nobody has looked.
+**A real drive with how it is:** a spinning disk (`hdd`) and an SSD drawn differently, the state as colour and a mark. `state` is `ok`, `warning`, `error`, `busy`, `off` or `unknown` (no tick: nobody has asked it), `free` draws it dashed. `DrivePicture` is the picture alone; four tiles fit in a row on a phone.
 
 ```jsx
-<DrivePic kind="hdd" state="ok" />
-<DrivePic kind="ssd" as="free" width={28} />
+<DriveTiles label="Drives of media">
+  <DriveTile kind="hdd" state="ok" name="SATA 1" lines={['7.3 TB', '34 °C']} says="Fine" />
+  <DriveTile kind="ssd" state="error" name="M.2 1" lines={['932 GB', { text: 'Read errors', tone: 'bad' }]} />
+</DriveTiles>
 ```
 
 ### DeviceName
