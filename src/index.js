@@ -33,6 +33,7 @@ export { default as Timeline } from './components/Timeline';
 export { default as Facts } from './components/Facts';
 export { default as Spark } from './components/Spark';
 export { default as Fan, FanPicture } from './components/Fan';
+export { default as Figures } from './components/Figures';
 export { default as CoreBars } from './components/CoreBars';
 export { default as AppTile, AppGrid } from './components/AppTile';
 export { default as Ring, ringTone } from './components/Ring';

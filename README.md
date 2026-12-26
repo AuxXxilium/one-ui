@@ -1026,7 +1026,11 @@ The last readings as small filled lines without axes, the figures beside it. Eac
 
 ### CoreBars
 
-**The threads of a CPU as upright bars,** filled by their load; one that is off is an empty dashed frame. `kind` groups them in rows ("P-cores", "E-cores"), `onClick` makes each a button.
+**The threads of a CPU as upright bars,** filled by their load; one that is off is an empty dashed frame. They always fill the width. `kind` groups them ("P-cores", "E-cores"): the groups stand beside each other in one row, each with the same share, as long as no bar gets narrower than 12 px; else under each other, each over the whole width. Many bars take more rows. `tone` colours bars that are not a load (core temperatures), `onClick` makes each a button. With `value` each bar has its figure under it (`short`: the same for a narrow bar), with `sub` a second one, and is at least 20 px wide.
+
+### Figures
+
+**The readings of a card as a row:** a big value with its word under it, sharing the whole width. `items`: `{ label, value, sub, title, tone }`; one without a value is left out.
 
 ### AppTile
 

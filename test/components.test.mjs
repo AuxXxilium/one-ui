@@ -149,6 +149,21 @@ try {
   ok(await page.$eval('#spark', (e) => e.querySelectorAll('g').length === 1), 'Spark: a line needs two readings');
   ok(await page.$$eval('#fans svg', (l) => l.map((e) => e.dataset.turning).join()) === 'yes,no,no', 'FanPicture: turns only with revolutions');
   ok(await page.$eval('#cores', (e) => e.scrollWidth <= e.clientWidth && e.querySelectorAll('[data-core]').length === 41 && /off/.test(e.querySelector('[data-core="40"]').title)), 'CoreBars: every thread, in rows that fit');
+  // What each case comes to: beside each other or not, rows, and that the bars
+  // fill their share to its right edge, all equally tall and none a sliver.
+  const cores = await page.$$eval('[data-cores]', (l) => Object.fromEntries(l.map((e) => {
+    const all = [...e.querySelectorAll('[data-core]')].map((b) => b.getBoundingClientRect());
+    const kinds = [...e.querySelectorAll('[data-kind]')].map((k) => [k.getBoundingClientRect(), [...k.querySelectorAll('[data-core]')].map((b) => b.getBoundingClientRect())]);
+    const filled = kinds.every(([k, bars]) => Math.abs(Math.max(...bars.map((b) => b.right)) - k.right) < 1);
+    const even = new Set(kinds.map(([k]) => Math.round(k.width))).size === 1 && new Set(all.map((b) => Math.round(b.height))).size === 1;
+    const inside = Math.max(...all.map((b) => b.right)) <= e.getBoundingClientRect().right + 0.5;
+    return [e.dataset.cores, [e.querySelector('.oui-cores').dataset.beside, ...kinds.map(([, bars]) => new Set(bars.map((b) => Math.round(b.top))).size), filled && even && inside && Math.min(...all.map((b) => b.width)) >= 11.9 ? 'fills' : 'GAPS'].join(' ')];
+  })));
+  const want = { '804-12-4': 'true 1 1', '326-12-4': 'false 1 1', '804-16-16': 'true 1 1', '326-16-16': 'false 1 1', '804-4': 'false 1', '326-4': 'false 1', '804-64': 'false 2', '326-64': 'false 4', '804-128': 'false 4', '326-128': 'false 8', '804-12-8-2': 'true 1 1 1', '326-12-8-2': 'false 1 1 1' };
+  ok(Object.keys(want).every((k) => cores[k] === `${want[k]} fills`), `CoreBars: kinds beside each other where they fit, no empty space: ${JSON.stringify(cores)}`);
+  const figs = await page.$$eval('[data-figures]', (l) => l.map((e) => `${e.dataset.figures} ${e.querySelector('.oui-cores').dataset.beside} ${[...e.querySelectorAll('.oui-core-figure')].every((x) => x.scrollWidth <= x.clientWidth)}`).join());
+  ok(figs === '804-12-4 true true,326-12-4 false true,804-16-16 true true,326-64 false true,804-128 false true', `CoreBars: a figure under each bar, none cut off: ${figs}`);
+  ok(await page.$eval('#figures', (e) => e.querySelectorAll('dt').length === 2 && Math.abs(e.querySelector('dl').lastElementChild.getBoundingClientRect().right - e.getBoundingClientRect().right) < 1), 'Figures: share the width, one without a value is left out');
   ok(await page.$eval('#statephone section', (e) => e.scrollWidth <= e.clientWidth && [...e.querySelectorAll('[data-ring]')].every((r) => r.getBoundingClientRect().right <= e.getBoundingClientRect().right)), 'StateCard: four rings fit on a phone');
   ok(await count('#time li') === 2 && await count('#time li button') === 1 && await page.$eval('#time', (e) => e.innerText.includes('Nothing new')), 'Timeline: an empty entry is skipped, an empty list says so');
   ok(await count('#apps button') === 1 && await page.$$eval('#apps [data-state] .absolute', (e) => e.length) === 2, 'AppTile: a mark only where the state is known');

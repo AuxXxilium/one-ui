@@ -15,6 +15,7 @@ import { Icon } from '../icons';
 //   actions   the buttons
 //   rings     [{ key, label, pct, value, tone, title, onClick }]; pct null: no
 //             reading. A ring with onClick is a button
+//   children  under all of it, over the whole width: more readings (Figures)
 const LOOK = {
   ok: ['shieldCheck', 'bg-green-600/15 text-green-600 dark:text-green-400', ''],
   warning: ['warning', 'bg-amber-500/15 text-amber-600 dark:text-amber-400', 'warn'],
@@ -24,7 +25,7 @@ const LOOK = {
   quiet: ['shield', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', ''],
 };
 
-const StateCard = ({ state, title, finding, note, icon, actions, rings, label, className = '' }) => {
+const StateCard = ({ state, title, finding, note, icon, actions, rings, label, children, className = '' }) => {
   const [glyph, tile, own] = LOOK[state] || LOOK.quiet;
   const edge = own || (finding ? (finding.tone === 'error' ? 'error' : 'warn') : '');
   return (
@@ -55,6 +56,7 @@ const StateCard = ({ state, title, finding, note, icon, actions, rings, label, c
             })}
           </div>
         )}
+        {children && <div className="w-full">{children}</div>}
       </div>
     </section>
   );
