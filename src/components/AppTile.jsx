@@ -29,16 +29,17 @@ const AppTile = ({ image, icon = 'package', hue, label, state, note, noteTone, s
         </span>
         {mark && <span aria-hidden="true" className={`absolute -bottom-0.5 -right-0.5 w-[18px] h-[18px] rounded-full grid place-items-center text-white ${mark[0]}`}>{mark[1] && <Icon icon={mark[1]} size={11} />}</span>}
       </span>
-      <span className={`w-full text-xs font-medium leading-tight line-clamp-2 wrap-break-word ${off ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-white'}`}>{label}</span>
+      <span className={`w-full text-xs font-medium leading-tight line-clamp-3 wrap-break-word ${off ? 'text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-white'}`}>{label}</span>
       {note && <span className={`-mt-1 text-[11px] leading-tight ${NOTE[noteTone] || 'text-gray-500 dark:text-gray-400'}`}>{note}</span>}
       {says && <span className="sr-only">{says}</span>}
     </Tag>
   );
 };
 
-// As many beside each other as the box has room for.
+// As many beside each other as the box (an @container) has room for: four on
+// a phone.
 export const AppGrid = ({ children, label, className = '' }) => (
-  <div role="group" aria-label={label} className={`grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2 ${className}`}>{children}</div>
+  <div role="group" aria-label={label} className={`grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] @md:grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 ${className}`}>{children}</div>
 );
 
 export default AppTile;
