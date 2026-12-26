@@ -122,7 +122,7 @@ export const FactTile = ({ icon, badge, caption, value, title, mono, dim, wrap, 
       <span className={`min-w-0 ${line ? 'flex-1 self-start' : ''}`}>
         {line ? (
           <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            <span className="oui-fact-cap grow min-w-0 text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums" style={{ flexBasis: `min(${String(caption).length + 1}ch, 4rem)` }}>{caption}</span>
+            <span className="oui-fact-cap grow min-w-0 text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums" style={{ flexBasis: `min(${String(caption).length + 1}ch, 2.5rem)` }}>{caption}</span>
             {more}
           </span>
         ) : !pills && <span className="block text-xs text-gray-500 dark:text-gray-400 truncate tabular-nums">{caption}</span>}
