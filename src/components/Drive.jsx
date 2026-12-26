@@ -45,7 +45,7 @@ export const DriveTile = ({ kind, state, free, name, lines = [], says, title, se
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag {...(onClick ? { type: 'button', onClick, 'aria-expanded': selected } : {})} onContextMenu={onContextMenu} title={title || says}
-      className={`w-[4.875rem] sm:w-[5.75rem] shrink-0 rounded-xl px-1 py-2 flex flex-col items-center text-center ${selected ? 'bg-blue-50 dark:bg-white/10' : ''} ${
+      className={`grow basis-[4.75rem] max-w-[5.75rem] min-w-0 rounded-xl px-1 py-2 flex flex-col items-center text-center ${selected ? 'bg-blue-50 dark:bg-white/10' : ''} ${
         onClick ? 'cursor-pointer hover:bg-gray-100 dark:hover:bg-white/5 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500' : ''} ${className}`}>
       <DrivePicture kind={kind} state={state} free={free} />
       <span className="mt-1.5 text-xs leading-tight font-semibold text-gray-900 dark:text-white w-full line-clamp-2 wrap-anywhere">{name}</span>
