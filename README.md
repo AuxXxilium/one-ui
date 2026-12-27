@@ -492,6 +492,8 @@ Values are shown in a typewriter font, which suits codes and numbers. Use `mono=
 | `gap={false}` | No gap of its own, when the children bring theirs. |
 | `disabled` | Greys the button out. |
 
+**No empty icon boxes.** A name nothing draws leaves an empty box, without any error. `node node_modules/one-ui/bin/check-icons.mjs src` goes through an app's files and lists every icon that is not there; put it in front of the app's build.
+
 **Icon alone by rule, not one by one.** Inside `<IconOnly.Provider value={(glyph, name) => …}>` a button whose icon says it all shows only the icon; its name becomes the tooltip. `isPlainAction(glyph, name, tr)` is a ready rule: Refresh with the arrows, Delete with the bin, any Add with the plus, and never a check mark or an arrow on a longer name. `tr` turns the English names into the app's language.
 
 ```jsx

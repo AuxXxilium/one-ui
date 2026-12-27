@@ -162,6 +162,7 @@ export const ICONS = {
   git: <Fragment><circle cx="6" cy="6" r="2.5" /><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="8" r="2.5" /><path d="M6 8.5v7" /><path d="M18 10.5c0 4-4 4-9.6 6.3" /></Fragment>,
   radio: <Fragment><circle cx="12" cy="12" r="2" /><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4" /><path d="M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2" /></Fragment>,
   remoteDesktop: <Fragment><rect x="2" y="4" width="20" height="13" rx="2" /><path d="M8 21h8M12 17v4" /><path d="M8 10.5h7M12.5 8l2.5 2.5-2.5 2.5" /></Fragment>,
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />,
   folderShare: <Fragment><path d="M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z" /><path d="M12 15v3" /><circle cx="12" cy="20" r="2" /><path d="M3 20h7M14 20h7" /></Fragment>,
   sync: <Fragment><path d="M20 12a8 8 0 0 0-14.3-4.9L4 9" /><path d="M4 4v5h5" /><path d="M4 12a8 8 0 0 0 14.3 4.9L20 15" /><path d="M20 20v-5h-5" /></Fragment>,
   tv: <Fragment><rect x="2" y="7" width="20" height="13" rx="2" /><path d="M17 2l-5 5-5-5" /></Fragment>,
