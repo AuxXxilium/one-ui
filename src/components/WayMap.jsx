@@ -10,7 +10,8 @@ import { Icon } from '../icons';
 //               size, title, onClick, extra }], ...]
 //            state  ok, warning, error: a mark at the point; off: dimmed
 //            self   this app, in the accent; hue "#rrggbb" its own colour
-//            extra  what stands at the right of a point in the last column
+//            extra  what stands at the right of a point in the last column;
+//            below  true: on a narrow map it stands under the words instead
 //   links    [{ from, to, state, title }]; state ok, warning, error, busy (in the
 //            accent), off (grey and dashed: nothing goes there now), unknown
 //            (grey)
@@ -37,16 +38,16 @@ const Point = ({ p, last, alone }) => {
   const Tag = p.onClick ? 'button' : 'div';
   const under = !last && alone;
   return (
-    <div data-point={p.id} data-state={p.state} className={`min-w-0 flex items-center gap-3 ${last ? '' : 'justify-center'}`}>
+    <div data-point={p.id} data-state={p.state} className={`min-w-0 flex items-center ${last && p.below ? 'flex-wrap gap-x-3 gap-y-1 py-2 @md:flex-nowrap @md:py-0' : 'gap-3'} ${last ? '' : 'justify-center'}`}>
       <Tag type={p.onClick ? 'button' : undefined} onClick={p.onClick} title={p.title}
-        className={`min-w-0 max-w-full flex items-center rounded-xl ${last ? 'gap-2.5 text-left flex-1' : under ? 'flex-col text-center' : 'flex-col text-center @md:flex-row @md:text-left @md:gap-2.5'} ${p.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
+        className={`min-w-0 max-w-full flex items-center rounded-xl ${last ? `gap-2.5 text-left ${p.below ? 'basis-full @md:basis-0 @md:flex-1' : 'flex-1'}` : under ? 'flex-col text-center' : 'flex-col text-center @md:flex-row @md:text-left @md:gap-2.5'} ${p.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
         <Glyph p={p} size={p.size || (under ? 52 : 42)} />
         <span data-words className={`min-w-0 max-w-full ${last ? '' : under ? 'mt-1.5' : 'mt-1 @md:mt-0'}`}>
           <span className={`block font-semibold leading-tight text-gray-900 dark:text-white break-words hyphens-auto ${last ? 'text-sm line-clamp-2' : under ? 'text-xs' : 'text-xs @md:text-sm'}`}>{p.label}</span>
           {p.detail && <span className={`block mt-0.5 leading-tight wrap-anywhere tabular-nums ${last ? 'text-xs' : 'text-[11px] @md:text-xs'} ${TEXT[p.detailTone] || 'text-gray-500 dark:text-gray-400'}`}>{p.detail}</span>}
         </span>
       </Tag>
-      {p.extra}
+      {p.below ? <div className="pl-[52px] @md:pl-0 @md:shrink-0">{p.extra}</div> : p.extra}
     </div>
   );
 };
