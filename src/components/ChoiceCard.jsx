@@ -134,7 +134,7 @@ const ChoiceCard = ({ value, title, term, text, picture, facts = [], badge, pros
               line): beside it. */}
           <div className="flex items-center gap-3 @max-[17rem]/card:block">
             {picture && <div className="shrink-0 -ml-1">{picture}</div>}
-            <div className="min-w-0 flex-1 @max-[17rem]/card:mt-2">
+            <div className={`min-w-0 flex-1 ${picture ? '@max-[17rem]/card:mt-2' : ''}`}>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span id={`${id}-n`} className="text-sm font-semibold text-gray-900 dark:text-white">{title}{term && <span className="font-normal text-xs text-gray-500 dark:text-gray-400"> ({term})</span>}</span>{pill}
               </div>
