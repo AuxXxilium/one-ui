@@ -21,6 +21,11 @@ import { Icon } from '../icons';
 // each other. In the columns before it the words stand under the picture, from
 // 28 rem on (an @container around it) beside it, unless the column has one
 // point only. What the lines say is said in words by each point's detail.
+//
+// From 28 rem on a map whose last column has no extra stands in the middle of
+// its card: with three columns the one in the middle is exactly there, the two
+// beside it equally wide. The pictures of a column are on one line. With an
+// extra the last column takes what is left, up to the right edge.
 const LINE = { ok: 'text-green-600', warning: 'text-amber-500', error: 'text-red-500', busy: 'text-blue-500', off: 'text-gray-400 dark:text-gray-500', unknown: 'text-gray-400 dark:text-gray-500' };
 const TEXT = { ok: 'text-green-700 dark:text-green-400', warning: 'text-amber-700 dark:text-amber-400', error: 'text-red-600 dark:text-red-400' };
 const MARK = { ok: ['bg-green-600', 'check'], warning: ['bg-amber-500', 'warning'], error: ['bg-red-500', 'close'] };
@@ -34,11 +39,11 @@ const Glyph = ({ p, size }) => (
   </span>
 );
 
-const Point = ({ p, last, alone }) => {
+const Point = ({ p, first, last, alone, mid }) => {
   const Tag = p.onClick ? 'button' : 'div';
   const under = !last && alone;
   return (
-    <div data-point={p.id} data-state={p.state} className={`min-w-0 flex items-center ${last && p.below ? 'flex-wrap gap-x-3 gap-y-1 py-2 @md:flex-nowrap @md:py-0' : 'gap-3'} ${last ? '' : 'justify-center'}`}>
+    <div data-point={p.id} data-state={p.state} className={`min-w-0 flex items-center ${last && p.below ? 'flex-wrap gap-x-3 gap-y-1 py-2 @md:flex-nowrap @md:py-0' : 'gap-3'} ${last ? '' : `justify-center ${!alone || (first && mid) ? '@md:justify-start' : ''}`}`}>
       <Tag type={p.onClick ? 'button' : undefined} onClick={p.onClick} title={p.title}
         className={`min-w-0 max-w-full flex items-center rounded-xl ${last ? `gap-2.5 text-left ${p.below ? 'basis-full @md:basis-0 @md:flex-1' : 'flex-1'}` : under ? 'flex-col text-center' : 'flex-col text-center @md:flex-row @md:text-left @md:gap-2.5'} ${p.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
         <Glyph p={p} size={p.size || (under ? 52 : 42)} />
@@ -87,21 +92,28 @@ const useWires = (box, links, key) => {
   return paths;
 };
 
+// The columns of a map in the middle: both sides the same width, lines between.
+const MIDDLE = {
+  2: '@md:grid @md:w-fit @md:max-w-full @md:mx-auto @md:grid-cols-[auto_clamp(1rem,22cqi_-_4.5rem,8rem)_minmax(0,1fr)]',
+  3: '@md:grid @md:w-fit @md:max-w-full @md:mx-auto @md:grid-cols-[minmax(0,1fr)_clamp(1rem,22cqi_-_4.5rem,8rem)_auto_clamp(1rem,22cqi_-_4.5rem,8rem)_minmax(0,1fr)]',
+};
+
 const WayMap = ({ columns, links = [], label, row = 62, wide = false, className = '' }) => {
   const cols = (columns || []).filter((c) => c && c.length);
   const out = [];
+  const mid = cols.length > 1 && !cols[cols.length - 1].some((p) => p.extra) ? MIDDLE[cols.length] : undefined;
   const box = useRef(null);
   const paths = useWires(box, links, JSON.stringify([cols.map((c) => c.map((p) => [p.id, p.label, p.detail, p.size, !!p.extra])), links.map((l) => [l.from, l.to, l.state])]));
   cols.forEach((c, i) => {
     const last = i === cols.length - 1;
     if (i) out.push(<div key={`w${i}`} aria-hidden="true" className="flex-1 min-w-4 max-w-5 @md:max-w-48" />);
     out.push(
-      <div key={`c${i}`} className={`grid min-w-0 ${last ? (wide ? 'flex-[7_1_0]' : 'flex-[3_1_0]') : c.length === 1 ? 'w-16 @md:w-24 shrink-0' : 'w-16 @md:w-auto @md:max-w-52 shrink-0'}`} style={{ gridAutoRows: `minmax(${row}px, 1fr)`, alignItems: 'center' }}>
-        {c.map((p) => <Point key={p.id} p={p} last={last} alone={c.length === 1} />)}
+      <div key={`c${i}`} className={`grid min-w-0 ${last ? (wide ? 'flex-[7_1_0]' : 'flex-[3_1_0]') : c.length === 1 ? `w-16 shrink-0 ${mid && !i ? '@md:w-auto' : '@md:w-24'}` : 'w-16 @md:w-auto @md:max-w-52 shrink-0'}`} style={{ gridAutoRows: `minmax(${row}px, 1fr)`, alignItems: 'center' }}>
+        {c.map((p) => <Point key={p.id} p={p} first={!i} last={last} alone={c.length === 1} mid={!!mid} />)}
       </div>,
     );
   });
-  return <div role="group" aria-label={label} ref={box} className={`relative flex items-stretch gap-1 @md:gap-1.5 w-full min-w-0 ${className}`}>
+  return <div role="group" aria-label={label} ref={box} className={`relative flex items-stretch gap-1 @md:gap-1.5 w-full min-w-0 ${mid || ''} ${className}`}>
     <svg aria-hidden="true" fill="none" className="absolute inset-0 w-full h-full overflow-visible pointer-events-none">
       {paths.map((p) => <path key={p.id} data-link={p.id} d={p.d} stroke="currentColor" stroke-width="2" stroke-dasharray={p.state === 'off' ? '5 5' : undefined} className={LINE[p.state] || LINE.unknown} />)}
     </svg>

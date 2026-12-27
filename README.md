@@ -1096,7 +1096,7 @@ With `large` the points are big tiles, for a card that is about the way: `self` 
 
 ### WayMap
 
-**Who is connected with whom, from left to right:** columns of points and lines between them, such as home network, LAN or NAT, and the machines. A line's `state` colours it; `off` is grey and dashed. On a phone the words of the first columns stand under their pictures.
+**Who is connected with whom, from left to right:** columns of points and lines between them, such as home network, LAN or NAT, and the machines. A line's `state` colours it; `off` is grey and dashed. On a phone the words of the first columns stand under their pictures. From 28 rem on the map stands in the middle of its card, with three columns the middle one exactly there; where points of the last column have an `extra`, that column reaches the right edge instead.
 
 ```jsx
 <WayMap label="Network" columns={[

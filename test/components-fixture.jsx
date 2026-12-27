@@ -170,6 +170,13 @@ const Boards = () => (
         [{ id: 'a', icon: 'disks', hue: '#3b82f6', label: 'Windows 11', detail: '10.0.4.51', onClick: () => log('way') }, { id: 'b', icon: 'disks', label: 'Home Assistant', detail: '10.0.4.52', state: 'warning' }, { id: 'c', icon: 'disks', label: 'Debian Test', detail: 'Off', state: 'off' }],
       ]} links={[{ from: 'home', to: 'lan' }, { from: 'home', to: 'nat' }, { from: 'lan', to: 'a' }, { from: 'lan', to: 'b', state: 'warning' }, { from: 'nat', to: 'c', state: 'off' }, { from: 'nat', to: 'gone' }]} /></div>
     ))}
+    {[['waymid', 800], ['waymid2', 450], ['waymid3', 330]].map(([id, w]) => (
+      <div key={id} id={id} className="@container" style={`width:${w}px`}><WayMap label="Sources" columns={[
+        [{ id: 'chat', icon: 'network', label: 'Chat', detail: '12 saved' }, { id: 'api', icon: 'shield', label: 'API', detail: '3 tokens' }],
+        [{ id: 'app', icon: 'network', label: 'Arc AI', self: true, size: 60, state: 'ok' }],
+        [{ id: 'gpu', icon: 'disks', label: 'Intel UHD Graphics 730', detail: 'local, private' }, { id: 'net', icon: 'disks', label: 'Online', detail: 'only when chosen' }],
+      ]} links={[{ from: 'chat', to: 'app' }, { from: 'api', to: 'app' }, { from: 'app', to: 'gpu' }, { from: 'app', to: 'net' }]} /></div>
+    ))}
     <div id="secrets" style="width:400px"><Facts items={[['MAC', <Secret value="02:00:00:00:00:01" what="MAC" />]]} /><SecretText text={'Serial Number: ABC123\nHours: 9'} find={/Serial Number: (\S+)/g} /><SecretInput aria-label="Its MAC" value="02:00:00:00:00:02" onInput={() => {}} /></div>
     {[['chipsrow', 520], ['chipstext', 300]].map(([id, w]) => <div key={id} id={id} style={`width:${w}px`}><SectionCard title="Intel Core i5-14400" chips={<Chips joined items={[{ label: '10 Cores' }, { label: '16 Threads' }]} />} actions={<Button size="sm" keepLabel>Control</Button>}>x</SectionCard></div>)}
     <div id="usage" style="width:400px;height:320px;display:flex"><SectionCard title="Memory" fill className="w-full"><UsageFigures label="Memory" total={64} rest="free" items={[{ id: 'used', label: 'Programs', value: 20, text: '20 GB', tone: 'bg-purple-500', large: true }, { id: 'free', label: 'Free', value: 18, text: '18 GB', tone: 'bg-gray-300', large: true }, { id: 'cache', label: 'Cache', value: 26, text: '26 GB', tone: 'bg-purple-800' }, { id: 'total', label: 'Total', text: '64 GB' }]} /></SectionCard></div>
