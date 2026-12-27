@@ -228,13 +228,14 @@ const Fill = () => {
   const [shown, setShown] = useState('');
   window.FILL = (px, c) => { setNeed(px); setN(c); };
   return (
-    <div id="fill" style="display:grid;grid-template-columns:repeat(4,1fr);width:1000px">
+    <div id="fill" style="display:grid;grid-template-columns:repeat(5,1fr);width:1250px">
       <div style={{ height: need + 'px' }} />
       <section id="filllist" className="flex flex-col" data-shown={shown}>
         <FillList min={2} tile={100} onShown={(a, b) => setShown(a + '/' + b)}>
           {Array.from({ length: n }, (_, i) => <div key={i} data-item data-full={i === 0 ? '' : undefined} style="min-height:40px">{i}</div>)}
         </FillList>
       </section>
+      <section id="fillturn" className="flex flex-col"><FillBox most={100}>{(extra) => <div data-extra={extra} style={{ height: (extra > 20 ? 150 : 50) + extra + 'px' }} />}</FillBox></section>
       <section id="fillbox" className="flex flex-col"><FillBox most={100}>{(extra) => <div data-extra={extra} style={{ height: 50 + extra + 'px' }} />}</FillBox></section>
       <section id="fillpick" className="flex flex-col"><FillPick ways={[200, 80].map((px) => <div key={px} data-way={px} style={{ height: px + 'px' }}>{px}</div>)} /></section>
     </div>

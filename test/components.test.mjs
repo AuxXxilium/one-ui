@@ -262,12 +262,13 @@ try {
   const fill = () => page.evaluate(() => {
     const seen = [...document.querySelectorAll('#filllist [data-item]')].filter((e) => e.offsetHeight);
     return [document.getElementById('fill').offsetHeight, document.getElementById('filllist').dataset.shown, seen.length, seen.findIndex((e) => e.dataset.last !== undefined) + 1,
-      document.querySelector('[data-extra]').dataset.extra, [...document.querySelectorAll('[data-way]')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.dataset.way).join()].join(' ');
+      document.querySelector('#fillbox [data-extra]').dataset.extra, [...document.querySelectorAll('[data-way]')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.dataset.way).join()].join(' ');
   });
   const filled = async (h, c) => { await page.evaluate((a, b) => window.FILL(a, b), h, c); await wait(120); return fill(); };
   const a = await fill();
   ok(a === '300 11/12 11 11 100 200', `FillList, FillBox, FillPick: as much as the height holds, no higher for it: ${a}`);
   const b = await filled(150, 12);
+  ok(await page.$eval('#fillturn [data-extra]', (e) => e.dataset.extra) === '0', 'FillBox: what goes back and forth settles on the smaller one');
   ok(b === '150 5/12 5 5 100 80', `less height: fewer, a row begun is finished: ${b}`);
   const c = await filled(0, 12);
   ok(c === '88 3/12 3 3 36 80', `no height: what is needed: ${c}`);

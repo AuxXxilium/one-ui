@@ -135,6 +135,7 @@ export const FillList = ({ min = 0, tile, cols = 12, gap = 8, grow = 1.35, weigh
 export const FillBox = ({ rows = 1, most = 48, weight = 1, className = '', children }) => {
   const box = useRef(null);
   const inner = useRef(null);
+  const rounds = useRef({ at: 0, n: 0 });
   const [extra, setExtra] = useState(0);
   useFit(box, () => {
     const b = box.current;
@@ -142,7 +143,13 @@ export const FillBox = ({ rows = 1, most = 48, weight = 1, className = '', child
     const base = inner.current.offsetHeight - extra * rows;
     need(b, base);
     const next = Math.max(0, Math.min(most, Math.floor((b.clientHeight - base) / rows / 4) * 4));
-    if (next !== extra) setExtra(next);
+    // What wraps differently when it is larger could go back and forth for
+    // ever: after a few rounds in one second it only gets smaller.
+    const now = Date.now();
+    if (now - rounds.current.at > 1000) rounds.current = { at: now, n: 0 };
+    if (next === extra || (next > extra && rounds.current.n > 4)) return;
+    rounds.current.n += 1;
+    setExtra(next);
   });
   return (
     <div ref={box} className={`relative min-w-0 ${className}`} style={{ flexGrow: weight, flexShrink: 0 }}>
