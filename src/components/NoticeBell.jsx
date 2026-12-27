@@ -61,7 +61,7 @@ const NoticeBell = ({
       </button>
       {open && (
         // On a phone across the screen: as wide as this it would run out of the left edge.
-        <div role="dialog" aria-label={title} className="absolute right-0 mt-2 w-96 max-sm:fixed max-sm:inset-x-2 max-sm:top-14 max-sm:mt-0 max-sm:w-auto rounded-xl panel panel-menu shadow-xl z-50 p-2">
+        <div role="dialog" aria-label={title} className="absolute right-0 mt-2 w-96 max-sm:fixed max-sm:inset-x-2 max-sm:top-14 max-sm:mt-0 max-sm:w-auto rounded-xl panel panel-dialog shadow-xl z-50 p-2">
           <div className="flex items-center justify-between gap-2 px-2 pt-1 pb-1.5">
             <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
             {onAll && <button type="button" onClick={() => { setOpen(false); onAll(); }} className="px-2.5 py-1 rounded-lg text-xs font-medium text-gray-900 dark:text-white bg-gray-200/70 dark:bg-white/10 hover:bg-gray-300/70 dark:hover:bg-white/15 transition-colors">{allLabel}</button>}
