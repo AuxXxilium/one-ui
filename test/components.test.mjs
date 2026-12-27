@@ -150,6 +150,14 @@ try {
   ok(await page.$eval('#spark', (e) => e.querySelectorAll('g').length === 1), 'Spark: a line needs two readings');
   ok(await page.$$eval('#fans svg', (l) => l.map((e) => e.dataset.turning).join()) === 'yes,no,no', 'FanPicture: turns only with revolutions');
   ok(await page.$$eval('#thermo svg', (l) => l.map((e) => `${e.dataset.state} ${e.querySelectorAll('circle').length}`).join()) === 'ok 1,error 1,unknown 0', 'ThermoPicture: no filling without a reading');
+  ok(await page.$$eval('#map path[data-link]', (l) => l.length) === 5, 'WayMap: a line per link whose two points are there');
+  ok(await page.$$eval('#map, #mapphone', (l) => l.every((e) => e.scrollWidth <= e.clientWidth)) && await page.$$eval('#mapphone [data-point]', (l) => { const r = l.map((e) => e.getBoundingClientRect()); return r.every((a, i) => r.every((b, j) => i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)); }), 'WayMap: fits a phone, no point over another');
+  await page.click('#map [data-point=a] button'); ok(await page.evaluate(() => window.LOG.includes('way')), 'WayMap: a point can be a button');
+  ok(await page.$eval('#shares', (e) => { const b = e.querySelector('[role=img]').getBoundingClientRect().width; const w = [...e.querySelectorAll('[data-share]')].map((x) => x.getBoundingClientRect().width / b); return w.length === 2 && Math.abs(w[0] - 8 / 48) < 0.01 && e.querySelectorAll('li').length === 4; }), 'Shares: each part its share of the whole, all in the legend');
+  ok(await page.$$eval('#machines [data-machine]', (l) => l.map((e) => e.dataset.machine).join()) === 'run,off,pause,error,busy,run', 'MachinePicture: a picture for each state');
+  await page.click('#look [role=switch]'); ok(await page.evaluate(() => window.LOG.includes('mail false')), 'SwitchTile: the switch says what it is to be');
+  ok(await page.$$eval('#look [data-can]', (l) => l.map((e) => e.dataset.can).join()) === 'yes,no,unknown', 'CanList: not known is not no');
+  if (process.env.SHOT) for (const id of ['map', 'mapphone', 'shares', 'machines', 'look']) await (await page.$(`#${id}`)).screenshot({ path: `${process.env.SHOT}/${id}.png` });
   ok(await page.$$eval('#named [data-core]', (l) => l.map((e) => [e.previousElementSibling.textContent, e.nextElementSibling.textContent].join(' ')).join()) === '0 40%,1 40%,2 40%,3 40%', 'CoreBars: a name over each bar, its figure under it');
   ok(await page.$eval('#subwrap dl', (e) => [...e.querySelectorAll('dd')].every((x) => x.scrollWidth <= x.clientWidth)), 'Figures: wrap cuts nothing off');
   ok(await page.$eval('#cores', (e) => e.scrollWidth <= e.clientWidth && e.querySelectorAll('[data-core]').length === 41 && /off/.test(e.querySelector('[data-core="40"]').title)), 'CoreBars: every thread, in rows that fit');

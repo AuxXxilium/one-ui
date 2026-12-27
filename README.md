@@ -1085,6 +1085,30 @@ height to fill: give `min` what it should show.
 
 With `large` the points are big tiles, for a card that is about the way: `self` marks this device in the accent, `note` stands under the line to a point ("2.5 Gb/s"), `line` is that line's own state where it differs from the point's, and `onClick` makes a point a button. `size` is the width of those tiles in px (48).
 
+### WayMap
+
+**Who is connected with whom, from left to right:** columns of points and lines between them, such as home network, LAN or NAT, and the machines. A line's `state` colours it; `off` is grey and dashed. On a phone the words of the first columns stand under their pictures.
+
+```jsx
+<WayMap label="Network" columns={[
+  [{ id: 'home', icon: 'network', label: 'Home network' }],
+  [{ id: 'lan', icon: 'network', label: 'LAN', detail: 'eth0', self: true }, { id: 'nat', icon: 'shield', label: 'NAT' }],
+  [{ id: 'a', icon: 'disks', label: 'Windows 11', detail: '10.0.0.51' }, { id: 'b', icon: 'disks', label: 'Debian', detail: 'Off', state: 'off' }],
+]} links={[{ from: 'home', to: 'lan' }, { from: 'home', to: 'nat' }, { from: 'lan', to: 'a' }, { from: 'nat', to: 'b', state: 'off' }]} />
+```
+
+### Shares
+
+**A whole and who has how much of it:** one bar in the parts' colours with its legend. `total` leaves the rest grey, `rest` names it. `hueOf(i)` gives the same colours to other pictures of the same things.
+
+### MachinePicture, CardPicture, ChipPicture
+
+A machine as the screen it has (its system while it runs, a power sign on a dashed frame while it is off), a graphics card, and a chip for graphics inside the processor.
+
+### Page, Details, SwitchTile, ThingRow, CanList
+
+What a page made of pictures shares: `Page` and `Pair` lay it out, `Waiting` and `NotRead` stand in for it, `Details` holds the exact values behind `DetailsButton`. `SwitchTile` is a thing that is on or off, `ThingRow` a thing with its actions, `CanList` what something can and cannot do.
+
 ### DriveTile
 
 **A real drive with how it is:** a spinning disk (`hdd`) and an SSD drawn differently, the state as colour and a mark. `state` is `ok`, `warning`, `error`, `busy`, `off` or `unknown` (no tick: nobody has asked it), `free` draws it dashed. `DrivePicture` is the picture alone; four tiles fit in a row on a phone.

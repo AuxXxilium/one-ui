@@ -1,0 +1,86 @@
+import { h } from 'preact';
+import { Icon } from '../icons';
+
+// Who is connected with whom, as a map read from left to right: the internet -
+// this app - the addresses behind it; the home network - LAN or NAT - the
+// machines. Columns of points, and lines from one column to the next.
+//
+//   columns  [[{ id, icon, image, label, detail, detailTone, hue, self, state,
+//               size, title, onClick, extra }], ...]
+//            state  ok, warning, error: a mark at the point; off: dimmed
+//            self   this app, in the accent; hue "#rrggbb" its own colour
+//            extra  what stands at the right of a point in the last column
+//   links    [{ from, to, state, title }]; state ok, warning, error, busy (in the
+//            accent), off (grey and dashed: nothing goes there now), unknown
+//            (grey)
+//   row      the least height of a point's row, in px
+//
+// A point of the last column is a line of its own, picture and words beside
+// each other. In the columns before it the words stand under the picture, from
+// 28 rem on (an @container around it) beside it, unless the column has one
+// point only. What the lines say is said in words by each point's detail.
+const LINE = { ok: 'text-green-600', warning: 'text-amber-500', error: 'text-red-500', busy: 'text-blue-500', off: 'text-gray-400 dark:text-gray-500', unknown: 'text-gray-400 dark:text-gray-500' };
+const TEXT = { ok: 'text-green-700 dark:text-green-400', warning: 'text-amber-700 dark:text-amber-400', error: 'text-red-600 dark:text-red-400' };
+const MARK = { ok: ['bg-green-600', 'check'], warning: ['bg-amber-500', 'warning'], error: ['bg-red-500', 'close'] };
+
+const Glyph = ({ p, size }) => (
+  <span className={`relative shrink-0 grid place-items-center rounded-2xl ${p.state === 'off' ? 'opacity-55' : ''} ${
+    p.self && !p.image ? 'bg-blue-500 text-onaccent' : p.hue || p.image ? '' : 'bg-gray-200/70 dark:bg-white/[0.08] text-gray-700 dark:text-gray-200'}`}
+  style={{ width: `${size}px`, height: `${size}px`, ...(p.hue && !p.self && !p.image ? { color: p.hue, background: `${p.hue}26` } : {}) }}>
+    {p.image ? <img src={p.image} alt="" className="w-full h-full object-contain" /> : <Icon icon={p.icon} size={Math.round(size * 0.46)} />}
+    {MARK[p.mark || p.state] && <span aria-hidden="true" className={`absolute -bottom-1 -right-1 w-[18px] h-[18px] rounded-full grid place-items-center text-white ${MARK[p.mark || p.state][0]}`}><Icon icon={MARK[p.mark || p.state][1]} size={11} /></span>}
+  </span>
+);
+
+const Point = ({ p, last, alone }) => {
+  const Tag = p.onClick ? 'button' : 'div';
+  const under = !last && alone;
+  return (
+    <div data-point={p.id} data-state={p.state} className={`min-w-0 flex items-center gap-3 ${last ? '' : 'justify-center'}`}>
+      <Tag type={p.onClick ? 'button' : undefined} onClick={p.onClick} title={p.title}
+        className={`min-w-0 max-w-full flex items-center rounded-xl ${last ? 'gap-2.5 text-left flex-1' : under ? 'flex-col text-center' : 'flex-col text-center @md:flex-row @md:text-left @md:gap-2.5'} ${p.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
+        <Glyph p={p} size={p.size || (under ? 52 : 42)} />
+        <span className={`min-w-0 max-w-full ${last ? '' : under ? 'mt-1.5' : 'mt-1 @md:mt-0'}`}>
+          <span className={`block font-semibold leading-tight text-gray-900 dark:text-white break-words hyphens-auto ${last ? 'text-sm line-clamp-2' : under ? 'text-xs' : 'text-xs @md:text-sm'}`}>{p.label}</span>
+          {p.detail && <span className={`block mt-0.5 leading-tight wrap-anywhere tabular-nums ${last ? 'text-xs' : 'text-[11px] @md:text-xs'} ${TEXT[p.detailTone] || 'text-gray-500 dark:text-gray-400'}`}>{p.detail}</span>}
+        </span>
+      </Tag>
+      {p.extra}
+    </div>
+  );
+};
+
+const Wires = ({ from, to, links }) => {
+  const at = (list, id) => { const i = list.findIndex((p) => p.id === id); return i < 0 ? null : ((i + 0.5) / list.length) * 100; };
+  return (
+    <div className="relative flex-1 min-w-4 max-w-5 @md:max-w-48 self-stretch" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full" fill="none">
+        {links.map((l) => {
+          const a = at(from, l.from); const b = at(to, l.to);
+          if (a === null || b === null) return null;
+          return (
+            <path key={`${l.from}>${l.to}`} data-link={`${l.from}>${l.to}`} d={`M8 ${a}C55 ${a} 45 ${b} 92 ${b}`} stroke="currentColor" className={LINE[l.state || 'ok'] || LINE.unknown}
+              stroke-width="2" stroke-dasharray={l.state === 'off' ? '5 5' : undefined} vector-effect="non-scaling-stroke" />
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
+
+const WayMap = ({ columns, links = [], label, row = 62, wide = false, className = '' }) => {
+  const cols = (columns || []).filter((c) => c && c.length);
+  const out = [];
+  cols.forEach((c, i) => {
+    const last = i === cols.length - 1;
+    if (i) out.push(<Wires key={`w${i}`} from={cols[i - 1]} to={c} links={links} />);
+    out.push(
+      <div key={`c${i}`} className={`grid min-w-0 ${last ? (wide ? 'flex-[7_1_0]' : 'flex-[3_1_0]') : c.length === 1 ? 'w-16 @md:w-24 shrink-0' : 'w-16 @md:w-auto @md:max-w-52 shrink-0'}`} style={{ gridAutoRows: `minmax(${row}px, 1fr)`, alignItems: 'center' }}>
+        {c.map((p) => <Point key={p.id} p={p} last={last} alone={c.length === 1} />)}
+      </div>,
+    );
+  });
+  return <div role="group" aria-label={label} className={`flex items-stretch gap-1 @md:gap-1.5 w-full min-w-0 ${className}`}>{out}</div>;
+};
+
+export default WayMap;

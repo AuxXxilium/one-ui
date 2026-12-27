@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, WayMap, Shares, MachinePicture, CardPicture, ChipPicture, Page as LookPage, SwitchTile, ThingRow, CanList, NotRead,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -161,6 +161,16 @@ const Boards = () => (
     <div id="figures" style="width:500px"><Figures items={[{ label: 'Load', value: '2%' }, { label: 'Clock', value: '1.50 GHz', sub: 'at most 3.84' }, { label: 'Power', value: null }, false]} /></div>
     <div id="time" style="width:400px"><Timeline items={[{ id: 1, tone: 'ok', text: 'RAID complete', when: 'today' }, null, { id: 2, tone: 'error', text: 'Fan stopped', detail: '0 rpm', onClick: () => log('event') }]} /><Timeline items={[]} empty="Nothing new" /></div>
     <div id="apps" style="width:400px"><AppGrid><AppTile label="Photos" icon="image" hue="#a78bfa" state="ok" says="Running" onClick={() => log('app')} /><AppTile label="Off" state="off" note="Update" noteTone="warning" /><AppTile label="Plain" /></AppGrid></div>
+    {[['map', 640], ['mapphone', 330]].map(([id, w]) => (
+      <div key={id} id={id} className="@container" style={`width:${w}px`}><WayMap label="Network" columns={[
+        [{ id: 'home', icon: 'network', label: 'Home network' }],
+        [{ id: 'lan', icon: 'network', label: 'LAN', detail: 'direct, eth0', self: true }, { id: 'nat', icon: 'shield', label: 'NAT', detail: 'through the NAS' }],
+        [{ id: 'a', icon: 'disks', hue: '#3b82f6', label: 'Windows 11', detail: '10.0.4.51', onClick: () => log('way') }, { id: 'b', icon: 'disks', label: 'Home Assistant', detail: '10.0.4.52', state: 'warning' }, { id: 'c', icon: 'disks', label: 'Debian Test', detail: 'Off', state: 'off' }],
+      ]} links={[{ from: 'home', to: 'lan' }, { from: 'home', to: 'nat' }, { from: 'lan', to: 'a' }, { from: 'lan', to: 'b', state: 'warning' }, { from: 'nat', to: 'c', state: 'off' }, { from: 'nat', to: 'gone' }]} /></div>
+    ))}
+    <div id="shares" style="width:400px"><Shares total={48} items={[{ id: 'a', label: 'Windows 11', value: 8, text: '8 GB' }, { id: 'b', label: 'Debian', value: 4, text: '4 GB' }, { id: 'c', label: 'Off', value: 0, text: '0' }]} rest={{ label: 'Free', text: '36 GB' }} /></div>
+    <div id="machines" className="flex">{['run', 'off', 'pause', 'error', 'busy'].map((s) => <MachinePicture key={s} state={s} os="windows" width={120} />)}<MachinePicture state="run" os="linux" width={120} /><CardPicture width={140} /><CardPicture fans={1} width={140} /><ChipPicture width={100} /></div>
+    <div id="look" style="width:420px"><LookPage><NotRead title="No answer" error="Timed out" retry={() => log('retry')} /><SwitchTile icon="bell" label="Mail" note="On" checked onChange={(v) => log(`mail ${v}`)} /><ThingRow icon="disks" label="disk.qcow2" note="32 GB" actions={<Button size="sm">Expand</Button>} /><CanList items={[{ ok: true, label: 'H.264', note: 'TV, phone', word: 'GPU' }, { ok: false, label: 'AV1', word: 'CPU, slower' }, { ok: null, label: "HEVC" }]} /></LookPage></div>
     <div id="narrow" style="width:300px;height:300px;position:relative"><BoardView {...few} nvme={nv(2)} /></div>
   </div>
 );
