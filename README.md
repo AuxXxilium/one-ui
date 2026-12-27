@@ -609,6 +609,10 @@ The tabs have their own narrow column beside the box. The first one starts where
 
 **StepSlider or Segmented?** Points that are steps on one scale (low to high, short to long) are a StepSlider. Choices that are simply different (List, Grid) stay a Segmented or a drop-down.
 
+### Names of apps
+
+`one-ui/appNames` knows about a hundred self-hosted apps: `glyphOf(name, image)` is the icon for one (`package` when unknown), `properName('home-assistant')` its proper name (empty when unknown), `hueFor(name)` its colour, the same on every page, and `imageName('vaultwarden/server')` what an image is called.
+
 ### AutoRefresh
 
 **Auto-refresh for a page whose figures move**, as arc-control has it: a switch named Auto-refresh and a Refresh button, for the page header. Off, the page asks for nothing and keeps its last reading until Refresh is pressed. `useAutoRefresh` remembers the choice per page in the browser; it is on by default.
