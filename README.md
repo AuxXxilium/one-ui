@@ -1177,6 +1177,15 @@ nameOf('nvme0n1').text                         // one string: "Samsung SSD 990 P
 <TileRows min={208}>{drives.map((d) => <FactTile key={d.name} label={d.name} value={d.model} />)}</TileRows>
 ```
 
+### NoticeBell
+
+**The bell in the header, and what happened lately behind it,** as a Timeline. The number counts what is new since the last look and concerns the person: warnings, errors and whatever says `counts`. Routine is only in the list.
+
+```jsx
+<NoticeBell store="my-app-notices" onOpen={reload} onAll={() => go('history')}
+            items={[{ id: 1, at: 1767000000000, tone: 'error', text: 'Backup failed', when: 'Today, 03:10', onClick: () => go('backup') }]} />
+```
+
 ### WiredTiles
 
 **What hangs on what:** a head at the top (a disk controller, a switch) and its tiles below, each joined to it by a line. The rows are TileRows'. Where only one tile fits across, the lines come in from the left; without tiles only the head stands there.

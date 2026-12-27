@@ -30,6 +30,7 @@ export { default as TileRows, rowsOf } from './components/TileRows';
 export { default as WiredTiles } from './components/WiredTiles';
 export { default as SectionCard } from './components/SectionCard';
 export { default as StateCard } from './components/StateCard';
+export { default as NoticeBell, newNotices } from './components/NoticeBell';
 export { default as Timeline } from './components/Timeline';
 export { default as Facts } from './components/Facts';
 export { default as Spark } from './components/Spark';

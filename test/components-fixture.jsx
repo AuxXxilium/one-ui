@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, WiredTiles, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, WayMap, Secret, SecretText, SecretInput, Shares, UsageFigures, MachinePicture, CardPicture, ChipPicture, Page as LookPage, SwitchTile, ThingRow, CanList, NotRead,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, WiredTiles, NoticeBell, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, WayMap, Secret, SecretText, SecretInput, Shares, UsageFigures, MachinePicture, CardPicture, ChipPicture, Page as LookPage, SwitchTile, ThingRow, CanList, NotRead,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -130,6 +130,7 @@ const Boards = () => (
     <div id="many" style="width:700px"><BoardView {...few} cards={nv(6).map((d) => ({ ...d, key: `c${d.key}` }))} nvme={nv(3)} more={(n) => `+${n}`} onMore={{ cards: () => log('more') }} /></div>
     {[[5, 700], [9, 700], [3, 300], [7, 400], [1, 700]].map(([n, w]) => <div key={n} id={`rows${n}`} style={`width:${w}px`}><TileRows min={160}>{nv(n).map((d) => <b key={d.key}>{d.key}</b>)}{null}</TileRows></div>)}
     {[[5, 700], [2, 700], [2, 300], [1, 700], [0, 700]].map(([n, w]) => <div key={n + w} id={`wired${n}w${w}`} style={`width:${w}px`}><WiredTiles min={200} icon="controller" label="LSI" note={n}>{nv(n).map((d) => <b key={d.key}>{d.key}</b>)}</WiredTiles></div>)}
+    <div id="bell"><NoticeBell store="t-bell" onOpen={() => log('bell')} items={[{ id: 'up', tone: 'info', counts: true, text: 'Update there' }, { id: 'a', at: Date.now() - 1000, tone: 'error', text: 'Backup failed', onClick: () => log('went') }, { id: 'b', at: Date.now() - 2000, tone: 'ok', text: 'Machine started' }, { id: 'c', at: Date.now() - 9 * 86400000, tone: 'error', text: 'Long ago' }]} /></div>
     <div id="names">{['nvme0n1', 'nvme0', 'sda', 'sdb2', 'vda'].map((d) => <p key={d}><DeviceName of={deviceNames([{ dev: 'nvme0n1', name: 'Fast  SSD', short: 'nvme0' }, { dev: 'sda', name: 'Big HDD' }, { dev: 'sdb', name: 'Big HDD' }, { dev: 'vda', name: 'unknown' }])(d)} /></p>)}</div>
     <div id="fact">
       <div style="width:460px"><FactTile icon="cpu" caption="Processor" value="Core i5" pills={[{ label: '10 cores' }, false, { label: '16 threads' }]} title="whole" className="w-full" onClick={() => log('fact')} /></div>

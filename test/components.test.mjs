@@ -208,6 +208,12 @@ try {
   // Tiles in full rows: how many in each, and whether every row ends at the edge.
   const rows = (id) => page.$eval(`${id} > div`, (e) => { const by = {}; [...e.children].forEach((c) => { const r = c.getBoundingClientRect(); (by[Math.round(r.top)] = by[Math.round(r.top)] || []).push(r.right); }); const end = e.getBoundingClientRect().right; return Object.values(by).map((r) => r.length + (Math.abs(end - Math.max(...r)) < 1.5 ? '' : '!')).join(); });
   ok(await rows('#rows5') === '3,2' && await rows('#rows9') === '3,3,3' && await rows('#rows3') === '1,1,1' && await rows('#rows7') === '1,2,2,2' && await rows('#rows1') === '1', 'TileRows: every row is full, none with one tile under a longer one');
+  // The bell counts what is new and concerns the person; a look clears it, also for the next visit.
+  ok(await text('#bell [data-new]') === '2', 'NoticeBell: a new error and an update count; routine and what is long past do not');
+  await page.click('#bell button'); await wait(80);
+  ok(await count('#bell li') === 4 && await count('#bell [data-new]') === 0 && await page.evaluate(() => window.LOG.includes('bell') && JSON.parse(localStorage.getItem('t-bell')).ids.join() === 'up'), 'NoticeBell: open, all are listed and seen');
+  await page.click('#bell li button'); await wait(50);
+  ok(await count('#bell [role=dialog]') === 0 && await page.evaluate(() => window.LOG.includes('went')), 'NoticeBell: an entry leads to its page and closes the list');
   // Every tile is reached by a line that starts at the head, and no line leaves the box.
   const wired = await page.$$eval('[id^=wired]', (l) => l.map((e) => {
     const box = e.getBoundingClientRect(); const R = (x) => x.getBoundingClientRect(); const near = (a, b) => a.left <= b.right + 1 && b.left <= a.right + 1 && a.top <= b.bottom + 1 && b.top <= a.bottom + 1;
