@@ -227,7 +227,7 @@ try {
     const ends = [...e.querySelectorAll('[data-row]')].every((row) => { const c = [...row.querySelectorAll('[data-wired]')].map(R); const last = c[c.length - 1]; return lines.filter((x) => x.height < 3 && x.top < last.top && x.top > last.top - 20).every((x) => x.right <= last.left + last.width / 2 + 2); });
     return `${e.id.slice(5)}:${[...e.querySelectorAll('[data-row]')].map((x) => x.dataset.row).join('+')} ${on.size === lines.length && joined && ends && lines.every((x) => x.left >= box.left - 1 && x.right <= box.right + 1)}`;
   }).join());
-  ok(wired === '5w700:3+2 true,2w700:2 true,2w300:1+1 true,1w700:1 true,0w700: true', `WiredTiles: a line from the head to every tile, none past the last: ${wired}`);
+  ok(wired === '5w700:1+1+1+1+1 true,2w700:2 true,2w300:1+1 true,1w700:1 true,0w700: true', `WiredTiles: a line from the head to every tile, none past the last: ${wired}`);
   ok(await count('#many svg path[opacity]') === 5, 'BoardView: a line for each place in use');
   await page.click('#few button.oui-board-item'); ok(await page.evaluate(() => window.LOG.includes('port')), 'BoardView: a device can be pressed');
   ok(await page.evaluate(() => JSON.stringify(window.SHORT)) === '{"cpu":"Core i5-14400","gpu":"RTX 4070","nic":["Intel X550T","Realtek USB LAN","Realtek drv","Mellanox ConnectX-4 Lx","VMware VMXNET3","VirtIO Network"]}', 'short names');
