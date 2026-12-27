@@ -55,7 +55,7 @@ const Ring = ({ pct, label, value, sub, title, tone, size = 56, format = pctText
           {shown}
         </span>
       </div>
-      {label && <span className="mt-1 text-[11px] text-gray-500 dark:text-gray-400 truncate max-w-full">{label}</span>}
+      {label && <span className="mt-1 text-[11px] leading-tight text-center text-gray-500 dark:text-gray-400 wrap-break-word hyphens-auto max-w-full">{label}</span>}
       {sub && <span className="text-[11px] font-mono text-gray-700 dark:text-gray-300 truncate max-w-full">{sub}</span>}
     </div>
   );

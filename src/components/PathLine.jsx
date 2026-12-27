@@ -73,7 +73,7 @@ const PathLine = ({ points, label, large, size = 48, className = '' }) => (large
               <span className={`absolute -right-1 -bottom-1 grid place-items-center w-3.5 h-3.5 rounded-full text-white ${BAR[p.state]}`}><Icon icon={MARK[p.state]} size={9} /></span>
             )}
           </span>
-          <span className="mt-1 text-xs font-medium text-gray-900 dark:text-gray-100 max-w-full truncate">{p.label}</span>
+          <span className="mt-1 text-xs font-medium leading-tight text-gray-900 dark:text-gray-100 max-w-full wrap-break-word hyphens-auto">{p.label}</span>
           {p.detail && <span className="text-[11px] leading-tight text-gray-500 dark:text-gray-400 max-w-full wrap-anywhere">{p.detail}</span>}
           {p.says && <span className="sr-only">{p.says}</span>}
         </li>

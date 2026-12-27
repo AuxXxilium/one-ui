@@ -1109,6 +1109,14 @@ A machine as the screen it has (its system while it runs, a power sign on a dash
 
 What a page made of pictures shares: `Page` and `Pair` lay it out, `Waiting` and `NotRead` stand in for it, `Details` holds the exact values behind `DetailsButton`. `SwitchTile` is a thing that is on or off, `ThingRow` a thing with its actions, `CanList` what something can and cannot do.
 
+### Secret, SecretText, SecretInput
+
+**A serial number, a MAC address or a key** is never open on the screen by itself: dots and a switch that shows it. `Secret` is the value alone, `SecretText` a longer text with such values in it (`find`), `SecretInput` a field.
+
+```jsx
+<Facts items={[['MAC', <Secret value={mac} what="MAC" />, { mono: true }]]} />
+```
+
 ### DriveTile
 
 **A real drive with how it is:** a spinning disk (`hdd`) and an SSD drawn differently, the state as colour and a mark. `state` is `ok`, `warning`, `error`, `busy`, `off` or `unknown` (no tick: nobody has asked it), `free` draws it dashed. `DrivePicture` is the picture alone; four tiles fit in a row on a phone.
