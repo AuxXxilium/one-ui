@@ -1101,6 +1101,21 @@ With `large` the points are big tiles, for a card that is about the way: `self` 
 
 **A whole and who has how much of it:** one bar in the parts' colours with its legend. `total` leaves the rest grey, `rest` names it. `hueOf(i)` gives the same colours to other pictures of the same things.
 
+### UsageFigures
+
+**What a memory is made of:** a slim bar, the figures that matter in large and the others smaller, each part with its colour. They spread evenly over the card's height; give the `SectionCard` around it `fill`.
+
+```jsx
+<SectionCard title="Memory" fill>
+  <UsageFigures label="Memory" total={64} rest="free" items={[
+    { id: 'used', label: 'Programs', value: 20, text: '20 GB', tone: 'bg-purple-500', large: true },
+    { id: 'free', label: 'Free', value: 18, text: '18 GB', tone: 'bg-gray-300 dark:bg-white/15', large: true },
+    { id: 'cache', label: 'Cache', value: 26, text: '26 GB', tone: 'bg-purple-300 dark:bg-purple-800' },
+    { id: 'total', label: 'Total', text: '64 GB' },
+  ]} />
+</SectionCard>
+```
+
 ### MachinePicture, CardPicture, ChipPicture
 
 A machine as the screen it has (its system while it runs, a power sign on a dashed frame while it is off), a graphics card, and a chip for graphics inside the processor.

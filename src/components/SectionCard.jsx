@@ -43,11 +43,11 @@ const useRoom = (has, about) => {
   return [head, !tight];
 };
 
-const SectionCard = ({ title, note, tone, chips, actions, children, className = '', ...rest }) => {
+const SectionCard = ({ title, note, tone, chips, actions, fill, children, className = '', ...rest }) => {
   const [head, room] = useRoom(!!chips, typeof title === 'string' ? title : '');
   const beside = chips && room;
   return (
-    <section aria-label={typeof title === 'string' ? title : undefined} className={`@container min-w-0 rounded-2xl panel p-4 ${className}`} {...rest}>
+    <section aria-label={typeof title === 'string' ? title : undefined} className={`@container min-w-0 rounded-2xl panel p-4 ${fill ? 'flex flex-col ' : ''}${className}`} {...rest}>
       <div ref={head} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-h-8">
         <h3 className="min-w-0 text-base font-semibold text-gray-900 dark:text-white">{title}</h3>
         {(note || actions || beside) && (
@@ -59,7 +59,7 @@ const SectionCard = ({ title, note, tone, chips, actions, children, className = 
         )}
       </div>
       {chips && !room && <div data-chips="text" className="mt-1">{cloneElement(chips, { plain: true })}</div>}
-      <div className="mt-3">{children}</div>
+      <div className={`mt-3 ${fill ? 'flex-1 min-h-0 flex flex-col' : ''}`}>{children}</div>
     </section>
   );
 };

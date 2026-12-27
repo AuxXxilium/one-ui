@@ -42,6 +42,7 @@ export { default as Ring, ringTone } from './components/Ring';
 export { default as WayMap } from './components/WayMap';
 export { default as Secret, SecretText, SecretInput } from './components/Secret';
 export { default as Shares, HUES, hueOf } from './components/Shares';
+export { default as UsageFigures } from './components/UsageFigures';
 export { MachinePicture, CardPicture, ChipPicture } from './components/Machine';
 export { Page, Pair, Details, DetailsButton, GlyphButton, GlyphTile, Waiting, NotRead, BOX, loadTone, SwitchTile, ThingRow, CanList } from './components/Look';
 export { default as PathLine } from './components/PathLine';
