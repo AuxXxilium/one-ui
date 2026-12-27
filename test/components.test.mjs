@@ -93,6 +93,13 @@ try {
   await page.click('#row', { button: 'right' });
   ok(await page.$eval('[role="menu"]', (e) => e.getAttribute('aria-label')) === 'Aktionen', 'useContextMenu opens the same items, its label the app\'s');
   await page.keyboard.press('Escape');
+  const vp = page.viewportSize ? page.viewportSize() : page.viewport();
+  const setVp = (v) => (page.setViewportSize ? page.setViewportSize(v) : page.setViewport(v));
+  const rowY = await page.$eval('#row', (e) => e.getBoundingClientRect().bottom);
+  await setVp({ width: vp.width, height: Math.ceil(rowY) + 12 });
+  await page.click('#row', { button: 'right' });
+  ok(await page.$eval('[role="menu"]', (e) => { const r = e.getBoundingClientRect(); return r.top >= 8 && r.bottom <= window.innerHeight; }), 'near the lower edge the menu stays whole in the window');
+  await page.keyboard.press('Escape'); await setVp(vp);
 
   // Dialogs
   await page.click('#open'); await wait(50);

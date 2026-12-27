@@ -43,6 +43,7 @@ import { Icon } from '../icons';
 // second menu 22rem: its entries can name what they act on), rather than cut
 // a long one short.
 
+const TOP_BAR = 64;
 const PANEL = 'rounded-xl panel panel-menu shadow-xl p-1';
 const WIDTH = 'min-w-44 w-max max-w-72';
 const SUB_WIDTH = 'min-w-44 w-max max-w-[22rem]';
@@ -252,7 +253,10 @@ const ContextMenu = ({ menu, onClose, label = 'Actions' }) => {
     const w = el.offsetWidth;
     const hgt = el.offsetHeight;
     const x = menu.x + w + 8 > window.innerWidth ? Math.max(8, menu.x - w) : menu.x;
-    const y = menu.y + hgt + 8 > window.innerHeight ? Math.max(8, menu.y - hgt) : menu.y;
+    // No room below: it opens upwards, unless that would push its first entries
+    // under the app's own bar at the top - then it only moves up as far as it must.
+    const up = menu.y - hgt;
+    const y = menu.y + hgt + 8 <= window.innerHeight ? menu.y : up >= TOP_BAR ? up : Math.max(8, window.innerHeight - hgt - 8);
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
     takeFocus(el);
