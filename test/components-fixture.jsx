@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -143,6 +143,9 @@ const Boards = () => (
     <div id="facts" style="width:560px"><Facts title="Link" items={[['Speed', '2.5 Gb/s'], ['Duplex', 'half', { tone: 'warn' }], ['MTU', ''], ['Fan', false], false]} /></div>
     <div id="spark" style="width:200px"><Spark label="Traffic" series={[{ key: 'rx', values: [1, null, 3, 4] }, { key: 'tx', values: [1] }]} /></div>
     <div id="fans"><FanPicture rpm={1200} /><FanPicture rpm={0} /><FanPicture rpm={null} /></div>
+    <div id="thermo"><ThermoPicture celsius={40} /><ThermoPicture celsius={95} state="error" /><ThermoPicture celsius={null} /></div>
+    <div id="named" style="width:200px"><CoreBars cores={[0, 1, 2, 3].map((i) => ({ id: i, pct: 40, name: i, value: '40%' }))} /></div>
+    <div id="subwrap" style="width:110px"><Figures wrap items={[{ label: 'Power', value: '34 W', sub: 'cores 22 W, graphics 0.4 W' }]} /></div>
     <div id="cores" style="width:340px"><CoreBars label="Threads" cores={[...Array.from({ length: 40 }, (_, i) => ({ id: i, pct: i * 2, kind: 'P-cores' })), { id: 40, off: true, kind: 'E-cores' }]} onClick={(c) => log(`core${c.id}`)} /></div>
     {[[804, 12, 4], [326, 12, 4], [804, 16, 16], [326, 16, 16], [804, 4], [326, 4], [804, 64], [326, 64], [804, 128], [326, 128], [804, 12, 8, 2], [326, 12, 8, 2]].map(([w, ...n]) => (
       <div key={w + n.join()} data-cores={[w, ...n].join('-')} style={{ width: `${w}px`, marginTop: '12px' }}>

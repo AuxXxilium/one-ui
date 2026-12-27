@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 //   cores    [{ id, pct, off, kind, title, value, short }]; pct null: no reading
 //            value: the figure under the bar ("3.84", "22%"), short: the same
 //            for a narrow one ("3.8", "22"); sub, subShort: a second
-//            figure under it, quieter
+//            figure under it, quieter; name: a word over the bar ("12")
 //            kind: a word that groups them ("P-cores"). The groups stand
 //            beside each other in one row, each with the same share of it
 //            under its own word; where a bar would get narrower than MIN there,
@@ -53,11 +53,12 @@ const Bar = ({ c, height, wide, figures, tone, onClick, pressed }) => {
       <span className="sr-only">{says}</span>
     </Tag>
   );
-  if (!figures) return bar;
+  if (!figures && c.name == null) return bar;
   return (
     <div className="min-w-0">
+      {c.name != null && <span aria-hidden="true" className="block mb-0.5 text-center text-[10px] leading-tight whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400">{c.name}</span>}
       {bar}
-      <span aria-hidden="true" className={`oui-core-figure block mt-0.5 text-center leading-tight whitespace-nowrap tabular-nums text-gray-700 dark:text-gray-300 ${wide < WIDE ? 'text-[10px]' : 'text-xs'}`}>{c.off ? 'off' : (wide < WIDE && c.short) || c.value || '–'}</span>
+      {figures && <span aria-hidden="true" className={`oui-core-figure block mt-0.5 text-center leading-tight whitespace-nowrap tabular-nums text-gray-700 dark:text-gray-300 ${wide < WIDE ? 'text-[10px]' : 'text-xs'}`}>{c.off ? 'off' : (wide < WIDE && c.short) || c.value || '–'}</span>}
       {c.sub != null && <span aria-hidden="true" className={`oui-core-figure block text-center leading-tight whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400 ${wide < WIDE ? 'text-[10px]' : 'text-xs'}`}>{(wide < WIDE && c.subShort) || c.sub}</span>}
     </div>
   );

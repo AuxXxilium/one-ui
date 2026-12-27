@@ -36,6 +36,7 @@ export { default as Fan, FanPicture } from './components/Fan';
 export { default as Figures } from './components/Figures';
 export { default as CoreBars } from './components/CoreBars';
 export { default as AppTile, AppGrid } from './components/AppTile';
+export { ThermoPicture } from './components/Thermo';
 export { FillList, FillBox, FillPick } from './components/Fill';
 export { default as Ring, ringTone } from './components/Ring';
 export { default as PathLine } from './components/PathLine';

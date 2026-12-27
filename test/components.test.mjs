@@ -148,6 +148,9 @@ try {
   ok(await page.$eval('#facts', (e) => e.querySelectorAll('dt').length === 2 && e.innerText.includes('half')), 'Facts: an empty value is left out with its label');
   ok(await page.$eval('#spark', (e) => e.querySelectorAll('g').length === 1), 'Spark: a line needs two readings');
   ok(await page.$$eval('#fans svg', (l) => l.map((e) => e.dataset.turning).join()) === 'yes,no,no', 'FanPicture: turns only with revolutions');
+  ok(await page.$$eval('#thermo svg', (l) => l.map((e) => `${e.dataset.state} ${e.querySelectorAll('circle').length}`).join()) === 'ok 1,error 1,unknown 0', 'ThermoPicture: no filling without a reading');
+  ok(await page.$$eval('#named [data-core]', (l) => l.map((e) => [e.previousElementSibling.textContent, e.nextElementSibling.textContent].join(' ')).join()) === '0 40%,1 40%,2 40%,3 40%', 'CoreBars: a name over each bar, its figure under it');
+  ok(await page.$eval('#subwrap dl', (e) => [...e.querySelectorAll('dd')].every((x) => x.scrollWidth <= x.clientWidth)), 'Figures: wrap cuts nothing off');
   ok(await page.$eval('#cores', (e) => e.scrollWidth <= e.clientWidth && e.querySelectorAll('[data-core]').length === 41 && /off/.test(e.querySelector('[data-core="40"]').title)), 'CoreBars: every thread, in rows that fit');
   // What each case comes to: beside each other or not, rows, and that the bars
   // fill their share to its right edge, all equally tall and none a sliver.
