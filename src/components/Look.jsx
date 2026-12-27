@@ -28,7 +28,7 @@ export const DetailsButton = ({ onClick, label = 'All details', title }) => (
 // A glyph as a quiet button: refresh, a menu. tone: a class list in place of
 // the grey.
 export const GlyphButton = ({ icon, label, title, spin, className = '', ...rest }) => (
-  <Button variant="secondary" title={title || label} aria-label={label} className={`px-2! ${className}`} {...rest}>
+  <Button variant="secondary" title={title || label} aria-label={label} className={`p-1.5! ${className}`} {...rest}>
     <Icon icon={spin ? 'spinner' : icon} size={16} className={spin ? 'animate-spin' : undefined} />
   </Button>
 );
