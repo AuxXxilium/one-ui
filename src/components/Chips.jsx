@@ -28,6 +28,8 @@ import { Icon } from '../icons';
 //            the tile's own tooltip shows over it. In a tile too narrow for
 //            the pill its last parts go on in a second line, and a text too long for a line wraps
 //
+//   plain    grey text in place of pills (SectionCard, where its row is full)
+//
 // In dark mode the accent's badge is a step lighter than StatusBadge's own:
 // with a dark accent shade (amber's 900 is a brown) its tint all but vanished
 // on the card, and a rate read as loose text beside pills.
@@ -42,9 +44,18 @@ const SEG = {
   default: 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
 };
 
-const Chips = ({ items, className = '', joined = false, small = false, tile = false }) => {
+const PLAIN = { success: 'text-green-700 dark:text-green-400', warning: 'text-amber-700 dark:text-amber-400', error: 'text-red-600 dark:text-red-400' };
+
+const Chips = ({ items, className = '', joined = false, small = false, tile = false, plain = false }) => {
   const list = (items || []).filter(Boolean);
   if (!list.length) return null;
+  if (plain) {
+    return (
+      <p className={`text-sm tabular-nums text-gray-600 dark:text-gray-400 ${className}`}>
+        {list.map((c, i) => <Fragment key={`${i}-${c.label}`}>{i > 0 && ' · '}<span title={c.title} className={PLAIN[c.status]}>{c.label}</span></Fragment>)}
+      </p>
+    );
+  }
   const inner = (c) => (
     <Fragment>
       {c.icon && <Icon icon={c.icon} size={small ? 10 : 11} className={c.flip ? 'rotate-180' : ''} />}
