@@ -193,7 +193,7 @@ const StepsDemo = () => {
   const steps = [{ id: 'a', label: 'Name & Dateisystem', problem: name ? '' : 'Ein Name fehlt.' }, { id: 'b', label: 'Laufwerke & Schutz' }, { id: 'c', label: 'Optionen' }, { id: 'd', label: 'Prüfen' }];
   return (
     <div>
-      <StepDialog isOpen={open} onClose={() => { log('close'); setOpen(false); }} title="Volume anlegen" steps={steps} step={step} onStep={setStep}
+      <StepDialog {...(q.get('back') ? { onBack: () => log('back'), brief: true, still: true } : {})} {...(q.get('end') ? { finished: true, footer: <Button onClick={() => log('end')}>Fertig</Button> } : {})} isOpen={open} onClose={() => { log('close'); setOpen(false); }} title="Volume anlegen" steps={steps} step={step} onStep={setStep}
         finishLabel="Löschen und anlegen" finishVariant={danger ? 'danger' : 'primary'} onFinish={() => { log('finish'); return new Promise((r) => { window.settle = r; }); }}
         words={{ next: 'Weiter', back: 'Zurück', cancel: 'Abbrechen', close: 'Schließen', count: (n, t) => `${n} von ${t}` }}
         info={step === 1 && <CapacityBar label="Platz" parts={[{ label: 'Nutzbar', value: 2, text: '2 TB', tone: 'use' }, { label: 'Schutz', value: 1, text: '1 TB', tone: 'safe' }, { label: 'Ungenutzt', value: 0, text: '0', tone: 'idle' }]} />}>

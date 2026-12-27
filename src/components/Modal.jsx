@@ -63,6 +63,7 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 //   hideClose   no x, for a header that has a Cancel of its own
 //   iconSize    the glyphs' in the buttons below, in px (14)
 //   scrollBody  false for content that manages its own height
+//   still       no fading in, where it takes the place of another dialog
 //   type        "success" is a small self-closing confirmation instead.
 //   confirmLabel, cancelLabel, closeLabel, successLabel   its words, for an
 //               app in another language
@@ -75,7 +76,7 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 const Modal = ({
   isOpen, onClose, title, children, message, size = 'md',
   footer, showFooter = true, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check',
-  confirmDisabled = false, headerExtra, headerBelow = false, hideClose = false, scrollBody = true, type,
+  confirmDisabled = false, headerExtra, headerBelow = false, hideClose = false, scrollBody = true, still = false, type,
   iconSize, cancelLabel = 'Cancel', closeLabel = 'Close', successLabel = 'Success',
 }) => {
   const isSuccess = type === 'success';
@@ -202,7 +203,7 @@ const Modal = ({
     // from one on the page behind it.
     <IconOnly.Provider value={false}>
       <div
-        className="fixed inset-0 m-0! z-50 overflow-y-auto scrollbar-thin animate-[oui-fade-in_0.18s_ease-out_backwards] motion-reduce:animate-none"
+        className={`fixed inset-0 m-0! z-50 overflow-y-auto scrollbar-thin ${still ? '' : 'animate-[oui-fade-in_0.18s_ease-out_backwards] motion-reduce:animate-none'}`}
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}

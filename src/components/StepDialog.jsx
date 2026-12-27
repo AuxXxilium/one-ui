@@ -10,7 +10,9 @@ import { Icon } from '../icons';
 //   steps    [{ id, label }]
 //   at       the current one's index; reach the furthest that may be opened
 //   count    (n, total) => "2 of 4", in the app's language
-export const StepLine = ({ steps, at, reach = at, onGo, count = (n, total) => `${n} of ${total}`, label = 'Steps', className = '' }) => (
+//   brief    only the numbers, for steps whose names are long and stand over the
+//            page anyway; the names are read out
+export const StepLine = ({ steps, at, reach = at, onGo, brief = false, count = (n, total) => `${n} of ${total}`, label = 'Steps', className = '' }) => (
   <nav aria-label={label} className={`text-xs ${className}`}>
     <ol className="flex items-center gap-2">
       {steps.map((s, i) => {
@@ -21,12 +23,12 @@ export const StepLine = ({ steps, at, reach = at, onGo, count = (n, total) => `$
             <span className={`w-5 h-5 shrink-0 rounded-full grid place-items-center text-[11px] font-semibold ${now ? 'bg-blue-500 text-onaccent' : i < at ? 'bg-green-600 text-white' : 'bg-gray-200 dark:bg-white/10'}`}>
               {i < at ? <Icon icon="check" size={12} /> : i + 1}
             </span>
-            <span className="whitespace-nowrap">{s.label}</span>
+            <span className={brief ? 'sr-only' : 'whitespace-nowrap'}>{s.label}</span>
           </Fragment>
         );
         const cls = `flex items-center gap-1.5 ${now ? 'text-gray-900 dark:text-white font-semibold' : 'text-gray-500 dark:text-gray-400'}`;
         return (
-          <li key={s.id} aria-current={now ? 'step' : undefined} className={`flex items-center gap-2 ${now ? '' : 'max-sm:hidden'}`}>
+          <li key={s.id} aria-current={now ? 'step' : undefined} className={`flex items-center gap-2 ${now || (at >= steps.length && i === steps.length - 1) ? '' : 'max-sm:hidden'}`}>
             {open
               ? <button type="button" onClick={() => onGo(i)} className={`${cls} rounded-lg px-1 -mx-1 py-0.5 cursor-pointer hover:text-gray-900 dark:hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500`}>{inner}</button>
               : <span className={cls}>{inner}</span>}
@@ -34,7 +36,7 @@ export const StepLine = ({ steps, at, reach = at, onGo, count = (n, total) => `$
           </li>
         );
       })}
-      <li className="sm:hidden ml-auto text-gray-500 dark:text-gray-400">{count(at + 1, steps.length)}</li>
+      <li className="sm:hidden ml-auto text-gray-500 dark:text-gray-400">{count(Math.min(at + 1, steps.length), steps.length)}</li>
     </ol>
   </nav>
 );
@@ -54,6 +56,13 @@ export const StepLine = ({ steps, at, reach = at, onGo, count = (n, total) => `$
 //   error      a refusal from the server, shown beside the buttons
 //   busy       work is under way: no closing, no stepping
 //   fast       a further button beside Next ("All settings")
+//   brief      the line above shows the numbers alone (StepLine)
+//   onBack     where the dialog was opened from an overview: the first step's
+//              left button is Back and calls this; the x still closes
+//   footer     own buttons in place of its own, for a page that is no step:
+//              work under way, or how it went
+//   finished   every step is ticked: how it went
+//   still      no fading in, where one dialog follows another
 //   words      { next, back, cancel, close, count(n, total), steps }
 //
 // Enter goes on from any field or card (not in a text area, not on a button
@@ -64,11 +73,12 @@ const LIST = { next: 'Next', back: 'Back', cancel: 'Cancel', close: 'Close', ste
 const StepDialog = ({
   isOpen, onClose, title, size = 'xl', steps, step, onStep, onFinish,
   finishLabel = 'Create', finishIcon = 'check', finishVariant = 'primary',
-  info, error, busy = false, fast, iconSize = 16, words = {}, headerExtra, children,
+  brief, onBack, footer, finished = false, still = false, info, error, busy = false, fast, iconSize = 16, words = {}, headerExtra, children,
 }) => {
   const w = { ...LIST, ...words };
   const at = Math.max(0, Math.min(step, steps.length - 1));
-  const last = at === steps.length - 1;
+  const last = at >= steps.length - 1;
+  const here = steps[at] || {};
   const [asked, setAsked] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [furthest, setFurthest] = useState(at);
@@ -101,8 +111,8 @@ const StepDialog = ({
 
   const go = (i) => { if (!locked) onStep(i); };
   const next = () => {
-    if (locked) return undefined;
-    if (steps[at].problem) { setAsked(true); return undefined; }
+    if (locked || footer) return undefined;
+    if (here.problem) { setAsked(true); return undefined; }
     if (!last) { onStep(at + 1); return undefined; }
     const r = onFinish();
     if (r && typeof r.then === 'function') { setWaiting(true); Promise.resolve(r).finally(() => setWaiting(false)); }
@@ -116,23 +126,25 @@ const StepDialog = ({
     next();
   };
 
-  const said = (asked && steps[at].problem) || error;
+  const said = (asked && here.problem) || error;
   return (
     <Modal
       isOpen={isOpen}
       onClose={() => { if (!locked) onClose(); }}
       title={title}
       size={size}
+      still={still}
       closeLabel={w.close}
       headerBelow
-      headerExtra={<Fragment><StepLine steps={steps} at={at} reach={reach} onGo={go} count={w.count} label={w.steps} className="max-sm:grow" />{headerExtra}</Fragment>}
+      headerExtra={steps.length > 1 || headerExtra ? <Fragment>{steps.length > 1 && <StepLine steps={steps} at={finished ? steps.length : at} reach={reach} onGo={finished || footer ? undefined : go} brief={brief} count={w.count} label={w.steps} className="max-sm:grow" />}{headerExtra}</Fragment> : undefined}
       footer={(
         <div className="w-full min-w-0">
           {said && <p role="alert" className="mb-2 text-sm text-red-600 dark:text-red-400">{said}</p>}
+          {footer ? <div className="flex flex-wrap items-center justify-end gap-2 w-full">{footer}</div> : (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 w-full">
             {info && <div className="max-lg:w-full lg:order-2 lg:flex-1 min-w-0">{info}</div>}
-            <Button className="lg:order-1" variant="secondary" icon={at ? 'chevronLeft' : 'close'} iconSize={iconSize} disabled={locked}
-              onClick={() => (at ? go(at - 1) : onClose())}>{at ? w.back : w.cancel}</Button>
+            <Button className="lg:order-1" variant="secondary" icon={at || onBack ? 'chevronLeft' : 'close'} iconSize={iconSize} disabled={locked}
+              onClick={() => (at ? go(at - 1) : (onBack || onClose)())}>{at || onBack ? w.back : w.cancel}</Button>
             <div className="ml-auto lg:order-3 flex flex-wrap justify-end gap-2">
               {fast}
               {/* Two buttons, not one with another word: the focus of the one
@@ -142,10 +154,11 @@ const StepDialog = ({
                 : <Button key="next" variant="primary" icon="chevronRight" iconSize={iconSize} disabled={locked} onClick={next}>{w.next}</Button>}
             </div>
           </div>
+          )}
         </div>
       )}
     >
-      <div ref={body} tabIndex={-1} role="group" aria-label={steps[at].label} onKeyDown={onKeyDown} className="outline-hidden @container/step">
+      <div ref={body} tabIndex={-1} role="group" aria-label={here.label || (typeof title === 'string' ? title : undefined)} onKeyDown={onKeyDown} className="outline-hidden @container/step">
         {children}
       </div>
     </Modal>

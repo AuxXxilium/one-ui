@@ -698,6 +698,7 @@ const [start, setStart] = useState('08:30');
 | `onConfirm`, `confirmLabel`, `confirmVariant`, `confirmIcon` | Turns the bottom bar into Cancel + a confirm button. Both carry an icon beside their word: Cancel an x, the confirm button `confirmIcon` (a check unless you give the action's own, e.g. `trash` for Delete). When `onConfirm` returns a promise the button waits for it, and a second click does nothing. |
 | `confirmDisabled` | The confirm button off, for a form still incomplete. |
 | `headerExtra`, `hideClose` | Controls beside the title; no ✕, for a header with a Cancel of its own. |
+| `still` | No fading in, where it takes the place of another dialog. |
 | `scrollBody={false}` | For content that manages its own height. |
 | `cancelLabel`, `closeLabel`, `successLabel` | The words, for an app in another language. |
 
@@ -722,6 +723,8 @@ const steps = [
 ```
 
 `problem` is what is still missing: Next stays pressable and says it. `info` stays beside the buttons on every step (a CapacityBar). `ReviewList` lists what was decided, each line with a button back to its step. `words` carries the app's language, `StepLine` is the line alone.
+
+Where one dialog leads to another, as in a setup assistant: `onBack` makes the first step's left button Back instead of Cancel, `still` leaves out the fading in, `footer` puts your own buttons there on a page that is no step (work under way, how it went), and `finished` ticks every step. `brief` shows the steps' numbers alone, for names too long for the line.
 
 ### ChoiceCard
 

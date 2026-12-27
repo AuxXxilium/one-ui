@@ -258,6 +258,12 @@ try {
   ok(await page.$$eval('#path [data-point]', (e) => e.map((x) => `${x.dataset.point}:${x.dataset.state}`).join()) === 'a:ok,b:error,c:unknown' && await page.$eval('#path', (e) => e.scrollWidth <= 320), 'PathLine: a state for each point');
   ok(await page.$$eval('#tiles button', (l) => l.length === 4 && new Set(l.map((b) => b.getBoundingClientRect().top)).size === 1 && !/bg-green/.test(l[2].innerHTML)), 'DriveTile: four in a row on a phone, no tick for a drive nobody has asked');
   ok(await page.$$eval('#draw svg', (e) => e.every((x) => x.getAttribute('aria-hidden') === 'true' && [...x.querySelectorAll('*')].every((n) => { const b = n.getBBox(); return b.x >= -0.5 && b.y >= -0.5 && b.x + b.width <= 84.5 && b.y + b.height <= 52.5; }))), 'Drawing: none runs over its edge');
+  await page.goto(url('view=steps&back=1')); await wait(100);
+  await page.evaluate(() => [...document.querySelectorAll('[data-modal] button')].find((b) => b.textContent.includes('Zurück')).click()); await wait(30);
+  ok(await page.evaluate(() => (window.LOG || []).join()) === 'back' && await count('[data-modal]') === 1, 'StepDialog onBack: the first step goes back, not away');
+  ok(await page.$$eval('[data-modal] nav li:not(:last-child) span span', (l) => l.every((x) => !/[a-z]/i.test(x.textContent) || x.offsetWidth <= 1)), 'StepDialog brief: numbers alone in the line, the names read out');
+  await page.goto(url('view=steps&end=1')); await wait(100); await key('Enter');
+  ok(await count('[aria-current=step]') === 0 && await page.$$eval('[data-modal] nav button', (l) => l.length) === 0 && !(await page.evaluate(() => (window.LOG || []).includes('finish'))), 'StepDialog finished: every step ticked, only its own buttons');
   await page.setViewport({ width: 375, height: 760 });
   await page.goto(url('view=steps')); await wait(100);
   ok(await page.evaluate(() => { const m = document.querySelector('[data-modal]'); const h = m.querySelector('h2').getBoundingClientRect(); const x = m.querySelector('[aria-label="Schließen"]').getBoundingClientRect(); const n = m.querySelector('nav'); const v = [...n.querySelectorAll('li')].filter((l) => l.offsetWidth).map((l) => l.textContent); return x.top < h.bottom && x.right <= 375 && v.join() === '1Name & Dateisystem,1 von 4' && n.getBoundingClientRect().top >= h.bottom && m.scrollWidth <= 375; }), 'StepDialog: on a phone the current step and "1 of 4", the close button beside the title');
