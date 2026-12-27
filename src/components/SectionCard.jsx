@@ -14,7 +14,12 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 //            grey text in the card (Chips' plain; a component of its own takes
 //            the prop on)
 //   actions  buttons in place of the note, or after it
+//   state    the status corner (ok, run, warn, error, busy, stop). Without it a
+//            note in warning or error has its corner by itself; one in ok has
+//            none: green is for what runs or protects, not for a good reading
 const TONE = { ok: 'text-green-700 dark:text-green-400', warning: 'text-amber-700 dark:text-amber-400', error: 'text-red-600 dark:text-red-400' };
+
+const CORNER = { warning: 'warn', error: 'error' };
 
 // Whether the title's row holds the chips too: they are tried in it, and where
 // anything wraps they go into the card until it gets wider than it was then.
@@ -43,11 +48,11 @@ const useRoom = (has, about) => {
   return [head, !tight];
 };
 
-const SectionCard = ({ title, note, tone, chips, actions, fill, children, className = '', ...rest }) => {
+const SectionCard = ({ title, note, tone, chips, actions, fill, state, children, className = '', ...rest }) => {
   const [head, room] = useRoom(!!chips, typeof title === 'string' ? title : '');
   const beside = chips && room;
   return (
-    <section aria-label={typeof title === 'string' ? title : undefined} className={`@container min-w-0 rounded-2xl panel p-4 ${fill ? 'flex flex-col ' : ''}${className}`} {...rest}>
+    <section aria-label={typeof title === 'string' ? title : undefined} className={`@container min-w-0 rounded-2xl panel p-4 ${fill ? 'flex flex-col ' : ''}${className}`} data-oui-state={(state ?? (note ? CORNER[tone] : '')) || undefined} {...rest}>
       <div ref={head} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-h-8">
         <h3 className="min-w-0 text-base font-semibold text-gray-900 dark:text-white">{title}</h3>
         {(note || actions || beside) && (
