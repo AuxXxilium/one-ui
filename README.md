@@ -1177,6 +1177,14 @@ nameOf('nvme0n1').text                         // one string: "Samsung SSD 990 P
 <TileRows min={208}>{drives.map((d) => <FactTile key={d.name} label={d.name} value={d.model} />)}</TileRows>
 ```
 
+### WiredTiles
+
+**What hangs on what:** a head at the top (a disk controller, a switch) and its tiles below, each joined to it by a line. The rows are TileRows'. Where only one tile fits across, the lines come in from the left; without tiles only the head stands there.
+
+```jsx
+<WiredTiles icon="controller" label="LSI SAS3008" note={5} min={240}>{drives.map((d) => <DriveBox key={d.name} d={d} />)}</WiredTiles>
+```
+
 ### StatsWidget
 
 **A small live reading in the bottom-right corner**, from Firevisor's host widget. Closed it is one button. Open it shows up to three dials (shares of a whole: CPU, memory, storage), tiles of paired rates (network down and up, disk read and write), a bar per volume and one figure in the title bar, such as the hottest sensor. Whether it is open is remembered.

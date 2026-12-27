@@ -27,6 +27,7 @@ export { default as Fold } from './components/Fold';
 export { default as BoardView, BoardDrawing, BoardList, cleanName, shortCpu, shortGpu, shortNic, nicTitle } from './components/BoardView';
 export { default as DeviceName, deviceNames } from './components/DeviceName';
 export { default as TileRows, rowsOf } from './components/TileRows';
+export { default as WiredTiles } from './components/WiredTiles';
 export { default as SectionCard } from './components/SectionCard';
 export { default as StateCard } from './components/StateCard';
 export { default as Timeline } from './components/Timeline';

@@ -208,6 +208,16 @@ try {
   // Tiles in full rows: how many in each, and whether every row ends at the edge.
   const rows = (id) => page.$eval(`${id} > div`, (e) => { const by = {}; [...e.children].forEach((c) => { const r = c.getBoundingClientRect(); (by[Math.round(r.top)] = by[Math.round(r.top)] || []).push(r.right); }); const end = e.getBoundingClientRect().right; return Object.values(by).map((r) => r.length + (Math.abs(end - Math.max(...r)) < 1.5 ? '' : '!')).join(); });
   ok(await rows('#rows5') === '3,2' && await rows('#rows9') === '3,3,3' && await rows('#rows3') === '1,1,1' && await rows('#rows7') === '1,2,2,2' && await rows('#rows1') === '1', 'TileRows: every row is full, none with one tile under a longer one');
+  // Every tile is reached by a line that starts at the head, and no line leaves the box.
+  const wired = await page.$$eval('[id^=wired]', (l) => l.map((e) => {
+    const box = e.getBoundingClientRect(); const R = (x) => x.getBoundingClientRect(); const near = (a, b) => a.left <= b.right + 1 && b.left <= a.right + 1 && a.top <= b.bottom + 1 && b.top <= a.bottom + 1;
+    const lines = [...e.querySelectorAll('span[aria-hidden].absolute')].map(R); const on = new Set(); let grew = true; const head = R(e.querySelector('[data-head]'));
+    while (grew) { grew = false; lines.forEach((x, i) => { if (!on.has(i) && (near(x, head) || [...on].some((j) => near(x, lines[j])))) { on.add(i); grew = true; } }); }
+    const joined = [...e.querySelectorAll('[data-wired] > div')].every((c) => [...on].some((i) => near(lines[i], R(c))));
+    const ends = [...e.querySelectorAll('[data-row]')].every((row) => { const c = [...row.querySelectorAll('[data-wired]')].map(R); const last = c[c.length - 1]; return lines.filter((x) => x.height < 3 && x.top < last.top && x.top > last.top - 20).every((x) => x.right <= last.left + last.width / 2 + 2); });
+    return `${e.id.slice(5)}:${[...e.querySelectorAll('[data-row]')].map((x) => x.dataset.row).join('+')} ${on.size === lines.length && joined && ends && lines.every((x) => x.left >= box.left - 1 && x.right <= box.right + 1)}`;
+  }).join());
+  ok(wired === '5w700:3+2 true,2w700:2 true,2w300:1+1 true,1w700:1 true,0w700: true', `WiredTiles: a line from the head to every tile, none past the last: ${wired}`);
   ok(await count('#many svg path[opacity]') === 5, 'BoardView: a line for each place in use');
   await page.click('#few button.oui-board-item'); ok(await page.evaluate(() => window.LOG.includes('port')), 'BoardView: a device can be pressed');
   ok(await page.evaluate(() => JSON.stringify(window.SHORT)) === '{"cpu":"Core i5-14400","gpu":"RTX 4070","nic":["Intel X550T","Realtek USB LAN","Realtek drv","Mellanox ConnectX-4 Lx","VMware VMXNET3","VirtIO Network"]}', 'short names');
