@@ -133,6 +133,7 @@ const PICTURES = {
   mesh: () => <g><Line d="M42 12L18 38M42 12l24 26M18 38h48" c={M} /><circle cx="42" cy="12" r="7" fill="currentColor" className={A} /><circle cx="18" cy="38" r="7" fill="currentColor" className={A} /><circle cx="66" cy="38" r="7" fill="currentColor" className={A} /></g>,
   // Files found bad: locked away, only told.
   quarantine: () => <g><Page x={30} y={9} c="text-red-500" /><Box x={20} y={4} w={44} h={44} r={5} o={0.04} c={M} /><Line d="M31 4v44M42 4v44M53 4v44" c={M} /></g>,
+  trashed: () => <g><Page x={32} y={3} w={20} h={20} c={M} /><Line d="M24 21h36" c="text-red-500" w={2.2} /><path d="M27 25h30l-2.2 19a3 3 0 0 1-3 2.6H32.2a3 3 0 0 1-3-2.6z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" className="text-red-500" /><Line d="M37 30.5l.8 10M47 30.5l-.8 10" c="text-red-500" /></g>,
   report: () => <g><Page x={16} y={9} c={M} /><path d="M50 33v-9a9 9 0 0 1 18 0v9l3 4H47z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" className={A} /><Line d="M57 41.5a2.5 2.5 0 0 0 4 0" /></g>,
   // Passwords: kept, asked for, none.
   key: () => <Key x={29} y={24} />,
