@@ -53,6 +53,9 @@ export const BOX = 'rounded-xl bg-gray-100/70 dark:bg-white/[0.04]';
 // Used of a whole: calm until it gets tight.
 export const loadTone = (pct, calm = 'text-blue-500') => (pct >= 95 ? 'text-red-500' : pct >= 85 ? 'text-amber-500' : calm);
 
+// How busy something is: at its limit it is at work, not broken, so never red.
+export const busyTone = (pct, calm = 'text-blue-500') => (pct >= 90 ? 'text-amber-500' : calm);
+
 // A glyph on its tile, coloured by a state (on, warning, error, off) or in a
 // colour of its own (hue "#rrggbb"). mark: ok, warning, error in its corner.
 const GLYPH = {

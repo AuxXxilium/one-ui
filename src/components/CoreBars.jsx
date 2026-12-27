@@ -21,7 +21,8 @@ const MIN_FIGURE = 18;
 const WIDE = 32;
 const GAP = 4;
 const BETWEEN = 20;
-const loadTone = (p) => (p >= 90 ? 'bg-red-500' : p >= 70 ? 'bg-amber-500' : 'bg-blue-500');
+// A thread at its limit is at work, not broken: amber at most.
+const loadTone = (p) => (p >= 90 ? 'bg-amber-500' : 'bg-blue-500');
 
 const roomFor = (width, min) => Math.max(1, Math.floor((width + GAP) / (min + GAP)));
 
