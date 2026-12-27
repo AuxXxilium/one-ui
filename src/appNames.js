@@ -1,4 +1,4 @@
-import { hueOf } from './components/Shares';
+import { hueOf } from './components/Shares.jsx';
 
 // Self-hosted apps: the picture, the colour and the proper name of one, by the
 // name or the image of its container, or by the address it is reached at. The
