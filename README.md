@@ -1201,7 +1201,7 @@ nameOf('nvme0n1').text                         // one string: "Samsung SSD 990 P
 
 ### WiredTiles
 
-**What hangs on what:** a head at the top (a disk controller, a switch) and its tiles below, each joined to it by a line. The tiles stand in pairs, the line down the middle between them; on a phone they are a list with the line down the left. Without tiles only the head stands there.
+**What hangs on what:** a head at the top (a disk controller, a switch) and its tiles below, each joined to it by a line. The tiles stand in two columns, the first half in the first, each with its own line down its left side; on a phone in one. Without tiles only the head stands there.
 
 ```jsx
 <WiredTiles icon="controller" label="LSI SAS3008" note={5} min={240}>{drives.map((d) => <DriveBox key={d.name} d={d} />)}</WiredTiles>
