@@ -18,8 +18,8 @@ const LIST = 34;  // and the tiles stand this far in
 const PAD = 12;   // the box around them
 const FIRST = 14; // from the head down to the first tiles, 8 between the tiles
 
-const Head = ({ icon, label, note, title, wide }) => (
-  <div data-head title={title} className={`${wide ? '' : 'w-fit'} max-w-full flex items-center gap-2 rounded-xl px-3 py-1.5 bg-gray-200/80 dark:bg-white/10`}>
+const Head = ({ icon, label, note, title }) => (
+  <div data-head title={title} className="flex items-center gap-2 rounded-xl px-3 py-1.5 bg-gray-200/80 dark:bg-white/10">
     {icon && <span className="shrink-0 text-blue-600 dark:text-blue-400"><Icon icon={icon} size={20} /></span>}
     <span className="min-w-0 text-sm font-medium leading-tight text-gray-900 dark:text-white wrap-anywhere">{label}</span>
     {note != null && <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">{note}</span>}
@@ -49,7 +49,7 @@ const WiredTiles = ({ icon, label, note, title, min = 208, gap = 8, className = 
   const columns = two ? [tiles.slice(0, half), tiles.slice(half)] : [tiles];
   return (
     <div ref={box} role="group" aria-label={typeof label === 'string' ? label : undefined} className={`min-w-0 rounded-2xl bg-gray-100/60 dark:bg-white/[0.03] ${className}`} style={{ padding: `${PAD}px` }}>
-      <Head icon={icon} label={label} note={note} title={title} wide={two} />
+      <Head icon={icon} label={label} note={note} title={title} />
       {tiles.length > 0 && (
         <div className="flex items-start" style={{ gap: `${gap}px` }}>
           {columns.map((own, n) => (
