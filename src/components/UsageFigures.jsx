@@ -4,6 +4,7 @@ import { h } from 'preact';
 // three figures that matter in large, and the others smaller. Each figure that
 // is a part of the bar carries its colour. Bar and figures spread evenly over
 // the height the card has, so nothing is pressed together beside a taller one.
+// Four figures of one size stand two by two, never three and one.
 //
 //   total   what the whole bar stands for
 //   items   [{ id, label, text, value, tone, large, title }]; a falsy one is
@@ -24,7 +25,7 @@ const Figure = ({ x }) => (
 );
 
 const Row = ({ items, least, className }) => (items.length ? (
-  <dl className={`grid gap-3 ${className}`} style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${least}px, 1fr))` }}>{items.map((x) => <Figure key={x.id} x={x} />)}</dl>
+  <dl className={`grid gap-3 ${className}`} style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${items.length === 4 ? `max(${least}px, 34%)` : `${least}px`}, 1fr))` }}>{items.map((x) => <Figure key={x.id} x={x} />)}</dl>
 ) : null);
 
 const UsageFigures = ({ items, total, rest, label, className = '' }) => {
