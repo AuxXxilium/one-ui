@@ -5,7 +5,8 @@ import { Icon } from '../icons';
 // What hangs on what: a head at the top (a disk controller, a switch) and its
 // tiles below, each joined to it by a line that comes from the left. They stand
 // in two columns, the first half in the first, each with its own line down its
-// left side (the owner, 2026-12-27); on a phone in one.
+// left side from the head, which reaches over both (the owner, 2026-12-27); on a
+// phone in one.
 //   icon, label, note   the head: its picture, its name, a word beside it
 //   title    the head's tooltip
 //   min      how narrow a tile may get, in px
@@ -14,10 +15,9 @@ import { Icon } from '../icons';
 const LINE = 'absolute bg-blue-400 dark:bg-blue-600';
 const STEM = 21;  // the line comes down from the middle of the head's icon,
 const LIST = 34;  // and the tiles stand this far in
-const OVER = 12;  // over the columns: room for the line across to the second
 
-const Head = ({ icon, label, note, title }) => (
-  <div data-head title={title} className="w-fit max-w-full flex items-center gap-2 rounded-xl px-3 py-1.5 bg-gray-200/60 dark:bg-white/[0.07]">
+const Head = ({ icon, label, note, title, wide }) => (
+  <div data-head title={title} className={`${wide ? '' : 'w-fit'} max-w-full flex items-center gap-2 rounded-xl px-3 py-1.5 bg-gray-200/60 dark:bg-white/[0.07]`}>
     {icon && <span className="shrink-0 text-blue-600 dark:text-blue-400"><Icon icon={icon} size={20} /></span>}
     <span className="min-w-0 text-sm font-medium leading-tight text-gray-900 dark:text-white wrap-anywhere">{label}</span>
     {note != null && <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">{note}</span>}
@@ -47,11 +47,9 @@ const WiredTiles = ({ icon, label, note, title, min = 208, gap = 8, className = 
   const columns = two ? [tiles.slice(0, half), tiles.slice(half)] : [tiles];
   return (
     <div ref={box} role="group" aria-label={typeof label === 'string' ? label : undefined} className={`min-w-0 ${className}`}>
-      <Head icon={icon} label={label} note={note} title={title} />
+      <Head icon={icon} label={label} note={note} title={title} wide={two} />
       {tiles.length > 0 && (
-        <div className="relative flex items-start" style={{ gap: `${gap}px`, paddingTop: two ? `${OVER}px` : undefined }}>
-          {two && <span aria-hidden="true" className={LINE} style={{ left: `${STEM}px`, width: '2px', top: 0, height: `${OVER}px` }} />}
-          {columns[1]?.length > 0 && <span aria-hidden="true" className={LINE} style={{ left: `${STEM}px`, width: `calc(50% + ${gap / 2 + 2}px)`, top: `${OVER - 2}px`, height: '2px' }} />}
+        <div className="flex items-start" style={{ gap: `${gap}px` }}>
           {columns.map((own, n) => (
             <div key={n} data-column={own.length} className="min-w-0 flex-1 basis-0">
               {own.map((c, i) => (
