@@ -336,7 +336,7 @@ try {
   await page.click('[data-row]:nth-child(1)', { button: 'right' }); await wait(50);
   ok(await page.$eval('[role=menu]', (e) => e.textContent === 'zDelete'), 'a right-click on another row is for that one');
   await page.keyboard.press('Escape');
-  await page.click('[aria-label="Tiles"]'); await wait(50); ok(await page.$eval('[data-row]:nth-child(3)', (e) => e.offsetHeight > 80 && e.textContent.includes('Used by Windows')), 'as tiles, with who uses it');
+  await page.click('[aria-label="Tiles"]'); await wait(50); ok(await page.$eval('[data-row]:nth-child(3)', (e) => e.offsetHeight > 100 && e.textContent.includes('Used by Windows')), 'as tiles, with who uses it');
   await page.click('[aria-label="List"]');
   ok(await page.$eval('nav [aria-current]', (e) => e.textContent) === 'Discstwo', 'PlaceList: the closest place is marked');
   await page.click('[aria-label="Show the folders in Volume"]'); await wait(50);
