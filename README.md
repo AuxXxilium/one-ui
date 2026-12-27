@@ -1161,7 +1161,7 @@ What a page made of pictures shares: `Page` and `Pair` lay it out, `Waiting` and
 
 ### DriveTile
 
-**A real drive with how it is:** a spinning disk (`hdd`) and an SSD drawn differently, the state as colour and a mark. `state` is `ok`, `warning`, `error`, `busy`, `off` or `unknown` (no tick: nobody has asked it), `free` draws it dashed. `DrivePicture` is the picture alone; four tiles fit in a row on a phone.
+**A real drive with how it is:** a spinning disk (`hdd`) and an SSD drawn differently, the state as colour and, where something is wrong or under way, a mark. `state` is `ok`, `warning`, `error`, `busy`, `off` or `unknown` (nobody has asked it), `free` draws it dashed. `DrivePicture` is the picture alone; four tiles fit in a row on a phone.
 
 ```jsx
 <DriveTiles label="Drives of media">

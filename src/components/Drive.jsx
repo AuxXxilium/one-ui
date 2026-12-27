@@ -3,14 +3,15 @@ import { Icon } from '../icons';
 
 // A drive as a picture with how it is: a spinning disk and an SSD drawn
 // differently, the state as colour and as a mark in the corner. For a page of
-// real drives; DriveRow is the small one that explains a layout.
+// real drives; DriveRow is the small one that explains a layout. A drive that is
+// fine has no mark: the green corner of its card says it.
 //
 //   kind    hdd or ssd (also NVMe)
 //   state   ok, warning, error, busy (being filled or checked), off (switched
-//           off, not part of anything), unknown (nobody has asked it: no tick)
+//           off, not part of anything), unknown (nobody has asked it)
 //   free    empty and to be had: dashed
 const BODY = { ok: 'text-blue-500', busy: 'text-blue-500', unknown: 'text-blue-500', warning: 'text-amber-500', error: 'text-red-500', off: 'text-gray-400 dark:text-gray-500' };
-const BADGE = { ok: ['bg-green-600 text-white', 'check'], warning: ['bg-amber-500 text-white', 'warning'], error: ['bg-red-500 text-white', 'warning'], busy: ['bg-blue-600 text-onaccent', 'refresh'] };
+const BADGE = { warning: ['bg-amber-500 text-white', 'warning'], error: ['bg-red-500 text-white', 'warning'], busy: ['bg-blue-600 text-onaccent', 'refresh'] };
 
 export const DrivePicture = ({ kind = 'hdd', state = 'unknown', free = false, width = 54, className = '' }) => {
   const badge = !free || state === 'warning' || state === 'error' ? BADGE[state] : null;
