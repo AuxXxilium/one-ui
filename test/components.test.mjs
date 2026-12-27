@@ -161,6 +161,8 @@ try {
   ok(await page.$$eval('#look [data-can]', (l) => l.map((e) => e.dataset.can).join()) === 'yes,no,unknown', 'CanList: not known is not no');
   if (process.env.SHOT) for (const id of ['map', 'mapphone', 'shares', 'machines', 'look']) await (await page.$(`#${id}`)).screenshot({ path: `${process.env.SHOT}/${id}.png` });
   ok(await page.$$eval('#named [data-core]', (l) => l.map((e) => [e.previousElementSibling.textContent, e.nextElementSibling.textContent].join(' ')).join()) === '0 40%,1 40%,2 40%,3 40%', 'CoreBars: a name over each bar, its figure under it');
+  ok(await page.$eval('#largefigs dl', (e) => { const [a, b] = [...e.querySelectorAll('dt')].map((x) => x.nextElementSibling || x.previousElementSibling); const [x, y] = [...e.querySelectorAll('dt')].map((d) => d.getBoundingClientRect().top); return parseFloat(getComputedStyle(a).fontSize) > parseFloat(getComputedStyle(b).fontSize) && Math.abs(x - y) < 1; }), 'Figures: large ones first, the words of all on one line');
+  ok(await page.$eval('#manyfacts dl', (e) => new Set([...e.children].map((x) => Math.round(x.getBoundingClientRect().left))).size === 3), 'Facts: least puts as many columns as fit');
   ok(await page.$eval('#subwrap dl', (e) => [...e.querySelectorAll('dd')].every((x) => x.scrollWidth <= x.clientWidth)), 'Figures: wrap cuts nothing off');
   ok(await page.$eval('#cores', (e) => e.scrollWidth <= e.clientWidth && e.querySelectorAll('[data-core]').length === 41 && /off/.test(e.querySelector('[data-core="40"]').title)), 'CoreBars: every thread, in rows that fit');
   // What each case comes to: beside each other or not, rows, and that the bars

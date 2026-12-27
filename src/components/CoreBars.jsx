@@ -17,7 +17,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 //   onClick  (core) => ... makes each bar a button (a core to switch)
 //   pressed  with onClick: (core) => boolean
 const MIN = 12;
-const MIN_FIGURE = 20;
+const MIN_FIGURE = 18;
 const WIDE = 32;
 const GAP = 4;
 const BETWEEN = 20;
@@ -42,7 +42,7 @@ export const coreLayout = (counts, width, min = MIN) => {
   return { beside, per, wide: per.map((n) => ((beside ? share : width) + GAP) / n - GAP), rows: beside ? 1 : Math.max(...counts.map((n, i) => Math.ceil(n / per[i]))) };
 };
 
-const Bar = ({ c, height, wide, figures, tone, onClick, pressed }) => {
+const Bar = ({ c, height, wide, small, figures, tone, onClick, pressed }) => {
   const Tag = onClick ? 'button' : 'span';
   const says = c.title || `CPU ${c.id}: ${c.off ? 'off' : c.pct == null ? '–' : `${Math.round(c.pct)}%`}`;
   const bar = (
@@ -58,8 +58,8 @@ const Bar = ({ c, height, wide, figures, tone, onClick, pressed }) => {
     <div className="min-w-0">
       {c.name != null && <span aria-hidden="true" className="block mb-0.5 text-center text-[10px] leading-tight whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400">{c.name}</span>}
       {bar}
-      {figures && <span aria-hidden="true" className={`oui-core-figure block mt-0.5 text-center leading-tight whitespace-nowrap tabular-nums text-gray-700 dark:text-gray-300 ${wide < WIDE ? 'text-[10px]' : 'text-xs'}`}>{c.off ? 'off' : (wide < WIDE && c.short) || c.value || '–'}</span>}
-      {c.sub != null && <span aria-hidden="true" className={`oui-core-figure block text-center leading-tight whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400 ${wide < WIDE ? 'text-[10px]' : 'text-xs'}`}>{(wide < WIDE && c.subShort) || c.sub}</span>}
+      {figures && <span aria-hidden="true" className={`oui-core-figure block mt-0.5 text-center leading-tight whitespace-nowrap tabular-nums text-gray-700 dark:text-gray-300 ${small ? 'text-[10px]' : 'text-xs'}`}>{c.off ? 'off' : (small && c.short) || c.value || '–'}</span>}
+      {c.sub != null && <span aria-hidden="true" className={`oui-core-figure block text-center leading-tight whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400 ${small ? 'text-[10px]' : 'text-xs'}`}>{(small && c.subShort) || c.sub}</span>}
     </div>
   );
 };
@@ -78,6 +78,8 @@ const CoreBars = ({ cores, height = 56, label, tone = loadTone, onClick, pressed
   const groups = [...new Set(cores.map((c) => c.kind || ''))].map((kind) => [kind, cores.filter((c) => (c.kind || '') === kind)]);
   const figures = cores.some((c) => c.value != null);
   const { beside, per, wide, rows } = coreLayout(groups.map(([, own]) => own.length), width || 320, figures ? MIN_FIGURE : MIN);
+  // One size of figures for all of them, the one the narrowest needs.
+  const small = Math.min(...wide) < WIDE;
   const tall = rows > 2 ? Math.max(20, Math.round((height * 2) / rows)) : height;
   return (
     <div ref={box} role="group" aria-label={label} data-beside={beside} className={`oui-cores grid min-w-0 ${className}`}
@@ -86,7 +88,7 @@ const CoreBars = ({ cores, height = 56, label, tone = loadTone, onClick, pressed
         <div key={kind} data-kind={kind} className="min-w-0">
           {kind && <div className="mb-1 text-xs text-gray-500 dark:text-gray-400">{kind}</div>}
           <div className="grid" style={{ gap: `${GAP}px`, gridTemplateColumns: `repeat(${per[i]}, minmax(0, 1fr))` }}>
-            {own.map((c) => <Bar key={c.id} c={c} height={tall} wide={wide[i]} figures={figures} tone={tone} onClick={onClick} pressed={pressed} />)}
+            {own.map((c) => <Bar key={c.id} c={c} height={tall} wide={wide[i]} small={small} figures={figures} tone={tone} onClick={onClick} pressed={pressed} />)}
           </div>
         </div>
       ))}

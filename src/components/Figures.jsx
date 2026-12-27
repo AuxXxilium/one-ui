@@ -8,18 +8,20 @@ import { h } from 'preact';
 //           value is null, undefined, false or '', is left out
 //           sub: a second, quiet line ("of 46.5 GB"); tone ok, warn or bad
 //   wrap    a long quiet line goes on under itself instead of being cut
+//   large   how many of them, from the first, are large; the others stand in
+//           the size of text on the same line (all)
 //   least   the narrowest a figure may get, in px
 const TONE = { ok: 'text-green-700 dark:text-green-400', warn: 'text-amber-700 dark:text-amber-400', bad: 'text-red-600 dark:text-red-400' };
 
-const Figures = ({ items, label, least = 92, wrap = false, className = '' }) => {
+const Figures = ({ items, label, least = 92, large = Infinity, wrap = false, className = '' }) => {
   const rows = (items || []).filter((x) => x && x.value !== null && x.value !== undefined && x.value !== false && x.value !== '');
   if (!rows.length) return null;
   return (
     <dl aria-label={label} className={`oui-figures grid gap-x-3 gap-y-3 min-w-0 ${className}`} style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${least}px, 1fr))` }}>
-      {rows.map((x) => (
+      {rows.map((x, i) => (
         <div key={x.label} title={x.title} className="min-w-0 flex flex-col">
           <dt className="order-2 text-xs text-gray-500 dark:text-gray-400 wrap-break-word hyphens-auto">{x.label}</dt>
-          <dd className={`order-1 truncate text-lg font-bold leading-tight tabular-nums ${TONE[x.tone] || 'text-gray-900 dark:text-white'}`}>{x.value}</dd>
+          <dd className={`order-1 truncate leading-[1.40625rem] tabular-nums ${i < large ? 'text-lg font-bold' : 'text-sm font-semibold'} ${TONE[x.tone] || 'text-gray-900 dark:text-white'}`}>{x.value}</dd>
           {x.sub && <dd className={`order-3 ${wrap ? 'wrap-anywhere' : 'truncate'} text-xs tabular-nums text-gray-500 dark:text-gray-400`}>{x.sub}</dd>}
         </div>
       ))}
