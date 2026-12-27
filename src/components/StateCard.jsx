@@ -14,7 +14,8 @@ import { Icon } from '../icons';
 //   note      a line in place of a finding
 //   actions   the buttons
 //   rings     [{ key, label, pct, value, tone, title, onClick }]; pct null: no
-//             reading. A ring with onClick is a button
+//             reading; without value the figure is pct as "12%". A ring with
+//             onClick is a button
 //   children  under all of it, over the whole width: more readings (Figures)
 const LOOK = {
   ok: ['shieldCheck', 'bg-green-600/15 text-green-600 dark:text-green-400', ''],
@@ -23,6 +24,12 @@ const LOOK = {
   unknown: ['help', 'bg-amber-500/15 text-amber-600 dark:text-amber-400', 'warn'],
   busy: ['refresh', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', ''],
   quiet: ['shield', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', ''],
+};
+
+// The figure in a ring: the caller's, or its share; a dash where nobody knows.
+const figure = ({ value, pct }) => {
+  if (value !== undefined && value !== null) return value;
+  return pct === null || pct === undefined || Number.isNaN(Number(pct)) ? '—' : `${Math.round(Number(pct))}%`;
 };
 
 const StateCard = ({ state, title, finding, note, icon, actions, rings, label, children, className = '' }) => {
@@ -49,7 +56,7 @@ const StateCard = ({ state, title, finding, note, icon, actions, rings, label, c
               return (
                 <Tag key={r.key} type={r.onClick ? 'button' : undefined} onClick={r.onClick} title={r.title} data-ring={r.key}
                   className={`min-w-0 rounded-xl p-1 ${r.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
-                  <Ring size={68} pct={r.pct} tone={r.tone} value={<span className="text-sm font-bold text-gray-900 dark:text-white">{r.value}</span>} />
+                  <Ring size={68} pct={r.pct} tone={r.tone} value={<span className="text-sm font-bold text-gray-900 dark:text-white">{figure(r)}</span>} />
                   <span className="block mt-1 text-center text-xs text-gray-500 dark:text-gray-400">{r.label}</span>
                 </Tag>
               );
