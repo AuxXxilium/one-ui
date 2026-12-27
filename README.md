@@ -640,7 +640,7 @@ You can also write `class="field"` instead of `inputClass`; it looks the same.
 
 ### CopyField
 
-**A value people can click to copy,** e.g. a share link or a key. It shows "Copied" for a moment afterwards, and it also works on plain `http://` addresses where many copy buttons fail.
+**A value with a copy button,** e.g. a share link or a key; a click on the value copies it too. The button shows a tick for a moment afterwards (words of your own: `copyLabel`, `copiedLabel`, `failedLabel`), and it also works on plain `http://` addresses where many copy buttons fail.
 
 ```jsx
 <CopyField label="Share link:" value="https://example.com/share/4f9a2c" />

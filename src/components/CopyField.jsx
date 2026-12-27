@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { useState, useRef, useEffect, useCallback } from 'preact/hooks';
+import Button from './Button';
 
 // Copy text to the clipboard. navigator.clipboard needs a secure context,
 // and these apps are often reached over plain http on a LAN address, so the
@@ -34,9 +35,12 @@ export const copyText = async (text) => {
   }
 };
 
-// A value that copies itself when clicked. Only the value is copied, not the
+// A value with a button that copies it; a click on the value itself does the
+// same. The button shows a tick for a moment afterwards. Only the value is copied, not the
 // label, so it can be pasted straight into an address bar or a config field.
-const CopyField = ({ label, value, className = '' }) => {
+const CopyField = ({
+  label, value, className = '', copyLabel = 'Copy', copiedLabel = 'Copied', failedLabel = 'Press Ctrl+C',
+}) => {
   const [state, setState] = useState(''); // '' | 'copied' | 'failed'
   const timer = useRef(null);
 
@@ -63,7 +67,7 @@ const CopyField = ({ label, value, className = '' }) => {
       <button
         type="button"
         onClick={onCopy}
-        title="Click to copy"
+        title={copyLabel}
         className="text-xs font-mono text-gray-900 dark:text-white break-all text-left rounded-sm px-1 -mx-1 hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-hidden focus:ring-2 focus:ring-blue-500 cursor-pointer transition-colors"
       >
         {value}
@@ -71,12 +75,13 @@ const CopyField = ({ label, value, className = '' }) => {
       {/* aria-live announces the result without moving focus off the button. */}
       <span
         aria-live="polite"
-        className={`text-xs shrink-0 ml-auto transition-opacity ${state ? 'opacity-100' : 'opacity-0'} ${
+        className={`text-xs shrink-0 ml-auto ${state === 'failed' ? '' : 'sr-only'} transition-opacity ${state ? 'opacity-100' : 'opacity-0'} ${
           state === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
         }`}
       >
-        {state === 'failed' ? 'Press Ctrl+C' : state === 'copied' ? 'Copied' : ''}
+        {state === 'failed' ? failedLabel : state === 'copied' ? copiedLabel : ''}
       </span>
+      <Button variant="secondary" size="xs" iconOnly icon={state === 'copied' ? 'check' : 'copy'} onClick={onCopy} aria-label={copyLabel} title={state === 'copied' ? copiedLabel : copyLabel}>{copyLabel}</Button>
     </div>
   );
 };
