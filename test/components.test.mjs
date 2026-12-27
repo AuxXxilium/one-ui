@@ -161,6 +161,7 @@ try {
   ok(await page.$eval('#state [data-ring=disk]', (e) => e.tagName) === 'BUTTON' && await page.$eval('#state [data-ring=cpu]', (e) => e.tagName) === 'DIV', 'StateCard: a ring with a press is a button');
   ok(await page.$$eval('#statering [data-ring] .relative', (l) => l.map((e) => e.textContent.trim()).join()) === '72%,—,0%', 'StateCard: a ring without a value shows its share, a dash without a reading');
   ok(await page.$eval('#section section', (e) => e.getAttribute('aria-label') === 'Network' && e.innerText.includes('Connected')), 'SectionCard: named by its title, the state beside it');
+  ok(await page.$eval('#section section', (e) => { e.dataset.ouiState = 'warn'; const c = getComputedStyle(e, '::after').borderTopColor; delete e.dataset.ouiState; return c; }) === 'rgb(245, 158, 11)', 'data-oui-state draws the status corner');
   ok(await page.$eval('#facts', (e) => e.querySelectorAll('dt').length === 2 && e.innerText.includes('half')), 'Facts: an empty value is left out with its label');
   ok(await page.$eval('#spark', (e) => e.querySelectorAll('g').length === 1), 'Spark: a line needs two readings');
   ok(await page.$$eval('#fans svg', (l) => l.map((e) => e.dataset.turning).join()) === 'yes,no,no', 'FanPicture: turns only with revolutions');

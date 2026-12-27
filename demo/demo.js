@@ -2888,23 +2888,27 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
    the state of things that run or matter, and for attention anywhere; never
    green or grey on a plain on/off setting (its switch says it). On ::after,
    so no overflow: hidden (the card's menus open inside it). */
+/* By class, or by data-oui-state as <Card>, <InfoTile> and <SectionCard> set
+   it, for apps that have this file and not one-ui.css. Its position stands in
+   a layer: a box placed absolutely by a class keeps its place. */
 .oui-state-edge { position: relative; }
-.oui-state-edge::after {
+@layer components { [data-oui-state] { position: relative; } }
+.oui-state-edge::after, [data-oui-state]:not([data-oui-state=''])::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   border-top: 3px solid var(--oui-state, #9ca3af); border-left: 3px solid var(--oui-state, #9ca3af);
   -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); -webkit-mask-composite: source-in;
   mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); mask-composite: intersect;
 }
-.oui-state-run, .oui-state-ok { --oui-state: #22c55e; }
-.oui-state-pause, .oui-state-warn { --oui-state: #f59e0b; }
-.oui-state-error { --oui-state: #ef4444; }
-.oui-state-start, .oui-state-busy { --oui-state: #3b82f6; }
-.oui-state-start::after, .oui-state-busy::after { animation: oui-state-breathe 1.8s ease-in-out infinite; }
-.oui-state-stop { --oui-state: #9ca3af; }
-.dark .oui-state-stop { --oui-state: #52525b; }
+.oui-state-run, .oui-state-ok, [data-oui-state='run'], [data-oui-state='ok'] { --oui-state: #22c55e; }
+.oui-state-pause, .oui-state-warn, [data-oui-state='pause'], [data-oui-state='warn'] { --oui-state: #f59e0b; }
+.oui-state-error, [data-oui-state='error'] { --oui-state: #ef4444; }
+.oui-state-start, .oui-state-busy, [data-oui-state='start'], [data-oui-state='busy'] { --oui-state: #3b82f6; }
+[data-oui-state='start']::after, [data-oui-state='busy']::after, .oui-state-start::after, .oui-state-busy::after { animation: oui-state-breathe 1.8s ease-in-out infinite; }
+[data-oui-state='stop'], .oui-state-stop { --oui-state: #9ca3af; }
+.dark [data-oui-state='stop'], .dark .oui-state-stop { --oui-state: #52525b; }
 @keyframes oui-state-breathe { 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) {
-  .oui-state-start::after, .oui-state-busy::after { animation: none; }
+  [data-oui-state='start']::after, [data-oui-state='busy']::after, .oui-state-start::after, .oui-state-busy::after { animation: none; }
 }
 
 /* A page's list inside a window (WindowColumns, columns.jsx; the rows are
