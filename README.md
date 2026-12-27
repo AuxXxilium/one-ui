@@ -688,6 +688,10 @@ const [start, setStart] = useState('08:30');
 // To show something:
 <Modal isOpen={open} onClose={close} title="Project Apollo">…</Modal>
 
+// A form: its Save stands at the top beside the ✕, which is the Cancel:
+<Modal isOpen={open} onClose={close} title="Edit the user" saves
+       onConfirm={save} confirmLabel="Save">…</Modal>
+
 // To ask before doing something (gives Cancel + your button):
 <Modal isOpen={open} onClose={close} title="Delete this file?" size="sm"
        message="It will be removed for good."
@@ -700,8 +704,9 @@ const [start, setStart] = useState('08:30');
 | Option | Meaning |
 |---|---|
 | `size` | `sm`, `md` *(default)*, `lg`, `xl`, or `full` for a log or a console. |
-| `footer` | Your own buttons for the bottom bar, or `false` for no bottom bar. By default it shows a Close button. |
+| `footer` | Your own buttons for the bottom bar. By default there is none: the ✕ closes, and no second button says the same. |
 | `onConfirm`, `confirmLabel`, `confirmVariant`, `confirmIcon` | Turns the bottom bar into Cancel + a confirm button. Both carry an icon beside their word: Cancel an x, the confirm button `confirmIcon` (a check unless you give the action's own, e.g. `trash` for Delete). When `onConfirm` returns a promise the button waits for it, and a second click does nothing. |
+| `saves` | The dialog is a form: the confirm button stands at the top beside the ✕, with no bottom bar. Without it the dialog is a question. |
 | `confirmDisabled` | The confirm button off, for a form still incomplete. |
 | `headerExtra`, `hideClose` | Controls beside the title; no ✕, for a header with a Cancel of its own. |
 | `still` | No fading in, where it takes the place of another dialog. |
@@ -889,7 +894,7 @@ const { onContextMenu, onLongPress, contextMenu } = useContextMenu();
 
 - **A second menu:** `{ label: 'Move to', icon: 'swap', items: [ … ] }` opens beside the entry on hover, a click or →, and ← goes back. It flips to the left near the right edge.
 - **A ticked entry:** `checked: true` or `false` shows a tick in the icon column while it is on.
-- **The "…" button:** `<MenuButton items={items} />` opens the same list from a button. Right-click is invisible, so give rows both: build the items once and hand them to each. Its menu is fixed to the window, so a card or a table that scrolls sideways does not cut it off, and it opens upward near the bottom.
+- **The "…" button:** `<MenuButton items={items} />` opens the same list from a button. Right-click is invisible, so give rows both: build the items once and hand them to each. Its menu is fixed to the window, so a card or a table that scrolls sideways does not cut it off, and it opens upward near the bottom. With `text="3 of 5"` it is a drop-down with words; items with `checked` and `stay: true` make a list to tick that stays open.
 
 ```jsx
 const items = [

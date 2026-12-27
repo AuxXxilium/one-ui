@@ -47,13 +47,16 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 //
 //   title       a string or anything to render
 //   size        sm, md, lg, xl, or full (a log, a console)
-//   footer      what sits in the bottom bar: your own buttons, or false for
-//               none. Left out, it is a Close button - or Cancel and a
-//               confirm button when onConfirm is given. Every one of them
-//               has an icon beside its word: Cancel and Close an x, the
-//               confirm button confirmIcon - a check unless you name the
-//               action's own (trash for Delete, power for Shut down...).
-//   onConfirm   may return a promise: the button waits until it settles, and
+//   footer      what sits in the bottom bar: your own buttons. Left out there
+//               is none: the x closes, and no second button says the same.
+//               Only a question (onConfirm without saves) and a dialog with
+//               hideClose have one, as they need it
+//   onConfirm   a question ("Delete this file?"): Cancel and the confirm
+//               button below it, with confirmIcon - a check unless you name
+//               the action's own (trash for Delete, power for Shut down...)
+//   saves       the dialog is a form: its confirm button ("Save", "Create")
+//               stands at the top beside the x, and the x is the Cancel
+//               onConfirm may return a promise: the button waits until it settles, and
 //               a second click before then does nothing
 //   confirmDisabled   the button off, for a form still incomplete
 //   headerExtra controls of the dialog as a whole, before the close button
@@ -75,7 +78,7 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 // words (IconOnly).
 const Modal = ({
   isOpen, onClose, title, children, message, size = 'md',
-  footer, showFooter = true, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check',
+  footer, showFooter = true, saves = false, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check',
   confirmDisabled = false, headerExtra, headerBelow = false, hideClose = false, scrollBody = true, still = false, type,
   iconSize, cancelLabel = 'Cancel', closeLabel = 'Close', successLabel = 'Success',
 }) => {
@@ -138,12 +141,16 @@ const Modal = ({
 
   if (!isOpen) return null;
 
-  const defaultFooter = onConfirm ? (
+  const confirmButton = (
+    <Button onClick={confirm} variant={confirmVariant} icon={confirmIcon} iconSize={iconSize} disabled={pending || confirmDisabled}>{confirmLabel}</Button>
+  );
+  const atTop = saves && onConfirm;
+  const defaultFooter = onConfirm && !atTop ? (
     <Fragment>
       <Button onClick={onClose} variant="secondary" icon="close" iconSize={iconSize}>{cancelLabel}</Button>
-      <Button onClick={confirm} variant={confirmVariant} icon={confirmIcon} iconSize={iconSize} disabled={pending || confirmDisabled}>{confirmLabel}</Button>
+      {confirmButton}
     </Fragment>
-  ) : (
+  ) : hideClose && (
     <Button onClick={onClose} variant="secondary" icon="close" iconSize={iconSize}>{closeLabel}</Button>
   );
   const footerContent = footer === false || !showFooter ? null : footer || defaultFooter;
@@ -167,6 +174,7 @@ const Modal = ({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 shrink-0">
         <h2 className={`text-base font-semibold text-gray-900 dark:text-white ${headerExtra ? (headerBelow ? 'min-w-0 max-sm:flex-1 sm:shrink-0 sm:whitespace-nowrap' : 'shrink-0 whitespace-nowrap') : 'min-w-0 flex-1'}`}>{title}</h2>
         {headerExtra && <div className={`flex flex-wrap items-center justify-end gap-x-3 gap-y-2 ml-auto min-w-0 ${headerBelow ? 'max-sm:order-last max-sm:w-full' : ''}`}>{headerExtra}</div>}
+        {atTop && <div className={`shrink-0 ${headerExtra ? '' : 'ml-auto'}`}>{confirmButton}</div>}
         {!hideClose && (
           <button
             type="button"

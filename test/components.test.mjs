@@ -115,6 +115,14 @@ try {
   await page.evaluate(() => window.settle()); await wait(50);
   await page.keyboard.press('Escape'); await wait(50);
   ok(await count('[data-modal]') === 0 && await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'closed, the page scrolls again');
+  await page.click('#form'); await wait(50);
+  ok(await page.$$eval('[data-modal] button', (e) => { const [s, x] = e.map((b) => b.getBoundingClientRect()); return e.length === 2 && e[0].textContent.trim() === 'Sichern' && e[1].getAttribute('aria-label') === 'Zu' && s.right <= x.left && s.top < x.bottom && x.top < s.bottom; }), 'a form: its save button beside the x, nothing below');
+  await page.click('[data-modal] button'); await wait(50);
+  ok(await count('[data-modal]') === 0 && await page.evaluate(() => window.LOG.includes('saved')), 'a form saves and closes');
+  await page.click('#pick button'); await wait(50);
+  await page.click('#pick [role=menuitemcheckbox]'); await wait(50);
+  ok(await count('#pick [role=menu]') === 1 && (await text('#pick button')).trim() === '1 of 2' && await page.$eval('#pick [role=menuitemcheckbox]', (e) => e.getAttribute('aria-checked')) === 'false', 'a list to tick stays open, its button counts');
+  await page.keyboard.press('Escape'); await wait(50);
 
   // A folded group
   ok(await count('#folded') === 0 && (await text('#fold')).includes('1 update') && await count('#forced') === 1, 'Fold: closed at first with its badges in sight, open when it has to be');

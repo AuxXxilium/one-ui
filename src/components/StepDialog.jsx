@@ -143,8 +143,9 @@ const StepDialog = ({
           {footer ? <div className="flex flex-wrap items-center justify-end gap-2 w-full">{footer}</div> : (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 w-full">
             {info && <div className="max-lg:w-full lg:order-2 lg:flex-1 min-w-0">{info}</div>}
-            <Button className="lg:order-1" variant="secondary" icon={at || onBack ? 'chevronLeft' : 'close'} iconSize={iconSize} disabled={locked}
-              onClick={() => (at ? go(at - 1) : (onBack || onClose)())}>{at || onBack ? w.back : w.cancel}</Button>
+            {/* On the first step the x is the way out. */}
+            {(at > 0 || onBack) && <Button className="lg:order-1" variant="secondary" icon="chevronLeft" iconSize={iconSize} disabled={locked}
+              onClick={() => (at ? go(at - 1) : onBack())}>{w.back}</Button>}
             <div className="ml-auto lg:order-3 flex flex-wrap justify-end gap-2">
               {fast}
               {/* Two buttons, not one with another word: the focus of the one

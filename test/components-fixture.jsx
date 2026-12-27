@@ -21,6 +21,8 @@ const rule = (glyph, name) => isPlainAction(glyph, name, tr);
 const Controls = () => {
   const [outer, setOuter] = useState(false);
   const [inner, setInner] = useState(false);
+  const [form, setForm] = useState(false);
+  const [ticked, setTicked] = useState(['a', 'b']);
   const [on, setOn] = useState(false);
   const [step, setStep] = useState('b');
   const [view, setView] = useState('one');
@@ -61,6 +63,9 @@ const Controls = () => {
         <IconOnly.Provider value={rule}><Button id="in" icon="refresh" onClick={() => setInner(true)}>Neu laden</Button></IconOnly.Provider>
         <Modal isOpen={inner} onClose={() => setInner(false)} title="Inner" closeLabel="Zu">inner</Modal>
       </Modal>
+      <Button id="form" onClick={() => setForm(true)}>Form</Button>
+      <Modal isOpen={form} onClose={() => setForm(false)} title="Form" closeLabel="Zu" saves confirmLabel="Sichern" onConfirm={() => { log('saved'); setForm(false); }}>form</Modal>
+      <div id="pick"><MenuButton text={`${ticked.length} of 2`} label="Lines" items={['a', 'b'].map((x) => ({ label: x, stay: true, checked: ticked.includes(x), onClick: () => setTicked(ticked.includes(x) ? ticked.filter((y) => y !== x) : [...ticked, x]) }))} /></div>
     </div>
   );
 };

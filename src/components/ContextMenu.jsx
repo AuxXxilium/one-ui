@@ -19,14 +19,15 @@ import { Icon } from '../icons';
 //
 // menu is {x, y, title?, items} while open and null otherwise. Each item is
 //
-//   { label, onClick, icon?, danger?, disabled?, title?, checked? }
+//   { label, onClick, icon?, danger?, disabled?, title?, checked?, stay? }
 //   { label, icon?, items: [...] }      a second menu, opened beside it
 //   'separator'                         a rule between groups
 //
 // A falsy item is left out, so a caller can write `canEdit && {...}` inline.
 // checked (true or false) makes the entry a tick-box entry: a tick in the
 // icon column while it is on. Picking an entry closes the menu first, so a
-// dialog the action opens is not drawn under it.
+// dialog the action opens is not drawn under it - except with stay: true, for
+// a list to tick several of.
 //
 // It closes on a click or right-click anywhere else, on Escape, and when the
 // page scrolls, resizes or loses focus: a menu left floating where the content
@@ -170,7 +171,7 @@ const MenuItems = ({ items, onPick, column = hasGlyphs(items) }) => (
           title={item.title}
           className={rowClass(item)}
           onClick={() => {
-            onPick();
+            if (!item.stay) onPick();
             if (item.onClick) item.onClick();
           }}
         >
@@ -188,7 +189,8 @@ const MenuItems = ({ items, onPick, column = hasGlyphs(items) }) => (
 const useCloseOutside = (open, ref, onClose, alsoOnMove) => {
   useEffect(() => {
     if (!open) return undefined;
-    const close = () => onClose();
+    // Not for the menu's own list scrolling.
+    const close = (e) => { if (!(ref.current && e.target instanceof Node && ref.current.contains(e.target))) onClose(); };
     const onPointer = (e) => {
       if (ref.current && !ref.current.contains(e.target)) onClose();
     };
@@ -352,6 +354,8 @@ export const useContextMenu = ({ label } = {}) => {
 //   items      as ContextMenu's
 //   label      the button's tooltip and accessible name ("More actions")
 //   icon       the glyph, "more" by default
+//   text       words in the button instead of the glyph, with an arrow: a
+//              drop-down ("3 of 5"), for a list to tick
 //   align      'right' (default) or 'left': which edge of the button the
 //              menu lines up with
 //
@@ -361,7 +365,7 @@ export const useContextMenu = ({ label } = {}) => {
 // scrolls, as the right-click menu does. Its button carries aria-expanded,
 // which under glass lifts the card it sits in above the cards after it while
 // it is open.
-export const MenuButton = ({ items, label = 'More actions', icon = 'more', align = 'right', className = '' }) => {
+export const MenuButton = ({ items, label = 'More actions', icon = 'more', text, align = 'right', className = '' }) => {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const menuRef = useRef(null);
@@ -394,11 +398,11 @@ export const MenuButton = ({ items, label = 'More actions', icon = 'more', align
         aria-haspopup="menu"
         aria-expanded={open}
         title={label}
-        aria-label={label}
+        aria-label={text ? `${label}: ${text}` : label}
         // The same square as a Button beside it, with a drawn ellipsis.
-        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gray-200/70 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-300 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500"
+        className={`inline-flex items-center justify-center ${text ? 'gap-1.5 h-8 pl-2.5 pr-2 text-sm whitespace-nowrap' : 'w-8 h-8'} rounded-lg bg-gray-200/70 hover:bg-gray-200 text-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-300 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500`}
       >
-        <Icon icon={icon} size={16} />
+        {text ? <Fragment>{text}<Icon icon="chevronDown" size={14} className="opacity-60" /></Fragment> : <Icon icon={icon} size={16} />}
       </button>
       {open && (
         <div
@@ -407,7 +411,7 @@ export const MenuButton = ({ items, label = 'More actions', icon = 'more', align
           tabIndex={-1}
           aria-label={label}
           // Hidden until placed, so it never shows for a frame at 0,0.
-          className={`fixed z-50 text-left focus:outline-hidden ${WIDTH} ${PANEL}`}
+          className={`fixed z-50 text-left focus:outline-hidden ${WIDTH} ${PANEL} ${live.some((i) => i.items) ? '' : 'max-h-[calc(100dvh-1rem)] overflow-y-auto scrollbar-thin'}`}
           style={{ left: '0px', top: '0px', visibility: 'hidden' }}
           onKeyDown={(e) => onMenuKey(e)}
         >
