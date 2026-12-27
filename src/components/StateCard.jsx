@@ -10,7 +10,8 @@ import { Icon } from '../icons';
 //   title     the sentence ("Your NAS is running")
 //   finding   { text, so, tone, title }: what is wrong and what it means; tone
 //             error or warning. The card's edge carries it even where the
-//             title stays calm.
+//             title stays calm. Without one it shows the state: green, blue
+//             while busy, grey when quiet.
 //   note      a line in place of a finding
 //   actions   the buttons
 //   rings     [{ key, label, pct, value, tone, title, onClick }]; pct null: no
@@ -18,12 +19,12 @@ import { Icon } from '../icons';
 //             onClick is a button
 //   children  under all of it, over the whole width: more readings (Figures)
 const LOOK = {
-  ok: ['shieldCheck', 'bg-green-600/15 text-green-600 dark:text-green-400', ''],
+  ok: ['shieldCheck', 'bg-green-600/15 text-green-600 dark:text-green-400', 'ok'],
   warning: ['warning', 'bg-amber-500/15 text-amber-600 dark:text-amber-400', 'warn'],
   error: ['warning', 'bg-red-500/15 text-red-600 dark:text-red-400', 'error'],
   unknown: ['help', 'bg-amber-500/15 text-amber-600 dark:text-amber-400', 'warn'],
-  busy: ['refresh', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', ''],
-  quiet: ['shield', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', ''],
+  busy: ['refresh', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', 'busy'],
+  quiet: ['shield', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', 'stop'],
 };
 
 // The figure in a ring: the caller's, or its share; a dash where nobody knows.
@@ -34,7 +35,7 @@ const figure = ({ value, pct }) => {
 
 const StateCard = ({ state, title, finding, note, icon, actions, rings, label, children, className = '' }) => {
   const [glyph, tile, own] = LOOK[state] || LOOK.quiet;
-  const edge = own || (finding ? (finding.tone === 'error' ? 'error' : 'warn') : '');
+  const edge = finding && !['warn', 'error'].includes(own) ? (finding.tone === 'error' ? 'error' : 'warn') : own;
   return (
     <section aria-label={label} data-state={state} className={`@container rounded-2xl panel ${edge ? `oui-state-edge oui-state-${edge}` : ''} ${className}`}>
       <div className="p-4 flex flex-wrap items-center gap-x-4 gap-y-4">

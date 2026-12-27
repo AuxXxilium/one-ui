@@ -158,6 +158,7 @@ try {
   ok(listed.length === 5 && listed[0] === 'Chip 40 °C' && await count('#phone .oui-board-item') === 0, `BoardView list: the devices stand under the drawing where it is narrow (${listed.join(' | ')})`);
   ok(await count('#few .oui-board-list') === 0, 'BoardView: no list where the names stand beside it');
   ok(await page.$eval('#state section', (e) => e.className.includes('oui-state-warn') && e.querySelector('h2').textContent === 'Runs' && e.innerText.includes('Not usable')), 'StateCard: the edge carries the finding, the title stays calm');
+  ok(await page.$eval('#statering section', (e) => e.className.includes('oui-state-ok')), 'StateCard: green where all is well');
   ok(await page.$eval('#state [data-ring=disk]', (e) => e.tagName) === 'BUTTON' && await page.$eval('#state [data-ring=cpu]', (e) => e.tagName) === 'DIV', 'StateCard: a ring with a press is a button');
   ok(await page.$$eval('#statering [data-ring] .relative', (l) => l.map((e) => e.textContent.trim()).join()) === '72%,—,0%', 'StateCard: a ring without a value shows its share, a dash without a reading');
   ok(await page.$eval('#section section', (e) => e.getAttribute('aria-label') === 'Network' && e.innerText.includes('Connected')), 'SectionCard: named by its title, the state beside it');
