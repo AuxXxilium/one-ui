@@ -18,6 +18,8 @@ import { rowsOf } from './TileRows';
 const LINE = 'absolute bg-blue-400 dark:bg-blue-600';
 const DROP = 14;  // from the line over a row down to its tiles
 const SIDE = 14;  // room for the line down the left side
+const STEM = 21;  // in a list it comes down from the middle of the head's icon,
+const LIST = 34;  // and the tiles stand this far in
 
 const Head = ({ icon, label, note, title, left }) => (
   <div data-head title={title} className={`w-fit max-w-full flex items-center gap-2 rounded-xl px-3 py-1.5 bg-gray-200/60 dark:bg-white/[0.07] ${left ? '' : 'mx-auto'}`}>
@@ -61,15 +63,15 @@ const WiredTiles = ({ icon, label, note, title, min = 208, gap = 8, max = 6, cla
         const last = r === rows.length - 1;
         // The line down the side: from the first row's line to the last row's.
         const side = many && (list
-          ? <span aria-hidden="true" className={LINE} style={{ left: 0, width: '2px', top: 0, height: last ? 'calc(50% + 5px)' : '100%' }} />
+          ? <span aria-hidden="true" className={LINE} style={{ left: `${STEM}px`, width: '2px', top: 0, height: last ? 'calc(50% + 5px)' : '100%' }} />
           : <span aria-hidden="true" className={LINE} style={{ left: 0, width: '2px', top: r ? 0 : `${DROP}px`, height: last ? `${DROP}px` : r ? '100%' : `calc(100% - ${DROP}px)` }} />);
         return (
-          <div key={r} data-row={k} className="relative flex" style={{ gap: `${gap}px`, paddingTop: list ? '8px' : `${2 * DROP}px`, paddingLeft: many ? `${SIDE}px` : undefined }}>
+          <div key={r} data-row={k} className="relative flex" style={{ gap: `${gap}px`, paddingTop: list ? '8px' : `${2 * DROP}px`, paddingLeft: list ? `${LIST}px` : many ? `${SIDE}px` : undefined }}>
             {side}
             {!r && !list && <span aria-hidden="true" className={LINE} style={{ left: 'calc(50% - 1px)', width: '2px', top: 0, height: `${DROP}px` }} />}
             {own.map((c, i) => (
               <div key={c.key ?? i} data-wired className="relative flex min-w-0 flex-1 basis-0">
-                {list ? <span aria-hidden="true" className={LINE} style={{ left: `-${SIDE}px`, width: `${SIDE}px`, top: 'calc(50% - 1px)', height: '2px' }} /> : [
+                {list ? <span aria-hidden="true" className={LINE} style={{ left: `${STEM - LIST}px`, width: `${LIST - STEM}px`, top: 'calc(50% - 1px)', height: '2px' }} /> : [
                   <span key="d" aria-hidden="true" className={LINE} style={{ left: 'calc(50% - 1px)', width: '2px', top: `-${DROP}px`, height: `${DROP}px` }} />,
                   // Half a tile to each side, where something is there to reach.
                   (i > 0 || many) && <span key="l" aria-hidden="true" className={LINE} style={{ left: i ? `-${gap / 2}px` : `-${SIDE}px`, right: '50%', top: `-${DROP}px`, height: '2px' }} />,

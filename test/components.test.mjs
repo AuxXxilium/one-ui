@@ -214,6 +214,8 @@ try {
   ok(await count('#bell li') === 4 && await count('#bell [data-new]') === 0 && await page.evaluate(() => window.LOG.includes('bell') && JSON.parse(localStorage.getItem('t-bell')).ids.join() === 'up'), 'NoticeBell: open, all are listed and seen');
   await page.click('#bell li button'); await wait(50);
   ok(await count('#bell [role=dialog]') === 0 && await page.evaluate(() => window.LOG.includes('went')), 'NoticeBell: an entry leads to its page and closes the list');
+  // In a list the line starts where the head's lower edge is straight, not at its round corner.
+  ok(await page.$eval('#wired2w300', (e) => { const h = e.querySelector('[data-head]'); const l = [...e.querySelectorAll('span[aria-hidden].absolute')].map((x) => x.getBoundingClientRect()).find((x) => x.width < 3); return l.left >= h.getBoundingClientRect().left + parseFloat(getComputedStyle(h).borderBottomLeftRadius); }), 'WiredTiles: the line meets the head beside its round corner');
   // Every tile is reached by a line that starts at the head, and no line leaves the box.
   const wired = await page.$$eval('[id^=wired]', (l) => l.map((e) => {
     const box = e.getBoundingClientRect(); const R = (x) => x.getBoundingClientRect(); const near = (a, b) => a.left <= b.right + 1 && b.left <= a.right + 1 && a.top <= b.bottom + 1 && b.top <= a.bottom + 1;
