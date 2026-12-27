@@ -67,6 +67,8 @@ export { default as MiniPlayer } from './components/MiniPlayer';
 export {
   openMedia, closeViewer, closePlayer, stepViewer, stepPlayer, subscribeMedia, mediaKindOf,
 } from './media';
+export { default as FileView, PathBar, FILE_KINDS, FILE_WORDS, modifiedLabel } from './components/FileView';
+export { default as PlaceList } from './components/PlaceList';
 export { default as StatsWidget, formatRate, formatBytes } from './components/StatsWidget';
 export { default as Credits, ONE_UI_CREDITS } from './components/Credits';
 export { ICONS, Icon, IconTile, IconLabel, PLAIN_ICONS, PLAIN_NAMES, isPlainAction } from './icons';

@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, WiredTiles, NoticeBell, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, WayMap, Secret, SecretText, SecretInput, Shares, UsageFigures, MachinePicture, CardPicture, ChipPicture, Page as LookPage, SwitchTile, ThingRow, CanList, NotRead,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, WiredTiles, NoticeBell, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, WayMap, Secret, SecretText, SecretInput, Shares, UsageFigures, MachinePicture, CardPicture, ChipPicture, Page as LookPage, SwitchTile, ThingRow, CanList, NotRead, FileView, PathBar, PlaceList,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -261,4 +261,25 @@ const Fill = () => {
   );
 };
 
-render(q.get('view') === 'fill' ? <Fill /> : q.get('view') === 'steps' ? <StepsDemo /> : q.get('view') === 'board' ? <Boards /> : q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));
+const FILES = [
+  { key: '/v/b.iso', path: '/v/b.iso', name: 'b.iso', kind: 'iso', size: 5e9, mtime: 1000, users: [{ name: 'Windows', running: true }] },
+  { key: '/v/a.qcow2', path: '/v/a.qcow2', name: 'a.qcow2', kind: 'disk', size: 9e9, mtime: 2000, users: [], badge: 'qcow2' },
+  { key: '/v/z', path: '/v/z', name: 'z', dir: true, kind: 'folder' },
+];
+const FilesDemo = () => {
+  const [marked, setMarked] = useState(new Set());
+  const [at, setAt] = useState('/v/iso');
+  return (
+    <div className="@container" style={{ width: q.get('w') || '1200px' }}>
+      <div className="grid gap-3 grid-cols-[minmax(0,1fr)] @4xl:grid-cols-[16.5rem_minmax(0,1fr)] items-start">
+        <PlaceList path={at} onGo={setAt} folders={async (p) => [{ path: `${p}/sub`, label: 'sub' }]}
+          sections={[{ id: 'own', label: 'Own', add: { label: 'Another folder', run: () => log('add') }, rows: [{ path: '/v', label: 'Volume', tree: true, pct: 90 }, { path: '/v/iso', label: 'Discs', sub: 'two' }] }]} />
+        <FileView columns="users" rows={FILES} selected={marked} onSelect={setMarked} onOpen={(r) => { if (!r.dir) return false; log(`open ${r.name}`); return true; }}
+          menuOf={(list) => [{ label: 'Delete', icon: 'trash', key: 'Delete', main: true, danger: true, onClick: () => log(`delete ${list.map((r) => r.name).join('+')}`) }]}
+          address={<PathBar path={at} parent={null} crumbs={[{ label: 'Volume', path: '/v' }, { label: 'iso', path: '/v/iso' }]} onNavigate={setAt} filter="" onFilter={() => {}} />} />
+      </div>
+    </div>
+  );
+};
+
+render(q.get('view') === 'files' ? <FilesDemo /> : q.get('view') === 'fill' ? <Fill /> : q.get('view') === 'steps' ? <StepsDemo /> : q.get('view') === 'board' ? <Boards /> : q.get('view') === 'pages' ? <Pages /> : q.get('view') === 'desktop' ? <Desk /> : <Controls />, document.getElementById('app'));

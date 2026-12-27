@@ -917,6 +917,19 @@ const items = [
 
 **Turn the browser's menu off** where an app has its own: `useNoBrowserMenu()` once, in the app. Right-click then opens the app's menu where it has one, and does nothing anywhere else. Text fields keep the browser's menu, for paste and spelling. The demo does this: its **Menus** page has a menu on each card and one for the page, and right-clicking anywhere else does nothing.
 
+### FileView
+
+**A file browser.** From Ignis's Files page: `PlaceList` is the places at the left with their folders, `FileView` one folder as a list or as tiles, `PathBar` its address and search. A click opens, the checkbox, Ctrl, Shift and Space mark, a right-click or a long press opens the menu, and what is marked has its actions in a bar. The app says what the entries are and what can be done with them:
+
+```jsx
+<FileView columns="users" rows={rows} selected={selected} onSelect={setSelected}
+  onOpen={(row) => (row.dir ? go(row.path) : false)}
+  menuOf={(marked) => [{ label: 'Delete', icon: 'trash', key: 'Delete', main: true, danger: true, onClick: () => remove(marked) }]}
+  address={<PathBar path={path} parent={parent} crumbs={crumbs} onNavigate={go} filter={text} onFilter={setText} />} />
+```
+
+`kind` names the glyph and its colour (`FILE_KINDS`: folder, disk, iso, machine, image, pdf ...; `kinds` adds an app's own). `users` says who uses a file and shows in a column, or under the name where there is no room. `words` takes the words in another language.
+
 ### Lightbox and music player
 
 **Pictures and videos open over the page, music plays in a small player.** From Firevisor's Storage and Drive. The lightbox shows the name and "3 of 12", the one before and after at the sides, and Download and Close; Escape closes it and the arrow keys step. The player docks at the bottom left, keeps playing while people go on to other pages, and moves on to the next piece by itself.
@@ -1450,7 +1463,7 @@ src/                  The preset (Preact + Tailwind)
                         TabbedCard, Button, StatusBadge, Chips, Fold, Ring, ToggleSwitch,
                         AutoRefresh, Segmented, Modal, Toaster, CopyField, TimePicker,
                         Feedback (Loading, Empty, Notice, ProgressBar), ContextMenu
-                        (and MenuButton), MediaViewer, MiniPlayer, StatsWidget,
+                        (and MenuButton), FileView, PlaceList, MediaViewer, MiniPlayer, StatsWidget,
                         RestartScreen, AccountMenu, Clock, TopBar, Credits
   components/desktop/   Desktop, Window, Taskbar
   index.js              everything, from one place: import { Card } from 'one-ui'

@@ -324,6 +324,27 @@ try {
   ok(d === a, `and back to the same: ${d}`);
   ok(await filled(300, 3) === '300 3/3 3 3 100 200' && await page.$eval('#filllist [data-item]', (e) => e.offsetHeight) === 54, 'all shown: the rows grow, up to a limit');
 
+  // A file browser
+  await page.goto(url('view=files')); await page.waitForSelector('[data-row]');
+  const files = () => page.$$eval('[data-row]', (l) => l.map((r) => r.textContent.match(/^(z|a\.qcow2|b\.iso)/)[0]).join());
+  ok(await files() === 'z,a.qcow2,b.iso', `FileView: folders first, then by name: ${await files()}`);
+  const saidOf = () => page.evaluate(() => (window.LOG || []).join());
+  await page.click('[data-row]:nth-child(1)'); ok(await saidOf() === 'open z', 'a click opens a folder');
+  await page.click('[data-row]:nth-child(2)'); await page.keyboard.down('Control'); await page.click('[data-row]:nth-child(3)'); await page.keyboard.up('Control'); await wait(50);
+  ok(await page.$eval('[role=toolbar]', (e) => e.textContent.startsWith('2 marked') && e.textContent.includes('Delete')), 'what nothing opens is marked, Ctrl adds one, the bar has their actions');
+  await page.keyboard.press('Delete'); ok((await saidOf()).endsWith('delete a.qcow2+b.iso'), 'the Delete key is for all the marked ones');
+  await page.click('[data-row]:nth-child(1)', { button: 'right' }); await wait(50);
+  ok(await page.$eval('[role=menu]', (e) => e.textContent === 'zDelete'), 'a right-click on another row is for that one');
+  await page.keyboard.press('Escape');
+  await page.click('[aria-label="Tiles"]'); await wait(50); ok(await page.$eval('[data-row]:nth-child(3)', (e) => e.offsetHeight > 100 && e.textContent.includes('Used by Windows')), 'as tiles, with who uses it');
+  await page.click('[aria-label="List"]');
+  ok(await page.$eval('nav [aria-current]', (e) => e.textContent) === 'Discstwo', 'PlaceList: the closest place is marked');
+  await page.click('[aria-label="Show the folders in Volume"]'); await wait(50);
+  ok(await page.$$eval('nav button', (l) => l.some((b) => b.textContent === 'sub')), 'its folders open below it');
+  await page.click('nav [aria-label="Another folder"]'); ok((await saidOf()).endsWith('add'), 'and the plus adds one');
+  await page.goto(url('view=files&w=360px')); await page.waitForSelector('[data-row]');
+  ok(await page.evaluate(() => !document.querySelector('nav').offsetHeight && [...document.querySelectorAll('[role=group] button')].filter((b) => b.offsetHeight).length >= 3 && document.querySelector('[data-row]:nth-child(3)').textContent.includes('Used by Windows') && document.querySelector('[data-row]').closest('.\\@container').scrollWidth <= 361), 'narrow: the places as a row, who uses a file under its name');
+
   // Desktop
   await page.goto(url('view=desktop')); await wait(100);
   const W = '[data-win="sys"]';

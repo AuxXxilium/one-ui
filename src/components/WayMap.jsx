@@ -108,7 +108,7 @@ const WayMap = ({ columns, links = [], label, row = 62, wide = false, className 
     const last = i === cols.length - 1;
     if (i) out.push(<div key={`w${i}`} aria-hidden="true" className="flex-1 min-w-4 max-w-5 @md:max-w-48" />);
     out.push(
-      <div key={`c${i}`} className={`grid min-w-0 ${last ? (wide ? 'flex-[7_1_0]' : 'flex-[3_1_0]') : c.length === 1 ? `w-16 shrink-0 ${mid && !i ? '@md:w-auto' : '@md:w-24'}` : 'w-16 @md:w-auto @md:max-w-52 shrink-0'}`} style={{ gridAutoRows: `minmax(${row}px, 1fr)`, alignItems: 'center' }}>
+      <div key={`c${i}`} className={`grid min-w-0 ${last ? (wide ? 'flex-[7_1_0]' : 'flex-[3_1_0]') : c.length === 1 ? `w-16 shrink-0 ${mid && !i ? '@md:w-auto' : '@md:w-24'}` : 'w-[5.5rem] @md:w-auto @md:max-w-52 shrink-0'}`} style={{ gridAutoRows: `minmax(${row}px, 1fr)`, alignItems: 'center' }}>
         {c.map((p) => <Point key={p.id} p={p} first={!i} last={last} alone={c.length === 1} mid={!!mid} />)}
       </div>,
     );
