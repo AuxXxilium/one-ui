@@ -48,14 +48,12 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 //   title       a string or anything to render
 //   size        sm, md, lg, xl, or full (a log, a console)
 //   footer      what sits in the bottom bar: your own buttons. Left out there
-//               is none: the x closes, and no second button says the same.
-//               Only a question (onConfirm without saves) and a dialog with
-//               hideClose have one, as they need it
+//               is none: the x closes, and no second button says the same
 //   onConfirm   a question ("Delete this file?"): Cancel and the confirm
 //               button below it, with confirmIcon - a check unless you name
 //               the action's own (trash for Delete, power for Shut down...)
 //   saves       the dialog is a form: its confirm button ("Save", "Create")
-//               stands at the top beside the x, and the x is the Cancel
+//               stands alone at the bottom, and the x is the Cancel
 //               onConfirm may return a promise: the button waits until it settles, and
 //               a second click before then does nothing
 //   confirmDisabled   the button off, for a form still incomplete
@@ -144,10 +142,9 @@ const Modal = ({
   const confirmButton = (
     <Button onClick={confirm} variant={confirmVariant} icon={confirmIcon} iconSize={iconSize} disabled={pending || confirmDisabled}>{confirmLabel}</Button>
   );
-  const atTop = saves && onConfirm;
-  const defaultFooter = onConfirm && !atTop ? (
+  const defaultFooter = onConfirm ? (
     <Fragment>
-      <Button onClick={onClose} variant="secondary" icon="close" iconSize={iconSize}>{cancelLabel}</Button>
+      {(!saves || hideClose) && <Button onClick={onClose} variant="secondary" icon="close" iconSize={iconSize}>{cancelLabel}</Button>}
       {confirmButton}
     </Fragment>
   ) : hideClose && (
@@ -174,7 +171,6 @@ const Modal = ({
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 shrink-0">
         <h2 className={`text-base font-semibold text-gray-900 dark:text-white ${headerExtra ? (headerBelow ? 'min-w-0 max-sm:flex-1 sm:shrink-0 sm:whitespace-nowrap' : 'shrink-0 whitespace-nowrap') : 'min-w-0 flex-1'}`}>{title}</h2>
         {headerExtra && <div className={`flex flex-wrap items-center justify-end gap-x-3 gap-y-2 ml-auto min-w-0 ${headerBelow ? 'max-sm:order-last max-sm:w-full' : ''}`}>{headerExtra}</div>}
-        {atTop && <div className={`shrink-0 ${headerExtra ? '' : 'ml-auto'}`}>{confirmButton}</div>}
         {!hideClose && (
           <button
             type="button"

@@ -116,8 +116,8 @@ try {
   await page.keyboard.press('Escape'); await wait(50);
   ok(await count('[data-modal]') === 0 && await page.evaluate(() => document.body.style.overflow) !== 'hidden', 'closed, the page scrolls again');
   await page.click('#form'); await wait(50);
-  ok(await page.$$eval('[data-modal] button', (e) => { const [s, x] = e.map((b) => b.getBoundingClientRect()); return e.length === 2 && e[0].textContent.trim() === 'Sichern' && e[1].getAttribute('aria-label') === 'Zu' && s.right <= x.left && s.top < x.bottom && x.top < s.bottom; }), 'a form: its save button beside the x, nothing below');
-  await page.click('[data-modal] button'); await wait(50);
+  ok(await page.$$eval('[data-modal] button', (e) => { const [x, s] = e.map((b) => b.getBoundingClientRect()); return e.length === 2 && e[0].getAttribute('aria-label') === 'Zu' && e[1].textContent.trim() === 'Sichern' && s.top >= x.bottom; }), 'a form: the x at the top, its save button alone at the bottom');
+  await page.click('[data-modal] button:not([aria-label])'); await wait(50);
   ok(await count('[data-modal]') === 0 && await page.evaluate(() => window.LOG.includes('saved')), 'a form saves and closes');
   await page.click('#pick button'); await wait(50);
   await page.click('#pick [role=menuitemcheckbox]'); await wait(50);

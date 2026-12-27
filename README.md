@@ -688,7 +688,7 @@ const [start, setStart] = useState('08:30');
 // To show something:
 <Modal isOpen={open} onClose={close} title="Project Apollo">…</Modal>
 
-// A form: its Save stands at the top beside the ✕, which is the Cancel:
+// A form: Save alone at the bottom, the ✕ is the Cancel:
 <Modal isOpen={open} onClose={close} title="Edit the user" saves
        onConfirm={save} confirmLabel="Save">…</Modal>
 
@@ -706,7 +706,7 @@ const [start, setStart] = useState('08:30');
 | `size` | `sm`, `md` *(default)*, `lg`, `xl`, or `full` for a log or a console. |
 | `footer` | Your own buttons for the bottom bar. By default there is none: the ✕ closes, and no second button says the same. |
 | `onConfirm`, `confirmLabel`, `confirmVariant`, `confirmIcon` | Turns the bottom bar into Cancel + a confirm button. Both carry an icon beside their word: Cancel an x, the confirm button `confirmIcon` (a check unless you give the action's own, e.g. `trash` for Delete). When `onConfirm` returns a promise the button waits for it, and a second click does nothing. |
-| `saves` | The dialog is a form: the confirm button stands at the top beside the ✕, with no bottom bar. Without it the dialog is a question. |
+| `saves` | The dialog is a form: the confirm button stands alone at the bottom, and the ✕ is the Cancel. Without it the dialog is a question. |
 | `confirmDisabled` | The confirm button off, for a form still incomplete. |
 | `headerExtra`, `hideClose` | Controls beside the title; no ✕, for a header with a Cancel of its own. |
 | `still` | No fading in, where it takes the place of another dialog. |
