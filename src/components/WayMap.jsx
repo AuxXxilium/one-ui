@@ -22,7 +22,9 @@ import { Icon } from '../icons';
 // 28 rem on (an @container around it) beside it, unless the column has one
 // point only: there the picture is in the middle of the height whatever stands
 // under it, so the line between two such points is straight. What the lines say is said
-// in words by each point's detail.
+// in words by each point's detail. A name wraps between its words and after a
+// hyphen or a dot, never inside a word: a word too long for its line ends in
+// "..." and has the whole name as its tooltip.
 //
 // From 28 rem on a map whose last column has no extra stands in the middle of
 // its card: with three columns the one in the middle is exactly there, the two
@@ -41,6 +43,13 @@ const Glyph = ({ p, size }) => (
   </span>
 );
 
+// Each part of a name that may stand on a line of its own is a box that is not
+// broken.
+const nameParts = (label) => (typeof label !== 'string' ? label : label.split(/\s+/).filter(Boolean).flatMap((word, i) => [
+  i ? ' ' : null,
+  ...word.match(/[^-./_]*[-./_]+|[^-./_]+/g).map((part, j) => <span key={`${i}.${j}`} data-part className="inline-block max-w-full truncate align-bottom">{part}</span>),
+]));
+
 const Point = ({ p, first, last, alone, mid }) => {
   const Tag = p.onClick ? 'button' : 'div';
   const under = !last && alone;
@@ -51,7 +60,7 @@ const Point = ({ p, first, last, alone, mid }) => {
         {under && <span aria-hidden="true" />}
         <Glyph p={p} size={p.size || (under ? 52 : 42)} />
         <span data-words className={`min-w-0 max-w-full ${last ? '' : under ? 'mt-1.5 self-start' : 'mt-1 @md:mt-0'}`}>
-          <span className={`block font-semibold leading-tight text-gray-900 dark:text-white break-words hyphens-auto ${last ? 'text-sm line-clamp-2' : under ? 'text-xs' : 'text-xs @md:text-sm'}`}>{p.label}</span>
+          <span data-name={typeof p.label === 'string' ? p.label : undefined} className={`block font-semibold leading-tight text-gray-900 dark:text-white ${last ? 'text-sm line-clamp-2' : under ? 'text-xs' : 'text-xs @md:text-sm'}`}>{nameParts(p.label)}</span>
           {p.detail && <span className={`block mt-0.5 leading-tight wrap-anywhere tabular-nums ${last ? 'text-xs' : 'text-[11px] @md:text-xs'} ${TEXT[p.detailTone] || 'text-gray-500 dark:text-gray-400'}`}>{p.detail}</span>}
         </span>
       </Tag>
@@ -69,6 +78,10 @@ const useWires = (box, links, key) => {
     const el = box.current;
     if (!el) return undefined;
     const read = () => {
+      el.querySelectorAll('[data-name]').forEach((n) => {
+        if ([...n.querySelectorAll('[data-part]')].some((s) => s.scrollWidth > s.clientWidth)) n.title = n.dataset.name;
+        else n.removeAttribute('title');
+      });
       const o = el.getBoundingClientRect();
       const at = (id) => [...el.querySelectorAll('[data-point]')].find((p) => p.dataset.point === id);
       const next = links.map((l) => {

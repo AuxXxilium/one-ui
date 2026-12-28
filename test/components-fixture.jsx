@@ -184,6 +184,11 @@ const Boards = () => (
         [{ id: 'gpu', icon: 'disks', label: 'Intel UHD Graphics 730', detail: 'local, private' }, { id: 'net', icon: 'disks', label: 'Online', detail: 'only when chosen' }],
       ]} links={[{ from: 'chat', to: 'app' }, { from: 'api', to: 'app' }, { from: 'app', to: 'gpu' }, { from: 'app', to: 'net' }]} /></div>
     ))}
+    <div id="waylong" className="@container" style="width:330px"><WayMap label="Apps" columns={[
+      [{ id: 'net', icon: 'network', label: 'Internet' }],
+      [{ id: 'app', icon: 'shield', label: 'Nextcloud', self: true }, { id: 'long', icon: 'shield', label: 'Donaudampfschifffahrtsgesellschaft' }],
+      [{ id: 'a', icon: 'disks', label: 'photos.example-home.org' }, { id: 'b', icon: 'disks', label: 'Home Assistant', title: 'Open' }],
+    ]} links={[{ from: 'net', to: 'app' }, { from: 'app', to: 'a' }]} /></div>
     <div id="secrets" style="width:400px"><Facts items={[['MAC', <Secret value="02:00:00:00:00:01" what="MAC" />]]} /><SecretText text={'Serial Number: ABC123\nHours: 9'} find={/Serial Number: (\S+)/g} /><SecretInput aria-label="Its MAC" value="02:00:00:00:00:02" onInput={() => {}} /></div>
     {[['chipsrow', 520], ['chipstext', 300]].map(([id, w]) => <div key={id} id={id} style={`width:${w}px`}><SectionCard title="Intel Core i5-14400" chips={<Chips joined items={[{ label: '10 Cores' }, { label: '16 Threads' }]} />} actions={<Button size="sm" keepLabel>Control</Button>}>x</SectionCard></div>)}
     <div id="usage" style="width:400px;height:320px;display:flex"><SectionCard title="Memory" fill className="w-full"><UsageFigures label="Memory" total={64} rest="free" items={[{ id: 'used', label: 'Programs', value: 20, text: '20 GB', tone: 'bg-purple-500', large: true }, { id: 'free', label: 'Free', value: 18, text: '18 GB', tone: 'bg-gray-300', large: true }, { id: 'cache', label: 'Cache', value: 26, text: '26 GB', tone: 'bg-purple-800' }, { id: 'total', label: 'Total', text: '64 GB' }]} /></SectionCard></div>
