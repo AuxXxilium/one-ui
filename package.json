@@ -32,7 +32,7 @@
   "scripts": {
     "build": "node demo/build.mjs",
     "render": "node demo/build.mjs && node demo/render.mjs",
-    "test": "node bin/check-icons.mjs src demo && node test/columns.test.mjs && node test/components.test.mjs && node test/builder.test.mjs"
+    "test": "node bin/check-icons.mjs src demo && node test/columns.test.mjs && node test/components.test.mjs && node test/builder.test.mjs && node test/parts.test.mjs"
   },
   "author": "AuxXxilium",
   "contributors": [

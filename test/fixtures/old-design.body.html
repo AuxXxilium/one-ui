@@ -1,0 +1,1619 @@
+<body class="oui-app oui-mark-tile">
+
+<header class="oui-titlebar">
+    <div class="oui-brand">
+        <span class="oui-logo">S</span>
+        <div><h2>Old design</h2><p>Made with One UI</p></div>
+    </div>
+    <details class="oui-menu oui-user" data-user>
+        <summary aria-label="Konto" title="Konto">
+            <span class="oui-avatar"><span data-initials>AM</span><span class="oui-count" data-badge>3</span></span>
+            <span class="oui-user-name" data-field="name">Alex Morgan</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+        </summary>
+        <div class="oui-menu-panel" role="menu">
+            <div class="oui-user-card">
+                <span class="oui-avatar oui-avatar-lg" data-initials>AM</span>
+                <div>
+                    <b data-field="name">Alex Morgan</b>
+                    <small>
+                        <span class="oui-tag" data-field="tag">Admin</span>
+                        <span data-field="subtitle">alex@example.com</span>
+                    </small>
+                </div>
+            </div>
+            <div data-user-main>
+                <button type="button" class="oui-menu-item" data-user-look>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+                    <span>Darstellung</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                </button>
+                <hr class="oui-menu-rule">
+                <button type="button" class="oui-menu-item" role="menuitem" data-goto="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                    <span>My profile</span>
+                    <span class="oui-count">2</span>
+                </button>
+                <button type="button" class="oui-menu-item" role="menuitem" data-goto="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3L21 2M17 6l3 3M15 8l2 2"></path></svg>
+                    <span>Change password</span>
+                </button>
+                <hr class="oui-menu-rule">
+                <button type="button" class="oui-menu-item oui-menu-item-danger" role="menuitem" data-action="/api/logout" data-method="POST" data-then="/">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+                    <span>Sign out</span>
+                </button>
+            </div>
+            <div data-user-lookview hidden>
+                <button type="button" class="oui-menu-item oui-menu-back" data-user-back>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                    <span>Darstellung</span>
+                </button>
+                <div class="oui-look">
+                    <span class="oui-label">Modus</span>
+                    <div class="oui-modes">
+                        <button type="button" class="oui-mode" data-set-dark="false" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+                            Hell
+                        </button>
+                        <button type="button" class="oui-mode" data-set-dark="true" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+                            Dunkel
+                        </button>
+                    </div>
+                    <span class="oui-label">Oberfläche</span>
+                    <div class="oui-modes">
+                        <button type="button" class="oui-mode" data-set-glass="false" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+                            Deckend
+                        </button>
+                        <button type="button" class="oui-mode" data-set-glass="true" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path><path d="M3 17.5l9 5 9-5"></path></svg>
+                            Glas
+                        </button>
+                    </div>
+                    <span class="oui-label">Farbe</span>
+                    <div class="oui-row" data-look-colours></div>
+                </div>
+            </div>
+        </div>
+    </details>
+</header>
+
+<aside class="oui-sidebar">
+    <nav class="oui-nav oui-nav-tile" aria-label="Seiten">
+        <a href="#dashboard" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 9.5V20h14V9.5"></path><path d="M10 20v-6h4v6"></path></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="#customers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+            <span>Customers</span>
+        </a>
+        <a href="#new-page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg>
+            <span>New page</span>
+        </a>
+        <a href="#settings-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+            <span>Settings</span>
+        </a>
+        <a href="#machines">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"></rect><rect x="3" y="13" width="18" height="7" rx="1.5"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg>
+            <span>Machines</span>
+        </a>
+        <div class="oui-nav-section">Admin</div>
+        <a href="#settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+            <span>Settings</span>
+        </a>
+        <a href="#everything">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path><path d="M3 17.5l9 5 9-5"></path></svg>
+            <span>Everything</span>
+        </a>
+    </nav>
+    <p class="oui-credits">
+        One UI by 
+        <a href="https://github.com/AuxXxilium">AuxXxilium</a>
+        <br>
+        Designed by 
+        <a href="https://github.com/FulcrumCode">Fulcrum</a>
+    </p>
+</aside>
+
+<main class="oui-main">
+    <section data-page="dashboard" class="oui-stack">
+        <header class="oui-header">
+            <div class="oui-header-title">
+                <span class="oui-icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 9.5V20h14V9.5"></path><path d="M10 20v-6h4v6"></path></svg>
+                </span>
+                <div><h1>Dashboard</h1><p>How things stand today</p></div>
+            </div>
+            <div class="oui-header-actions">
+                <button type="button" class="oui-btn" data-reload>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-7.5-4"></path><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 7.5 4"></path><path d="M20 3v5h-5"></path><path d="M4 21v-5h5"></path></svg>
+                    Refresh
+                </button>
+                <button type="button" class="oui-btn oui-btn-primary" data-toast="A new order was started.">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                    New order
+                </button>
+            </div>
+        </header>
+        <div class="oui-grid">
+            <div class="oui-stat">
+                <div class="oui-stat-label">Orders today</div>
+                <div class="oui-stat-value">128</div>
+            </div>
+            <div class="oui-stat">
+                <div class="oui-stat-label">Revenue (€)</div>
+                <div class="oui-stat-value">6,420</div>
+            </div>
+            <div class="oui-stat">
+                <div class="oui-stat-label">New customers</div>
+                <div class="oui-stat-value">23</div>
+            </div>
+            <div class="oui-stat">
+                <div class="oui-stat-label">Open questions</div>
+                <div class="oui-stat-value">4</div>
+            </div>
+        </div>
+        <section class="oui-card">
+            <div class="oui-card-header">
+                <div><h3>Latest orders</h3><p>The last few that came in</p></div>
+                <div class="oui-row">
+                    <div class="oui-segmented" role="tablist">
+                        <button type="button" role="tab" aria-selected="true">All</button>
+                        <button type="button" role="tab" aria-selected="false">Paid</button>
+                        <button type="button" role="tab" aria-selected="false">Pending</button>
+                    </div>
+                </div>
+            </div>
+            <div class="oui-card-body oui-stack">
+                <div class="oui-table-wrap">
+                    <table class="oui-table" data-empty="Nothing here yet.">
+                        <thead>
+                            <tr>
+                                <th data-key="id" data-kind="mono">Order</th>
+                                <th data-key="customer" data-kind="bold">Customer</th>
+                                <th data-key="city">City</th>
+                                <th data-key="total" data-kind="number" class="oui-num">Total</th>
+                                <th data-key="status" data-kind="badge">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="oui-mono">ORD-10442</td>
+                                <td><b>Mira Holt</b></td>
+                                <td>Lisbon</td>
+                                <td class="oui-num">€120.50</td>
+                                <td><span class="oui-badge oui-badge-success">Paid</span></td>
+                            </tr>
+                            <tr>
+                                <td class="oui-mono">ORD-10443</td>
+                                <td><b>Jonas Weber</b></td>
+                                <td>Oslo</td>
+                                <td class="oui-num">€48.00</td>
+                                <td><span class="oui-badge oui-badge-warning">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td class="oui-mono">ORD-10444</td>
+                                <td><b>Aiko Tanaka</b></td>
+                                <td>Kyoto</td>
+                                <td class="oui-num">€312.90</td>
+                                <td><span class="oui-badge oui-badge-success">Paid</span></td>
+                            </tr>
+                            <tr>
+                                <td class="oui-mono">ORD-10445</td>
+                                <td><b>Leo Duarte</b></td>
+                                <td>Toronto</td>
+                                <td class="oui-num">€19.99</td>
+                                <td><span class="oui-badge oui-badge-error">Refunded</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <div class="oui-grid" style="grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr))">
+            <section class="oui-card">
+                <div class="oui-card-header">
+                    <div><h3>This month</h3></div>
+                </div>
+                <div class="oui-card-body oui-stack">
+                    <div data-progress>
+                        <div class="oui-row" style="justify-content: space-between">
+                            <span class="oui-small">Monthly goal</span>
+                            <span class="oui-small oui-muted" data-percent>64%</span>
+                        </div>
+                        <div class="oui-progress"><span style="width: 64%"></span></div>
+                    </div>
+                    <div data-progress>
+                        <div class="oui-row" style="justify-content: space-between">
+                            <span class="oui-small">Storage used</span>
+                            <span class="oui-small oui-muted" data-percent>38%</span>
+                        </div>
+                        <div class="oui-progress"><span style="width: 38%"></span></div>
+                    </div>
+                </div>
+            </section>
+            <section class="oui-card">
+                <div class="oui-card-header">
+                    <div><h3>Messages</h3></div>
+                </div>
+                <div class="oui-card-body oui-stack">
+                    <div class="oui-notice oui-notice-success">All payments went through last night.</div>
+                    <div class="oui-notice oui-notice-warning">Two orders are waiting for payment.</div>
+                </div>
+            </section>
+        </div>
+    </section>
+    <section data-page="customers" class="oui-stack" hidden>
+        <header class="oui-header">
+            <div class="oui-header-title">
+                <span class="oui-icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                </span>
+                <div><h1>Customers</h1><p>Everyone who ordered</p></div>
+            </div>
+            <div class="oui-header-actions">
+                <button type="button" class="oui-btn" data-toast="The list was exported.">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+                    Export
+                </button>
+                <button type="button" class="oui-btn oui-btn-primary" data-toast="Added.">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+                    Add
+                </button>
+            </div>
+        </header>
+        <section class="oui-card">
+            <div class="oui-card-body oui-stack">
+                <div class="oui-table-wrap">
+                    <table class="oui-table" data-empty="No customers yet.">
+                        <thead>
+                            <tr>
+                                <th data-key="name" data-kind="bold">Name</th>
+                                <th data-key="email">Email</th>
+                                <th data-key="orders" data-kind="number" class="oui-num">Orders</th>
+                                <th data-key="status" data-kind="badge">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Mira Holt</b></td>
+                                <td>mira@example.com</td>
+                                <td class="oui-num">12</td>
+                                <td><span class="oui-badge oui-badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><b>Jonas Weber</b></td>
+                                <td>jonas@example.com</td>
+                                <td class="oui-num">3</td>
+                                <td><span class="oui-badge oui-badge-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><b>Aiko Tanaka</b></td>
+                                <td>aiko@example.com</td>
+                                <td class="oui-num">7</td>
+                                <td><span class="oui-badge oui-badge-warning">Away</span></td>
+                            </tr>
+                            <tr>
+                                <td><b>Leo Duarte</b></td>
+                                <td>leo@example.com</td>
+                                <td class="oui-num">1</td>
+                                <td><span class="oui-badge oui-badge-error">Blocked</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </section>
+    <section data-page="settings" class="oui-stack" hidden>
+        <header class="oui-header">
+            <div class="oui-header-title">
+                <span class="oui-icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+                </span>
+                <div><h1>Settings</h1><p>How the shop runs</p></div>
+            </div>
+        </header>
+        <div class="oui-grid" style="grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr))">
+            <section class="oui-card">
+                <div class="oui-card-header">
+                    <div><h3>Shop</h3><p>Sent to the server when saved</p></div>
+                </div>
+                <div class="oui-card-body oui-stack">
+                    <form data-success="Settings saved.">
+                        <div class="oui-stack">
+                            <div>
+                                <label for="f-shop_name">Shop name</label>
+                                <input id="f-shop_name" name="shop_name" value="Sample Shop" required>
+                            </div>
+                            <div>
+                                <label for="f-email">Contact email</label>
+                                <input id="f-email" name="email" type="email" placeholder="shop@example.com">
+                                <p class="oui-hint">Customers write to this address.</p>
+                            </div>
+                            <div>
+                                <label for="f-currency">Currency</label>
+                                <select id="f-currency" name="currency">
+                                    <option value="EUR" selected>Euro (€)</option>
+                                    <option value="USD">US dollar ($)</option>
+                                    <option value="GBP">Pound (£)</option>
+                                </select>
+                            </div>
+                            <label class="oui-setting">
+                                <span>Email me about new orders</span>
+                                <input type="checkbox" class="oui-switch" name="notify_orders" checked>
+                            </label>
+                            <label class="oui-setting">
+                                <span>Weekly summary<span class="oui-hint">Every Monday morning</span></span>
+                                <input type="checkbox" class="oui-switch" name="weekly">
+                            </label>
+                        </div>
+                        <div class="oui-row" style="justify-content: flex-end; margin-top: 1rem">
+                            <button type="submit" class="oui-btn oui-btn-primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                                Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            <section class="oui-card">
+                <div class="oui-card-header">
+                    <div><h3>Payment</h3><p>What customers can pay with</p></div>
+                </div>
+                <div class="oui-card-body oui-stack">
+                    <form data-success="Payment methods saved.">
+                        <div class="oui-stack">
+                            <label class="oui-check"><input type="checkbox" name="card" checked>Card</label>
+                            <label class="oui-check"><input type="checkbox" name="paypal" checked>PayPal</label>
+                            <label class="oui-check"><input type="checkbox" name="invoice">Invoice</label>
+                            <div role="radiogroup" aria-label="Send invoices">
+                                <span class="oui-label">Send invoices</span>
+                                <div class="oui-choices">
+                                    <label class="oui-check">
+                                        <input type="radio" name="invoices" value="now" checked>
+                                        At once
+                                    </label>
+                                    <label class="oui-check">
+                                        <input type="radio" name="invoices" value="month">
+                                        At the end of the month
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="oui-row" style="justify-content: flex-end; margin-top: 1rem">
+                            <button type="submit" class="oui-btn oui-btn-primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                                Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </section>
+    <section data-page="new-page" class="oui-stack" hidden>
+        <header class="oui-header">
+            <div class="oui-header-title">
+                <span class="oui-icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h6"></path></svg>
+                </span>
+                <div><h1>New page</h1></div>
+            </div>
+        </header>
+    </section>
+    <section data-page="settings-2" class="oui-stack" hidden>
+        <div class="oui-cols oui-cols-made" data-cols data-narrow="0" data-view="all" data-list="1" data-narrow-below="768" data-rail-below="1100" style="height: calc(100dvh - 7.5rem); min-height: 26rem">
+            <aside class="oui-cols-side" aria-label="Settings">
+                <div class="oui-col-block">
+                    <div class="oui-col-group" role="navigation">
+                        <button type="button" class="oui-col-row is-selected oui-hue-gray" data-oui-row data-opens="general" aria-current="page">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-gray" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">General</span></span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                        <button type="button" class="oui-col-row oui-hue-blue" data-oui-row data-opens="network">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><path d="M12 8v4M5 16v-2h14v2"></path></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">Network</span></span>
+                            <span class="oui-col-status">2</span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                        <button type="button" class="oui-col-row oui-hue-violet" data-oui-row data-opens="storage">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-violet" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 12h3l2-3 2 6 2-3h3"></path></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">Storage</span></span>
+                            <span class="oui-col-status">61%</span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+                <div class="oui-col-block">
+                    <div class="oui-col-caption">People</div>
+                    <div class="oui-col-group" role="navigation" aria-label="People">
+                        <button type="button" class="oui-col-row oui-hue-green" data-oui-row data-opens="users">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-green" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">Users</span></span>
+                            <span class="oui-col-status">3</span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                        <button type="button" class="oui-col-row oui-hue-amber" data-oui-row data-opens="notify">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-amber" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">Notifications</span></span>
+                            <span class="oui-col-status">1</span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+            <div class="oui-cols-list">
+                <div class="oui-cols-back">
+                    <button type="button" class="oui-back-btn" data-cols-back="side">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                        <span>Settings</span>
+                    </button>
+                </div>
+                <div class="oui-cols-list-body oui-col-stack">
+                    <div class="oui-col-pane" data-pane="general">
+                        <div class="oui-col-block">
+                            <div class="oui-col-head"><h2 class="oui-col-title">General</h2></div>
+                            <div class="oui-col-group" role="navigation" aria-label="General">
+                                <button type="button" class="oui-col-row is-selected oui-hue-gray" data-oui-row data-opens="about" aria-current="page">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-gray" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">About</span></span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-blue" data-oui-row data-opens="time">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Date and time</span></span>
+                                    <span class="oui-col-status">Berlin</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-green" data-oui-row data-opens="language">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-green" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Language</span></span>
+                                    <span class="oui-col-status">English</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oui-col-pane" data-pane="network" hidden>
+                        <div class="oui-col-block">
+                            <div class="oui-col-head"><h2 class="oui-col-title">Network</h2></div>
+                            <div class="oui-col-group" role="navigation" aria-label="Network">
+                                <button type="button" class="oui-col-row is-selected oui-hue-blue" data-oui-row data-opens="adapters" aria-current="page">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 16v-4h1.5v-2h5v2H16v4z"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Adapters</span></span>
+                                    <span class="oui-col-status">2 up</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-red" data-oui-row data-opens="firewall">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-red" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Firewall</span></span>
+                                    <span class="oui-col-status">On</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oui-col-pane" data-pane="storage" hidden>
+                        <div class="oui-col-block">
+                            <div class="oui-col-head"><h2 class="oui-col-title">Storage</h2></div>
+                            <div class="oui-col-group" role="navigation" aria-label="Storage">
+                                <button type="button" class="oui-col-row is-selected oui-hue-violet" data-oui-row data-opens="disks" aria-current="page">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-violet" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"></rect><rect x="3" y="13" width="18" height="7" rx="1.5"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Disks</span></span>
+                                    <span class="oui-col-status">4</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-green" data-oui-row data-opens="backup">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-green" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8"></path><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M12 11v6M9 14l3 3 3-3"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Backup</span></span>
+                                    <span class="oui-col-status">Last night</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oui-col-pane" data-pane="users" hidden>
+                        <div class="oui-col-block">
+                            <div class="oui-col-head"><h2 class="oui-col-title">Users</h2></div>
+                            <div class="oui-col-group" role="navigation" aria-label="Users">
+                                <button type="button" class="oui-col-row is-selected oui-hue-green" data-oui-row data-opens="about" aria-current="page">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-green" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Alex Morgan</span></span>
+                                    <span class="oui-col-status">Admin</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-green" data-oui-row data-opens="about">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-green" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Sam Lee</span></span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-gray" data-oui-row data-opens="about">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-gray" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Guest</span></span>
+                                    <span class="oui-col-status">Off</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oui-col-pane" data-pane="notify" hidden>
+                        <div class="oui-col-block">
+                            <div class="oui-col-head"><h2 class="oui-col-title">Notifications</h2></div>
+                            <div class="oui-col-group" role="navigation" aria-label="Notifications">
+                                <button type="button" class="oui-col-row is-selected oui-hue-amber" data-oui-row data-opens="about" aria-current="page">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-amber" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Email</span></span>
+                                    <span class="oui-col-status">1 to check</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="oui-cols-main">
+                <div class="oui-cols-back">
+                    <button type="button" class="oui-back-btn" data-cols-back="list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                        <span>General</span>
+                    </button>
+                </div>
+                <div class="oui-col-flow">
+                    <div class="oui-col-pane" data-pane="about">
+                        <section class="oui-card">
+                            <div class="oui-card-header">
+                                <div><h3>About</h3><p>This system</p></div>
+                            </div>
+                            <div class="oui-card-body oui-stack">
+                                <div class="oui-grid" style="grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))">
+                                    <div class="oui-tile">
+                                        <div class="oui-tile-label">Name</div>
+                                        <div class="oui-tile-value">office-01</div>
+                                    </div>
+                                    <div class="oui-tile">
+                                        <div class="oui-tile-label">Version</div>
+                                        <div class="oui-tile-value">1.1.4</div>
+                                    </div>
+                                    <div class="oui-tile">
+                                        <div class="oui-tile-label">Up for</div>
+                                        <div class="oui-tile-value">12 days</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="oui-col-pane" data-pane="time" hidden>
+                        <section class="oui-card">
+                            <div class="oui-card-header">
+                                <div><h3>Date and time</h3></div>
+                            </div>
+                            <div class="oui-card-body oui-stack">
+                                <form data-success="Saved.">
+                                    <div class="oui-stack">
+                                        <div>
+                                            <label for="f-zone">Time zone</label>
+                                            <select id="f-zone" name="zone">
+                                                <option selected>Europe/Berlin</option>
+                                                <option>Europe/London</option>
+                                                <option>America/New_York</option>
+                                            </select>
+                                        </div>
+                                        <label class="oui-setting">
+                                            <span>Set the clock from the internet</span>
+                                            <input type="checkbox" class="oui-switch" name="ntp" checked>
+                                        </label>
+                                    </div>
+                                    <div class="oui-row" style="justify-content: flex-end; margin-top: 1rem">
+                                        <button type="submit" class="oui-btn oui-btn-primary">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                                            Save
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="oui-col-pane" data-pane="language" hidden>
+                        <section class="oui-card">
+                            <div class="oui-card-header">
+                                <div><h3>Language</h3></div>
+                            </div>
+                            <div class="oui-card-body oui-stack">
+                                <div role="radiogroup" aria-label="The app speaks">
+                                    <span class="oui-label">The app speaks</span>
+                                    <div class="oui-choices">
+                                        <label class="oui-check">
+                                            <input type="radio" name="lang" value="en" checked>
+                                            English
+                                        </label>
+                                        <label class="oui-check">
+                                            <input type="radio" name="lang" value="de">
+                                            Deutsch
+                                        </label>
+                                        <label class="oui-check">
+                                            <input type="radio" name="lang" value="fr">
+                                            Français
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="oui-col-pane" data-pane="adapters" hidden>
+                        <section class="oui-card" data-oui-state="run">
+                            <div class="oui-card-header">
+                                <div><h3>eth0</h3><p>1 Gbit/s · 192.168.1.20</p></div>
+                            </div>
+                        </section>
+                        <section class="oui-card" data-oui-state="pause">
+                            <div class="oui-card-header">
+                                <div><h3>eth1</h3><p>No cable</p></div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="oui-col-pane" data-pane="firewall" hidden>
+                        <section class="oui-card">
+                            <div class="oui-card-header">
+                                <div><h3>Firewall</h3></div>
+                            </div>
+                            <div class="oui-card-body oui-stack">
+                                <label class="oui-setting">
+                                    <span>Firewall on</span>
+                                    <input type="checkbox" class="oui-switch" name="firewall" checked>
+                                </label>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="oui-col-pane" data-pane="disks" hidden>
+                        <section class="oui-card">
+                            <div class="oui-card-header">
+                                <div><h3>Disks</h3></div>
+                            </div>
+                            <div class="oui-card-body oui-stack">
+                                <div data-progress>
+                                    <div class="oui-row" style="justify-content: space-between">
+                                        <span class="oui-small">Used</span>
+                                        <span class="oui-small oui-muted" data-percent>61%</span>
+                                    </div>
+                                    <div class="oui-progress"><span style="width: 61%"></span></div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="oui-col-pane" data-pane="backup" hidden>
+                        <section class="oui-card" data-oui-state="busy">
+                            <div class="oui-card-header">
+                                <div><h3>Backup</h3><p>Every night at 2:00</p></div>
+                            </div>
+                            <div class="oui-card-body oui-stack"><p>Copying 1,204 files.</p></div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section data-page="machines" class="oui-stack" hidden>
+        <div class="oui-cols oui-cols-made" data-cols data-narrow="0" data-view="all" data-list="1" data-narrow-below="768" style="height: calc(100dvh - 7.5rem); min-height: 26rem">
+            <div class="oui-cols-list">
+                <div class="oui-cols-list-body oui-col-stack">
+                    <div class="oui-col-block">
+                        <div class="oui-col-head"><h2 class="oui-col-title">Machines</h2></div>
+                        <label class="oui-col-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+                            <input type="search" placeholder="Filter" aria-label="Filter" data-col-filter>
+                        </label>
+                        <div role="navigation" aria-label="Machines">
+                            <div class="oui-col-group">
+                                <button type="button" class="oui-col-row is-selected oui-hue-blue" data-oui-row data-opens="overview" aria-current="page">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-5 3 3 5-7"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">All machines</span></span>
+                                    <span class="oui-col-status">4</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                            <div class="oui-col-group">
+                                <button type="button" class="oui-col-row" data-oui-row data-opens="web-01">
+                                    <span class="oui-dot oui-dot-run" title="Running"></span>
+                                    <span class="oui-col-text">
+                                        <span class="oui-col-label">web-01</span>
+                                        <span class="oui-col-sub">4 vCPU · 8 GB · Debian 13</span>
+                                    </span>
+                                    <span class="oui-rings">
+                                        <span class="oui-mini-ring" title="CPU 23%" aria-label="CPU 23%" role="img">
+                                            <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="53.22" transform="rotate(-90 14 14)"/></svg>
+                                        </span>
+                                        <span class="oui-mini-ring" title="RAM 41%" aria-label="RAM 41%" role="img">
+                                            <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="40.78" transform="rotate(-90 14 14)"/></svg>
+                                        </span>
+                                    </span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row" data-oui-row data-opens="db-01">
+                                    <span class="oui-dot oui-dot-run" title="Running"></span>
+                                    <span class="oui-col-text">
+                                        <span class="oui-col-label">db-01</span>
+                                        <span class="oui-col-sub">8 vCPU · 32 GB · Ubuntu 24.04</span>
+                                    </span>
+                                    <span class="oui-rings">
+                                        <span class="oui-mini-ring" title="CPU 87%" aria-label="CPU 87%" role="img">
+                                            <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="8.98" transform="rotate(-90 14 14)"/></svg>
+                                        </span>
+                                        <span class="oui-mini-ring" title="RAM 64%" aria-label="RAM 64%" role="img">
+                                            <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="24.88" transform="rotate(-90 14 14)"/></svg>
+                                        </span>
+                                    </span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row" data-oui-row data-opens="win11">
+                                    <span class="oui-dot oui-dot-pause" title="Paused"></span>
+                                    <span class="oui-col-text">
+                                        <span class="oui-col-label">win11</span>
+                                        <span class="oui-col-sub">4 vCPU · 16 GB · Windows 11</span>
+                                    </span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row" data-oui-row data-opens="backup">
+                                    <span class="oui-dot oui-dot-stop" title="Stopped"></span>
+                                    <span class="oui-col-text">
+                                        <span class="oui-col-label">backup</span>
+                                        <span class="oui-col-sub">2 vCPU · 4 GB · Debian 13</span>
+                                    </span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="oui-col-none" hidden data-col-none>Nothing matches.</div>
+                    </div>
+                    <div class="oui-col-block">
+                        <div class="oui-col-caption">More</div>
+                        <div class="oui-col-group" role="navigation" aria-label="More">
+                            <button type="button" class="oui-col-row oui-hue-gray" data-oui-row data-opens="overview">
+                                <span class="oui-glyph-tile oui-glyph-md oui-hue-gray" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"></path><path d="M3 13l9 5 9-5"></path><path d="M3 17.5l9 5 9-5"></path></svg>
+                                </span>
+                                <span class="oui-col-text"><span class="oui-col-label">Templates</span></span>
+                                <span class="oui-col-status">3</span>
+                                <span class="oui-col-chev">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                </span>
+                            </button>
+                            <button type="button" class="oui-col-row oui-hue-blue" data-oui-row data-opens="overview">
+                                <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><path d="M12 8v4M5 16v-2h14v2"></path></svg>
+                                </span>
+                                <span class="oui-col-text"><span class="oui-col-label">Networks</span></span>
+                                <span class="oui-col-status">2</span>
+                                <span class="oui-col-chev">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="oui-cols-main">
+                <div class="oui-cols-back">
+                    <button type="button" class="oui-back-btn" data-cols-back="list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                        <span>Machines</span>
+                    </button>
+                </div>
+                <div class="oui-col-flow">
+                    <div class="oui-col-pane" data-pane="overview">
+                        <div class="oui-grid" style="grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))">
+                            <div class="oui-stat">
+                                <div class="oui-stat-label">Running</div>
+                                <div class="oui-stat-value">2</div>
+                            </div>
+                            <div class="oui-stat">
+                                <div class="oui-stat-label">Paused</div>
+                                <div class="oui-stat-value">1</div>
+                            </div>
+                            <div class="oui-stat">
+                                <div class="oui-stat-label">Stopped</div>
+                                <div class="oui-stat-value">1</div>
+                            </div>
+                        </div>
+                        <section class="oui-card">
+                            <div class="oui-card-header">
+                                <div><h3>Load</h3><p>All machines together</p></div>
+                            </div>
+                            <div class="oui-card-body oui-stack">
+                                <div class="oui-grid" style="grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))">
+                                    <div class="oui-ring" style="--p: 55" data-ring="auto">
+                                        <span class="oui-ring-dial">55%</span>
+                                        <span class="oui-ring-label">CPU</span>
+                                    </div>
+                                    <div class="oui-ring" style="--p: 52" data-ring="auto">
+                                        <span class="oui-ring-dial">52%</span>
+                                        <span class="oui-ring-label">Memory</span>
+                                        <span class="oui-ring-sub">31 of 60 GB</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="oui-col-pane" data-pane="web-01" hidden>
+                        <div class="oui-col-flow">
+                            <div class="oui-detail-top">
+                                <div class="oui-detail-tabs">
+                                    <div class="oui-segmented" role="tablist">
+                                        <button type="button" role="tab" aria-selected="true">Overview</button>
+                                        <button type="button" role="tab" aria-selected="false">Hardware</button>
+                                        <button type="button" role="tab" aria-selected="false">Snapshots</button>
+                                        <button type="button" role="tab" aria-selected="false">Logs</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <section class="oui-card" data-oui-state="run">
+                                <div class="oui-card-header">
+                                    <div><h3>web-01</h3><p>Debian 13 · 4 vCPU · 8 GB</p></div>
+                                </div>
+                                <div class="oui-card-body oui-stack">
+                                    <div class="oui-grid" style="grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))">
+                                        <div class="oui-tile">
+                                            <div class="oui-tile-label">CPU</div>
+                                            <div class="oui-tile-value">23%</div>
+                                        </div>
+                                        <div class="oui-tile">
+                                            <div class="oui-tile-label">Memory</div>
+                                            <div class="oui-tile-value">3.3 of 8 GB</div>
+                                        </div>
+                                        <div class="oui-tile">
+                                            <div class="oui-tile-label">Disk</div>
+                                            <div class="oui-tile-value">41 GB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            <div class="oui-action-row">
+                                <button type="button" class="oui-btn oui-btn-primary" data-toast="The console opens.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9l3 3-3 3M13 15h4"></path></svg>
+                                    Console
+                                </button>
+                                <button type="button" class="oui-btn" data-toast="Restarting.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-7.5-4"></path><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 7.5 4"></path><path d="M20 3v5h-5"></path><path d="M4 21v-5h5"></path></svg>
+                                    Restart
+                                </button>
+                                <button type="button" class="oui-btn" data-toast="Stopping.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+                                    Stop
+                                </button>
+                                <button type="button" class="oui-btn oui-btn-danger" data-toast="Deleted.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oui-col-pane" data-pane="db-01" hidden>
+                        <div class="oui-col-flow">
+                            <div class="oui-detail-top">
+                                <div class="oui-detail-tabs">
+                                    <div class="oui-segmented" role="tablist">
+                                        <button type="button" role="tab" aria-selected="true">Overview</button>
+                                        <button type="button" role="tab" aria-selected="false">Hardware</button>
+                                        <button type="button" role="tab" aria-selected="false">Snapshots</button>
+                                        <button type="button" role="tab" aria-selected="false">Logs</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <section class="oui-card" data-oui-state="run">
+                                <div class="oui-card-header">
+                                    <div><h3>db-01</h3><p>Ubuntu 24.04 · 8 vCPU · 32 GB</p></div>
+                                </div>
+                                <div class="oui-card-body oui-stack">
+                                    <div class="oui-grid" style="grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr))">
+                                        <div class="oui-tile">
+                                            <div class="oui-tile-label">CPU</div>
+                                            <div class="oui-tile-value">87%</div>
+                                        </div>
+                                        <div class="oui-tile">
+                                            <div class="oui-tile-label">Memory</div>
+                                            <div class="oui-tile-value">20 of 32 GB</div>
+                                        </div>
+                                        <div class="oui-tile">
+                                            <div class="oui-tile-label">Disk</div>
+                                            <div class="oui-tile-value">410 GB</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            <div class="oui-action-row">
+                                <button type="button" class="oui-btn oui-btn-primary" data-toast="The console opens.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9l3 3-3 3M13 15h4"></path></svg>
+                                    Console
+                                </button>
+                                <button type="button" class="oui-btn" data-toast="Restarting.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-7.5-4"></path><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 7.5 4"></path><path d="M20 3v5h-5"></path><path d="M4 21v-5h5"></path></svg>
+                                    Restart
+                                </button>
+                                <button type="button" class="oui-btn" data-toast="Stopping.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+                                    Stop
+                                </button>
+                                <button type="button" class="oui-btn oui-btn-danger" data-toast="Deleted.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oui-col-pane" data-pane="win11" hidden>
+                        <div class="oui-col-flow">
+                            <div class="oui-detail-top">
+                                <div class="oui-detail-tabs">
+                                    <div class="oui-segmented" role="tablist">
+                                        <button type="button" role="tab" aria-selected="true">Overview</button>
+                                        <button type="button" role="tab" aria-selected="false">Hardware</button>
+                                        <button type="button" role="tab" aria-selected="false">Snapshots</button>
+                                        <button type="button" role="tab" aria-selected="false">Logs</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <section class="oui-card" data-oui-state="pause">
+                                <div class="oui-card-header">
+                                    <div><h3>win11</h3><p>Windows 11 · 4 vCPU · 16 GB</p></div>
+                                </div>
+                                <div class="oui-card-body oui-stack">
+                                    <div class="oui-notice oui-notice-warning">Paused since 09:12.</div>
+                                </div>
+                            </section>
+                            <div class="oui-action-row">
+                                <button type="button" class="oui-btn oui-btn-primary" data-toast="Resuming.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8V4z"></path></svg>
+                                    Resume
+                                </button>
+                                <button type="button" class="oui-btn" data-toast="Stopping.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+                                    Stop
+                                </button>
+                                <button type="button" class="oui-btn oui-btn-danger" data-toast="Deleted.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="oui-col-pane" data-pane="backup" hidden>
+                        <div class="oui-col-flow">
+                            <div class="oui-detail-top">
+                                <div class="oui-detail-tabs">
+                                    <div class="oui-segmented" role="tablist">
+                                        <button type="button" role="tab" aria-selected="true">Overview</button>
+                                        <button type="button" role="tab" aria-selected="false">Hardware</button>
+                                        <button type="button" role="tab" aria-selected="false">Snapshots</button>
+                                        <button type="button" role="tab" aria-selected="false">Logs</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <section class="oui-card">
+                                <div class="oui-card-header">
+                                    <div><h3>backup</h3><p>Debian 13 · 2 vCPU · 4 GB</p></div>
+                                </div>
+                                <div class="oui-card-body oui-stack"><p class="oui-muted">Stopped.</p></div>
+                            </section>
+                            <div class="oui-action-row">
+                                <button type="button" class="oui-btn oui-btn-primary" data-toast="Starting.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8V4z"></path></svg>
+                                    Start
+                                </button>
+                                <button type="button" class="oui-btn oui-btn-danger" data-toast="Deleted.">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section data-page="everything" class="oui-stack" hidden>
+        <header class="oui-header">
+            <div class="oui-header-title">
+                <span class="oui-icon-tile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 9.5V20h14V9.5"></path><path d="M10 20v-6h4v6"></path></svg>
+                </span>
+                <div><h1>Page title</h1><p>What this page is for</p></div>
+            </div>
+        </header>
+        <section class="oui-card">
+            <div class="oui-card-header">
+                <div><h3>Card title</h3></div>
+            </div>
+            <div class="oui-card-body oui-stack">
+                <p>Some text. Click it, then change what it says on the right.</p>
+            </div>
+        </section>
+        <div class="oui-grid"><p>Some text. Click it, then change what it says on the right.</p></div>
+        <div class="oui-row">
+            <span class="oui-badge oui-badge-success">Active</span>
+            <a class="oui-btn oui-btn-primary" href="https://example.com" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                Button
+            </a>
+            <button type="button" class="oui-btn oui-btn-primary oui-btn-icon" title="Button" aria-label="Button" data-goto="customers">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+            </button>
+        </div>
+        <hr>
+        <div class="oui-tabs-box">
+            <div class="oui-tabs" role="tablist">
+                <button type="button" role="tab" aria-selected="true" aria-controls="tab-b9l35n0t">
+                    <span>One</span>
+                    <span class="oui-tab-count">4</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="tab-b80pveiv" tabindex="-1">
+                    <span>Two</span>
+                </button>
+            </div>
+            <div class="oui-tabs-panels">
+                <div class="oui-tab-panel oui-stack" role="tabpanel" id="tab-b9l35n0t" aria-label="One">
+                    <p>Tab 0</p>
+                </div>
+                <div class="oui-tab-panel oui-stack" role="tabpanel" id="tab-b80pveiv" aria-label="Two" hidden>
+                    <p>Tab 1</p>
+                </div>
+            </div>
+        </div>
+        <div class="oui-cols oui-cols-made" data-cols data-narrow="0" data-view="all" data-list="1" data-narrow-below="768" data-rail-below="1100" style="height: calc(100dvh - 7.5rem); min-height: 26rem">
+            <aside class="oui-cols-side" aria-label="Settings">
+                <div class="oui-col-block">
+                    <div class="oui-col-group" role="navigation">
+                        <button type="button" class="oui-col-row is-selected oui-hue-gray" data-oui-row data-opens="general" aria-current="page">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-gray" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">General</span></span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                        <button type="button" class="oui-col-row oui-hue-blue" data-oui-row data-opens="network">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><path d="M12 8v4M5 16v-2h14v2"></path></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">Network</span></span>
+                            <span class="oui-col-status">2 adapters</span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                        <button type="button" class="oui-col-row oui-hue-violet" data-oui-row data-opens="storage">
+                            <span class="oui-glyph-tile oui-glyph-md oui-hue-violet" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 12h3l2-3 2 6 2-3h3"></path></svg>
+                            </span>
+                            <span class="oui-col-text"><span class="oui-col-label">Storage</span></span>
+                            <span class="oui-col-status">61%</span>
+                            <span class="oui-col-chev">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+            <div class="oui-cols-list">
+                <div class="oui-cols-back">
+                    <button type="button" class="oui-back-btn" data-cols-back="side">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                        <span>Settings</span>
+                    </button>
+                </div>
+                <div class="oui-cols-list-body oui-col-stack">
+                    <div class="oui-col-pane" data-pane="general">
+                        <div class="oui-col-block">
+                            <label class="oui-col-search">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+                                <input type="search" placeholder="Filter" aria-label="Filter" data-col-filter>
+                            </label>
+                            <div class="oui-col-group" role="navigation">
+                                <button type="button" class="oui-col-row is-selected oui-hue-gray" data-oui-row data-opens="general" aria-current="page">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-gray" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">General</span></span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-blue" data-oui-row data-opens="network">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><path d="M12 8v4M5 16v-2h14v2"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Network</span></span>
+                                    <span class="oui-col-status">2 adapters</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                                <button type="button" class="oui-col-row oui-hue-violet" data-oui-row data-opens="storage">
+                                    <span class="oui-glyph-tile oui-glyph-md oui-hue-violet" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 12h3l2-3 2 6 2-3h3"></path></svg>
+                                    </span>
+                                    <span class="oui-col-text"><span class="oui-col-label">Storage</span></span>
+                                    <span class="oui-col-status">61%</span>
+                                    <span class="oui-col-chev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                                    </span>
+                                </button>
+                            </div>
+                            <div class="oui-col-none" hidden data-col-none>Nothing matches.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="oui-cols-main">
+                <div class="oui-cols-back">
+                    <button type="button" class="oui-back-btn" data-cols-back="list">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                        <span>Back</span>
+                    </button>
+                </div>
+                <div class="oui-col-flow"><p>Some text. Click it, then change what it says on the right.</p></div>
+            </div>
+        </div>
+        <div class="oui-col-block">
+            <div class="oui-col-group" role="navigation">
+                <button type="button" class="oui-col-row is-selected oui-hue-gray" data-oui-row data-opens="general" aria-current="page">
+                    <span class="oui-glyph-tile oui-glyph-md oui-hue-gray" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+                    </span>
+                    <span class="oui-col-text"><span class="oui-col-label">General</span></span>
+                    <span class="oui-col-chev">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                    </span>
+                </button>
+                <button type="button" class="oui-col-row oui-hue-blue" data-oui-row data-opens="network">
+                    <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><path d="M12 8v4M5 16v-2h14v2"></path></svg>
+                    </span>
+                    <span class="oui-col-text"><span class="oui-col-label">Network</span></span>
+                    <span class="oui-col-status">2 adapters</span>
+                    <span class="oui-col-chev">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                    </span>
+                </button>
+                <button type="button" class="oui-col-row oui-hue-violet" data-oui-row data-opens="storage">
+                    <span class="oui-glyph-tile oui-glyph-md oui-hue-violet" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 12h3l2-3 2 6 2-3h3"></path></svg>
+                    </span>
+                    <span class="oui-col-text"><span class="oui-col-label">Storage</span></span>
+                    <span class="oui-col-status">61%</span>
+                    <span class="oui-col-chev">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+        <div class="oui-col-block">
+            <div class="oui-col-head"><h2 class="oui-col-title">Machines</h2></div>
+            <label class="oui-col-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+                <input type="search" placeholder="Filter" aria-label="Filter" data-col-filter>
+            </label>
+            <div role="navigation" aria-label="Machines">
+                <div class="oui-col-group">
+                    <button type="button" class="oui-col-row is-selected oui-hue-blue" data-oui-row data-opens="overview" aria-current="page">
+                        <span class="oui-glyph-tile oui-glyph-md oui-hue-blue" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M7 15l4-5 3 3 5-7"></path></svg>
+                        </span>
+                        <span class="oui-col-text"><span class="oui-col-label">All machines</span></span>
+                        <span class="oui-col-status">4</span>
+                        <span class="oui-col-chev">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                        </span>
+                    </button>
+                </div>
+                <div class="oui-col-group">
+                    <button type="button" class="oui-col-row" data-oui-row data-opens="web-01">
+                        <span class="oui-dot oui-dot-run" title="Running"></span>
+                        <span class="oui-col-text">
+                            <span class="oui-col-label">web-01</span>
+                            <span class="oui-col-sub">4 vCPU · 8 GB · Debian 13</span>
+                        </span>
+                        <span class="oui-rings">
+                            <span class="oui-mini-ring" title="CPU 23%" aria-label="CPU 23%" role="img">
+                                <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="53.22" transform="rotate(-90 14 14)"/></svg>
+                            </span>
+                            <span class="oui-mini-ring" title="RAM 41%" aria-label="RAM 41%" role="img">
+                                <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="40.78" transform="rotate(-90 14 14)"/></svg>
+                            </span>
+                        </span>
+                        <span class="oui-col-chev">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                        </span>
+                    </button>
+                    <button type="button" class="oui-col-row" data-oui-row data-opens="db-01">
+                        <span class="oui-dot oui-dot-run" title="Running"></span>
+                        <span class="oui-col-text">
+                            <span class="oui-col-label">db-01</span>
+                            <span class="oui-col-sub">8 vCPU · 32 GB · Ubuntu 24.04</span>
+                        </span>
+                        <span class="oui-rings">
+                            <span class="oui-mini-ring" title="CPU 87%" aria-label="CPU 87%" role="img">
+                                <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="8.98" transform="rotate(-90 14 14)"/></svg>
+                            </span>
+                            <span class="oui-mini-ring" title="RAM 64%" aria-label="RAM 64%" role="img">
+                                <svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="4"/><circle cx="14" cy="14" r="11" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round" stroke-dasharray="69.12" stroke-dashoffset="24.88" transform="rotate(-90 14 14)"/></svg>
+                            </span>
+                        </span>
+                        <span class="oui-col-chev">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                        </span>
+                    </button>
+                    <button type="button" class="oui-col-row" data-oui-row data-opens="win11">
+                        <span class="oui-dot oui-dot-pause" title="Paused"></span>
+                        <span class="oui-col-text">
+                            <span class="oui-col-label">win11</span>
+                            <span class="oui-col-sub">4 vCPU · 16 GB · Windows 11</span>
+                        </span>
+                        <span class="oui-col-chev">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                        </span>
+                    </button>
+                    <button type="button" class="oui-col-row" data-oui-row data-opens="backup">
+                        <span class="oui-dot oui-dot-stop" title="Stopped"></span>
+                        <span class="oui-col-text">
+                            <span class="oui-col-label">backup</span>
+                            <span class="oui-col-sub">2 vCPU · 4 GB · Debian 13</span>
+                        </span>
+                        <span class="oui-col-chev">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <div class="oui-col-none" hidden data-col-none>Nothing matches.</div>
+        </div>
+        <span class="oui-col-tile">
+            <span class="oui-glyph-tile oui-glyph-lg oui-hue-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="16" y="16" width="6" height="6" rx="1"></rect><path d="M12 8v4M5 16v-2h14v2"></path></svg>
+            </span>
+        </span>
+        <div class="oui-col-flow">
+            <div class="oui-detail-top">
+                <div class="oui-detail-tabs">
+                    <div class="oui-segmented" role="tablist">
+                        <button type="button" role="tab" aria-selected="true">Overview</button>
+                        <button type="button" role="tab" aria-selected="false">Hardware</button>
+                        <button type="button" role="tab" aria-selected="false">Snapshots</button>
+                        <button type="button" role="tab" aria-selected="false">Logs</button>
+                    </div>
+                </div>
+            </div>
+            <section class="oui-card" data-oui-state="run">
+                <div class="oui-card-header">
+                    <div><h3>web-01</h3><p>Debian 13 · 4 vCPU · 8 GB</p></div>
+                </div>
+                <div class="oui-card-body oui-stack">
+                    <p>Some text. Click it, then change what it says on the right.</p>
+                </div>
+            </section>
+            <div class="oui-action-row">
+                <button type="button" class="oui-btn oui-btn-primary" data-toast="The console opens.">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9l3 3-3 3M13 15h4"></path></svg>
+                    Console
+                </button>
+                <button type="button" class="oui-btn" data-toast="Restarting.">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-7.5-4"></path><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 7.5 4"></path><path d="M20 3v5h-5"></path><path d="M4 21v-5h5"></path></svg>
+                    Restart
+                </button>
+                <button type="button" class="oui-btn" data-toast="Stopping.">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+                    Stop
+                </button>
+                <button type="button" class="oui-btn oui-btn-danger" data-toast="Deleted.">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"></path><path d="M10 11v6M14 11v6"></path></svg>
+                    Delete
+                </button>
+            </div>
+        </div>
+        <section class="oui-card" data-oui-state="busy">
+            <div class="oui-card-header">
+                <div><h3>Backup</h3><p>Every night at 2:00</p></div>
+            </div>
+            <div class="oui-card-body oui-stack">
+                <p>Some text. Click it, then change what it says on the right.</p>
+            </div>
+        </section>
+        <h2>A heading</h2>
+        <p>Some text. Click it, then change what it says on the right.</p>
+        <div class="oui-notice">Something worth knowing about this page.</div>
+        <span class="oui-badge oui-badge-success">Active</span>
+        <span class="oui-chips">
+            <span class="oui-badge oui-badge-success">13 GB free</span>
+            <span class="oui-badge">14 GB usable</span>
+        </span>
+        <img src="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20640%20360'%3E%3Crect%20width%3D'640'%20height%3D'360'%20fill%3D'%23d4d4d8'%2F%3E%3Cpath%20d%3D'M0%20300l170-150%20120%20100%2090-70%20260%20120v60H0z'%20fill%3D'%23a1a1aa'%2F%3E%3Ccircle%20cx%3D'470'%20cy%3D'110'%20r%3D'40'%20fill%3D'%23e4e4e7'%2F%3E%3C%2Fsvg%3E" alt="" style="display: block; width: 100%; border-radius: 0.75rem">
+        <pre><code>npm install one-ui</code></pre>
+        <div><p>Your own <b>HTML</b>.</p></div>
+        <div class="oui-stat">
+            <div class="oui-stat-label">Orders today</div>
+            <div class="oui-stat-value">128</div>
+        </div>
+        <div class="oui-tile">
+            <div class="oui-tile-label">Order</div>
+            <div class="oui-tile-value">ORD-10442</div>
+        </div>
+        <div data-progress>
+            <div class="oui-row" style="justify-content: space-between">
+                <span class="oui-small">Monthly goal</span>
+                <span class="oui-small oui-muted" data-percent>64%</span>
+            </div>
+            <div class="oui-progress"><span style="width: 64%"></span></div>
+        </div>
+        <div class="oui-ring" style="--p: 42" data-ring="auto">
+            <span class="oui-ring-dial">42%</span>
+            <span class="oui-ring-label">CPU</span>
+        </div>
+        <div class="oui-table-wrap">
+            <table class="oui-table" data-empty="Nothing here yet.">
+                <thead>
+                    <tr>
+                        <th data-key="id" data-kind="mono">Order</th>
+                        <th data-key="customer" data-kind="bold">Customer</th>
+                        <th data-key="city">City</th>
+                        <th data-key="total" data-kind="number" class="oui-num">Total</th>
+                        <th data-key="status" data-kind="badge">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="oui-mono">ORD-10442</td>
+                        <td><b>Mira Holt</b></td>
+                        <td>Lisbon</td>
+                        <td class="oui-num">€120.50</td>
+                        <td><span class="oui-badge oui-badge-success">Paid</span></td>
+                    </tr>
+                    <tr>
+                        <td class="oui-mono">ORD-10443</td>
+                        <td><b>Jonas Weber</b></td>
+                        <td>Oslo</td>
+                        <td class="oui-num">€48.00</td>
+                        <td><span class="oui-badge oui-badge-warning">Pending</span></td>
+                    </tr>
+                    <tr>
+                        <td class="oui-mono">ORD-10444</td>
+                        <td><b>Aiko Tanaka</b></td>
+                        <td>Kyoto</td>
+                        <td class="oui-num">€312.90</td>
+                        <td><span class="oui-badge oui-badge-success">Paid</span></td>
+                    </tr>
+                    <tr>
+                        <td class="oui-mono">ORD-10445</td>
+                        <td><b>Leo Duarte</b></td>
+                        <td>Toronto</td>
+                        <td class="oui-num">€19.99</td>
+                        <td><span class="oui-badge oui-badge-error">Refunded</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <form data-success="Saved.">
+            <div class="oui-stack">
+                <label class="oui-setting">
+                    <span>Email me about new orders</span>
+                    <input type="checkbox" class="oui-switch" name="email" checked>
+                </label>
+            </div>
+            <div class="oui-row" style="justify-content: flex-end; margin-top: 1rem">
+                <button type="submit" class="oui-btn oui-btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+                    Save
+                </button>
+            </div>
+        </form>
+        <div><label for="f-name">Name</label><input id="f-name" name="name"></div>
+        <div><label for="f-notes">Notes</label><textarea id="f-notes" name="notes" rows="3"></textarea></div>
+        <div>
+            <label for="f-plan">Plan</label>
+            <select id="f-plan" name="plan">
+                <option value="free" selected>Free</option>
+                <option value="pro">Pro</option>
+                <option value="team">Team</option>
+            </select>
+        </div>
+        <label class="oui-check"><input type="checkbox" name="copy">Send me a copy</label>
+        <label class="oui-setting">
+            <span>Email me about new orders</span>
+            <input type="checkbox" class="oui-switch" name="email" checked>
+        </label>
+        <div>
+            <label for="f-volume">Volume</label>
+            <div class="oui-slider-row">
+                <input id="f-volume" type="range" class="oui-slider" name="volume" min="0" max="100" step="1" value="40" data-unit=" %" style="--p: 0.4">
+                <output class="oui-slider-value" for="f-volume">40 %</output>
+            </div>
+        </div>
+        <div>
+            <label for="f-level">Notify me from</label>
+            <select id="f-level" class="oui-steps" name="level">
+                <option value="info">Info</option>
+                <option value="normal" selected>Normal</option>
+                <option value="warning">Warning</option>
+                <option value="error">Error</option>
+            </select>
+            <div class="oui-steps-ui oui-steps-all" style="--p: 0.3333">
+                <div class="oui-steps-main">
+                    <div class="oui-steps-track">
+                        <span class="oui-steps-fill"></span>
+                        <span class="oui-steps-dot oui-on" style="left: calc(12px + (100% - 24px) * 0)"></span>
+                        <span class="oui-steps-dot oui-on" style="left: calc(12px + (100% - 24px) * 0.3333)"></span>
+                        <span class="oui-steps-dot" style="left: calc(12px + (100% - 24px) * 0.6667)"></span>
+                        <span class="oui-steps-dot" style="left: calc(12px + (100% - 24px) * 1)"></span>
+                        <span class="oui-steps-knob"></span>
+                    </div>
+                    <div class="oui-steps-names">
+                        <span class="oui-first" style="left: 0">Info</span>
+                        <span class="oui-on" style="left: calc(12px + (100% - 24px) * 0.3333)">Normal</span>
+                        <span style="left: calc(12px + (100% - 24px) * 0.6667)">Warning</span>
+                        <span class="oui-last" style="left: 100%">Error</span>
+                    </div>
+                    <input type="range" class="oui-steps-input" min="0" max="3" step="1" value="1" aria-label="Notify me from" aria-valuetext="Normal">
+                </div>
+                <span class="oui-steps-value"></span>
+            </div>
+        </div>
+        <div role="radiogroup" aria-label="Notify me about">
+            <span class="oui-label">Notify me about</span>
+            <div class="oui-choices">
+                <label class="oui-check"><input type="radio" name="notify" value="all">Everything</label>
+                <label class="oui-check">
+                    <input type="radio" name="notify" value="mentions" checked>
+                    Mentions only
+                </label>
+                <label class="oui-check"><input type="radio" name="notify" value="none">Nothing</label>
+            </div>
+        </div>
+        <div class="oui-segmented" role="tablist">
+            <button type="button" role="tab" aria-selected="true">All</button>
+            <button type="button" role="tab" aria-selected="false">Open</button>
+            <button type="button" role="tab" aria-selected="false">Done</button>
+        </div>
+        <button type="button" class="oui-btn oui-btn-primary" data-toast="Done.">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>
+            Button
+        </button>
+        <section class="oui-card oui-glass" data-oui-state="" data-state-source="/api/state" data-state-field="a.b" data-state-refresh="30">
+            <div class="oui-card-header">
+                <div><h3>Card title</h3></div>
+            </div>
+            <div class="oui-card-body oui-stack"></div>
+        </section>
+        <div class="oui-table-wrap">
+            <table class="oui-table" data-source="/api/orders" data-field="items" data-refresh="60" data-empty="Nothing here yet.">
+                <thead>
+                    <tr>
+                        <th data-key="id" data-kind="mono">Order</th>
+                        <th data-key="customer" data-kind="bold">Customer</th>
+                        <th data-key="city">City</th>
+                        <th data-key="total" data-kind="number" class="oui-num">Total</th>
+                        <th data-key="status" data-kind="badge">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="oui-mono">ORD-10442</td>
+                        <td><b>Mira Holt</b></td>
+                        <td>Lisbon</td>
+                        <td class="oui-num">€120.50</td>
+                        <td><span class="oui-badge oui-badge-success">Paid</span></td>
+                    </tr>
+                    <tr>
+                        <td class="oui-mono">ORD-10443</td>
+                        <td><b>Jonas Weber</b></td>
+                        <td>Oslo</td>
+                        <td class="oui-num">€48.00</td>
+                        <td><span class="oui-badge oui-badge-warning">Pending</span></td>
+                    </tr>
+                    <tr>
+                        <td class="oui-mono">ORD-10444</td>
+                        <td><b>Aiko Tanaka</b></td>
+                        <td>Kyoto</td>
+                        <td class="oui-num">€312.90</td>
+                        <td><span class="oui-badge oui-badge-success">Paid</span></td>
+                    </tr>
+                    <tr>
+                        <td class="oui-mono">ORD-10445</td>
+                        <td><b>Leo Duarte</b></td>
+                        <td>Toronto</td>
+                        <td class="oui-num">€19.99</td>
+                        <td><span class="oui-badge oui-badge-error">Refunded</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <p class="oui-credits oui-main-credits">
+        One UI by 
+        <a href="https://github.com/AuxXxilium">AuxXxilium</a>
+        <br>
+        Designed by 
+        <a href="https://github.com/FulcrumCode">Fulcrum</a>
+    </p>
+</main>

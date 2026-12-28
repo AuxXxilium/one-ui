@@ -131,7 +131,7 @@ try {
   // Each selection mark, in the file and on its rows.
   const MARKS = { tile: ['oui-nav oui-nav-tile', 'filled'], raised: ['oui-nav oui-nav-raised', 'bar'], bar: ['oui-nav', 'bar'], corner: ['oui-nav oui-nav-corner', 'corner'] };
   for (const [m, [navCls, look]] of Object.entries(MARKS)) {
-    await clickButton('Close', '[role="dialog"]');
+    await page.click('[role="dialog"] button[aria-label="Close"]'); await wait(150);
     await (await frame()).click('.oui-titlebar');
     await wait(200);
     await page.select('#insp-mark', m);
@@ -149,7 +149,7 @@ try {
     ok(code.includes(`<nav class="${navCls}" aria-label`) && code.includes(`oui-mark-${m}">`), `mark ${m}: in the file`);
     if (m === 'raised') writeFileSync(join(dir, 'builder-export-raised.html'), code);
   }
-  await clickButton('Close', '[role="dialog"]');
+  await page.click('[role="dialog"] button[aria-label="Close"]'); await wait(150);
   await (await frame()).click('.oui-titlebar');
   await wait(200);
   await page.select('#insp-mark', 'tile');
@@ -157,7 +157,7 @@ try {
   ok(await clickButton('Code'), 'Code, the filled tile again');
   await wait(300);
   // The same app without its page list: a shell is then the whole width.
-  await clickButton('Close', '[role="dialog"]');
+  await page.click('[role="dialog"] button[aria-label="Close"]'); await wait(150);
   await (await frame()).click('.oui-titlebar');
   await wait(200);
   await page.select('#insp-nav', 'never');

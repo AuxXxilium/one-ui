@@ -1,0 +1,1989 @@
+{
+ "top": "user",
+ "colours": true,
+ "mark": "tile",
+ "lang": "de",
+ "v": 2,
+ "name": "Old design",
+ "subtitle": "Made with One UI",
+ "logo": "S",
+ "accent": "blue",
+ "user": {
+  "name": "Alex Morgan",
+  "tag": "Admin",
+  "subtitle": "alex@example.com",
+  "source": "",
+  "badge": "3",
+  "look": true,
+  "items": [
+   {
+    "id": "bvlp29qu",
+    "label": "My profile",
+    "icon": "user",
+    "action": "page",
+    "page": "bosaq1fn",
+    "href": "",
+    "url": "",
+    "method": "POST",
+    "then": "",
+    "message": "",
+    "confirm": "",
+    "danger": false,
+    "count": "2",
+    "countField": ""
+   },
+   {
+    "id": "b23z3svc",
+    "label": "Change password",
+    "icon": "key",
+    "action": "page",
+    "page": "bosaq1fn",
+    "href": "",
+    "url": "",
+    "method": "POST",
+    "then": "",
+    "message": "",
+    "confirm": "",
+    "danger": false,
+    "count": "",
+    "countField": ""
+   },
+   {
+    "id": "b9ufzlk7",
+    "label": "Sign out",
+    "icon": "logout",
+    "action": "api",
+    "page": "",
+    "href": "",
+    "url": "/api/logout",
+    "method": "POST",
+    "then": "/",
+    "message": "",
+    "confirm": "",
+    "danger": true,
+    "count": "",
+    "countField": ""
+   }
+  ]
+ },
+ "nav": "auto",
+ "api": "",
+ "pages": [
+  {
+   "id": "b002k0m4",
+   "title": "Dashboard",
+   "icon": "main",
+   "section": "",
+   "blocks": [
+    {
+     "id": "b7kvgp70",
+     "type": "header",
+     "props": {
+      "icon": "main",
+      "title": "Dashboard",
+      "subtitle": "How things stand today"
+     },
+     "slots": {
+      "actions": [
+       {
+        "id": "bx5b6tc8",
+        "type": "button",
+        "props": {
+         "label": "Refresh",
+         "icon": "refresh",
+         "variant": "",
+         "iconOnly": false,
+         "action": "reload",
+         "message": "Done.",
+         "page": "",
+         "href": "",
+         "newTab": false,
+         "url": "",
+         "method": "POST",
+         "confirm": ""
+        }
+       },
+       {
+        "id": "baeunise",
+        "type": "button",
+        "props": {
+         "label": "New order",
+         "icon": "plus",
+         "variant": "primary",
+         "iconOnly": false,
+         "action": "toast",
+         "message": "A new order was started.",
+         "page": "",
+         "href": "",
+         "newTab": false,
+         "url": "",
+         "method": "POST",
+         "confirm": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "br6krs7x",
+     "type": "columns",
+     "props": {
+      "min": "md"
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bq99imt6",
+        "type": "stat",
+        "props": {
+         "label": "Orders today",
+         "value": "128",
+         "field": "orders"
+        }
+       },
+       {
+        "id": "bj6ebgvq",
+        "type": "stat",
+        "props": {
+         "label": "Revenue (€)",
+         "value": "6,420",
+         "field": "revenue"
+        }
+       },
+       {
+        "id": "bbuse8b2",
+        "type": "stat",
+        "props": {
+         "label": "New customers",
+         "value": "23",
+         "field": "customers"
+        }
+       },
+       {
+        "id": "br2nsa5h",
+        "type": "stat",
+        "props": {
+         "label": "Open questions",
+         "value": "4",
+         "field": "questions"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "bon4pksp",
+     "type": "card",
+     "props": {
+      "title": "Latest orders",
+      "subtitle": "The last few that came in",
+      "glass": false
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bjjj802a",
+        "type": "table",
+        "props": {
+         "columns": "Order | id | mono\nCustomer | customer | bold\nCity | city\nTotal | total | number\nStatus | status | badge",
+         "rows": "ORD-10442 | Mira Holt | Lisbon | €120.50 | Paid\nORD-10443 | Jonas Weber | Oslo | €48.00 | Pending\nORD-10444 | Aiko Tanaka | Kyoto | €312.90 | Paid\nORD-10445 | Leo Duarte | Toronto | €19.99 | Refunded",
+         "empty": "Nothing here yet.",
+         "source": "",
+         "field": "",
+         "refresh": ""
+        }
+       }
+      ],
+      "actions": [
+       {
+        "id": "bmw58ce8",
+        "type": "segmented",
+        "props": {
+         "options": "All\nPaid\nPending",
+         "value": "All",
+         "name": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "bomchfjd",
+     "type": "columns",
+     "props": {
+      "min": "lg"
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bdh054fq",
+        "type": "card",
+        "props": {
+         "title": "This month",
+         "subtitle": "",
+         "glass": false
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bteimu2p",
+           "type": "progress",
+           "props": {
+            "label": "Monthly goal",
+            "value": "64"
+           }
+          },
+          {
+           "id": "b8pmz38l",
+           "type": "progress",
+           "props": {
+            "label": "Storage used",
+            "value": "38"
+           }
+          }
+         ],
+         "actions": []
+        }
+       },
+       {
+        "id": "b1xu5z6c",
+        "type": "card",
+        "props": {
+         "title": "Messages",
+         "subtitle": "",
+         "glass": false
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bphfuftl",
+           "type": "notice",
+           "props": {
+            "tone": "success",
+            "text": "All payments went through last night."
+           }
+          },
+          {
+           "id": "bp4o0pgj",
+           "type": "notice",
+           "props": {
+            "tone": "warning",
+            "text": "Two orders are waiting for payment."
+           }
+          }
+         ],
+         "actions": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "bgue51hi",
+   "title": "Customers",
+   "icon": "user",
+   "section": "",
+   "blocks": [
+    {
+     "id": "b4f725fe",
+     "type": "header",
+     "props": {
+      "icon": "user",
+      "title": "Customers",
+      "subtitle": "Everyone who ordered"
+     },
+     "slots": {
+      "actions": [
+       {
+        "id": "bx7fkuv3",
+        "type": "button",
+        "props": {
+         "label": "Export",
+         "icon": "download",
+         "variant": "",
+         "iconOnly": false,
+         "action": "toast",
+         "message": "The list was exported.",
+         "page": "",
+         "href": "",
+         "newTab": false,
+         "url": "",
+         "method": "POST",
+         "confirm": ""
+        }
+       },
+       {
+        "id": "bt2eh1vs",
+        "type": "button",
+        "props": {
+         "label": "Add",
+         "icon": "plus",
+         "variant": "primary",
+         "iconOnly": false,
+         "action": "toast",
+         "message": "Added.",
+         "page": "",
+         "href": "",
+         "newTab": false,
+         "url": "",
+         "method": "POST",
+         "confirm": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "bx8fc4vy",
+     "type": "card",
+     "props": {
+      "title": "",
+      "subtitle": "",
+      "glass": false
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bigx45xg",
+        "type": "table",
+        "props": {
+         "columns": "Name | name | bold\nEmail | email\nOrders | orders | number\nStatus | status | badge",
+         "rows": "Mira Holt | mira@example.com | 12 | Active\nJonas Weber | jonas@example.com | 3 | Active\nAiko Tanaka | aiko@example.com | 7 | Away\nLeo Duarte | leo@example.com | 1 | Blocked",
+         "empty": "No customers yet.",
+         "source": "",
+         "field": "",
+         "refresh": ""
+        }
+       }
+      ],
+      "actions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosaq1fn",
+   "title": "Settings",
+   "icon": "settings",
+   "section": "Admin",
+   "blocks": [
+    {
+     "id": "bn6azww4",
+     "type": "header",
+     "props": {
+      "icon": "settings",
+      "title": "Settings",
+      "subtitle": "How the shop runs"
+     },
+     "slots": {
+      "actions": []
+     }
+    },
+    {
+     "id": "bq94x95c",
+     "type": "columns",
+     "props": {
+      "min": "lg"
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bbylj3h6",
+        "type": "card",
+        "props": {
+         "title": "Shop",
+         "subtitle": "Sent to the server when saved",
+         "glass": false
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bkscp9g5",
+           "type": "form",
+           "props": {
+            "submit": "Save",
+            "icon": "check",
+            "message": "Settings saved.",
+            "url": "",
+            "method": "POST",
+            "source": ""
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bwty28ag",
+              "type": "input",
+              "props": {
+               "label": "Shop name",
+               "name": "shop_name",
+               "type": "text",
+               "placeholder": "",
+               "value": "Sample Shop",
+               "hint": "",
+               "required": true
+              }
+             },
+             {
+              "id": "bwp78l93",
+              "type": "input",
+              "props": {
+               "label": "Contact email",
+               "name": "email",
+               "type": "email",
+               "placeholder": "shop@example.com",
+               "value": "",
+               "hint": "Customers write to this address.",
+               "required": false
+              }
+             },
+             {
+              "id": "bdefi0vb",
+              "type": "select",
+              "props": {
+               "label": "Currency",
+               "name": "currency",
+               "options": "EUR | Euro (€)\nUSD | US dollar ($)\nGBP | Pound (£)",
+               "value": "EUR",
+               "hint": ""
+              }
+             },
+             {
+              "id": "bc2ns5p8",
+              "type": "switch",
+              "props": {
+               "label": "Email me about new orders",
+               "hint": "",
+               "name": "notify_orders",
+               "checked": true
+              }
+             },
+             {
+              "id": "bu4z1qcg",
+              "type": "switch",
+              "props": {
+               "label": "Weekly summary",
+               "hint": "Every Monday morning",
+               "name": "weekly",
+               "checked": false
+              }
+             }
+            ]
+           }
+          }
+         ],
+         "actions": []
+        }
+       },
+       {
+        "id": "bk2coqjn",
+        "type": "card",
+        "props": {
+         "title": "Payment",
+         "subtitle": "What customers can pay with",
+         "glass": false
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "b5hqgdhi",
+           "type": "form",
+           "props": {
+            "submit": "Save",
+            "icon": "check",
+            "message": "Payment methods saved.",
+            "url": "",
+            "method": "POST",
+            "source": ""
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bapqo7ek",
+              "type": "checkbox",
+              "props": {
+               "label": "Card",
+               "name": "card",
+               "checked": true
+              }
+             },
+             {
+              "id": "bffap0xj",
+              "type": "checkbox",
+              "props": {
+               "label": "PayPal",
+               "name": "paypal",
+               "checked": true
+              }
+             },
+             {
+              "id": "bam5m303",
+              "type": "checkbox",
+              "props": {
+               "label": "Invoice",
+               "name": "invoice",
+               "checked": false
+              }
+             },
+             {
+              "id": "bxqovqu0",
+              "type": "radios",
+              "props": {
+               "label": "Send invoices",
+               "name": "invoices",
+               "options": "now | At once\nmonth | At the end of the month",
+               "value": "now"
+              }
+             }
+            ]
+           }
+          }
+         ],
+         "actions": []
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "bk6kr5np",
+   "title": "New page",
+   "icon": "file",
+   "section": "",
+   "blocks": [
+    {
+     "id": "bibemlqj",
+     "type": "header",
+     "props": {
+      "icon": "file",
+      "title": "New page",
+      "subtitle": ""
+     },
+     "slots": {
+      "actions": []
+     }
+    }
+   ]
+  },
+  {
+   "id": "bf66ug86",
+   "title": "Settings",
+   "icon": "settings",
+   "section": "",
+   "blocks": [
+    {
+     "id": "b6y29qm4",
+     "type": "colshell",
+     "props": {
+      "side": true,
+      "sideTitle": "Settings",
+      "listTitle": "General",
+      "height": "fill",
+      "narrowBelow": "768",
+      "railBelow": "1100"
+     },
+     "slots": {
+      "side": [
+       {
+        "id": "bwq0w5xi",
+        "type": "colgroup",
+        "props": {
+         "title": "",
+         "caption": "",
+         "items": "General | settings | gray | | general\nNetwork | network | blue | 2 | network\nStorage | storage | violet | 61% | storage",
+         "selected": "1",
+         "filter": false
+        }
+       },
+       {
+        "id": "b1z4h21c",
+        "type": "colgroup",
+        "props": {
+         "title": "",
+         "caption": "People",
+         "items": "Users | user | green | 3 | users\nNotifications | notifications | amber | 1 | notify",
+         "selected": "",
+         "filter": false
+        }
+       }
+      ],
+      "list": [
+       {
+        "id": "bcdzdevu",
+        "type": "colpane",
+        "props": {
+         "name": "general"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bd5n28zt",
+           "type": "colgroup",
+           "props": {
+            "title": "General",
+            "caption": "",
+            "items": "About | about | gray | | about\nDate and time | clock | blue | Berlin | time\nLanguage | globe | green | English | language",
+            "selected": "1",
+            "filter": false
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "bx9ydhq4",
+        "type": "colpane",
+        "props": {
+         "name": "network"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bnx387aa",
+           "type": "colgroup",
+           "props": {
+            "title": "Network",
+            "caption": "",
+            "items": "Adapters | ethernet | blue | 2 up | adapters\nFirewall | lock | red | On | firewall",
+            "selected": "1",
+            "filter": false
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "b5yjx3sr",
+        "type": "colpane",
+        "props": {
+         "name": "storage"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bij92gaa",
+           "type": "colgroup",
+           "props": {
+            "title": "Storage",
+            "caption": "",
+            "items": "Disks | disks | violet | 4 | disks\nBackup | backup | green | Last night | backup",
+            "selected": "1",
+            "filter": false
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "ba7jd12k",
+        "type": "colpane",
+        "props": {
+         "name": "users"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "beloonyh",
+           "type": "colgroup",
+           "props": {
+            "title": "Users",
+            "caption": "",
+            "items": "Alex Morgan | user | green | Admin | about\nSam Lee | user | green | | about\nGuest | user | gray | Off | about",
+            "selected": "1",
+            "filter": false
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "bf9ftp0s",
+        "type": "colpane",
+        "props": {
+         "name": "notify"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bd4c3bnu",
+           "type": "colgroup",
+           "props": {
+            "title": "Notifications",
+            "caption": "",
+            "items": "Email | notifications | amber | 1 to check | about",
+            "selected": "1",
+            "filter": false
+           }
+          }
+         ]
+        }
+       }
+      ],
+      "main": [
+       {
+        "id": "bghcu07v",
+        "type": "colpane",
+        "props": {
+         "name": "about"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bwmtf55r",
+           "type": "card",
+           "props": {
+            "title": "About",
+            "subtitle": "This system",
+            "glass": false
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "b8e9ltsg",
+              "type": "columns",
+              "props": {
+               "min": "sm"
+              },
+              "slots": {
+               "body": [
+                {
+                 "id": "bbz0gnp8",
+                 "type": "tile",
+                 "props": {
+                  "label": "Name",
+                  "value": "office-01"
+                 }
+                },
+                {
+                 "id": "bj51531p",
+                 "type": "tile",
+                 "props": {
+                  "label": "Version",
+                  "value": "1.1.4"
+                 }
+                },
+                {
+                 "id": "bm3stp6q",
+                 "type": "tile",
+                 "props": {
+                  "label": "Up for",
+                  "value": "12 days"
+                 }
+                }
+               ]
+              }
+             }
+            ],
+            "actions": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "bi6exj85",
+        "type": "colpane",
+        "props": {
+         "name": "time"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bil1uvxj",
+           "type": "card",
+           "props": {
+            "title": "Date and time",
+            "subtitle": "",
+            "glass": false
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bv2go0b0",
+              "type": "form",
+              "props": {
+               "submit": "Save",
+               "icon": "check",
+               "message": "Saved.",
+               "url": "",
+               "method": "POST",
+               "source": ""
+              },
+              "slots": {
+               "body": [
+                {
+                 "id": "bmv4myc3",
+                 "type": "select",
+                 "props": {
+                  "label": "Time zone",
+                  "name": "zone",
+                  "options": "Europe/Berlin\nEurope/London\nAmerica/New_York",
+                  "value": "Europe/Berlin",
+                  "hint": ""
+                 }
+                },
+                {
+                 "id": "bmu47zm1",
+                 "type": "switch",
+                 "props": {
+                  "label": "Set the clock from the internet",
+                  "hint": "",
+                  "name": "ntp",
+                  "checked": true
+                 }
+                }
+               ]
+              }
+             }
+            ],
+            "actions": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "bea5gry8",
+        "type": "colpane",
+        "props": {
+         "name": "language"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bxtop6bg",
+           "type": "card",
+           "props": {
+            "title": "Language",
+            "subtitle": "",
+            "glass": false
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bosxr34a",
+              "type": "radios",
+              "props": {
+               "label": "The app speaks",
+               "name": "lang",
+               "options": "en | English\nde | Deutsch\nfr | Français",
+               "value": "en"
+              }
+             }
+            ],
+            "actions": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "bl4kiwi5",
+        "type": "colpane",
+        "props": {
+         "name": "adapters"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bphv9dzy",
+           "type": "statuscard",
+           "props": {
+            "title": "eth0",
+            "subtitle": "1 Gbit/s · 192.168.1.20",
+            "state": "run",
+            "stateSource": "",
+            "stateField": "",
+            "stateRefresh": ""
+           },
+           "slots": {
+            "body": []
+           }
+          },
+          {
+           "id": "b91gagyh",
+           "type": "statuscard",
+           "props": {
+            "title": "eth1",
+            "subtitle": "No cable",
+            "state": "pause",
+            "stateSource": "",
+            "stateField": "",
+            "stateRefresh": ""
+           },
+           "slots": {
+            "body": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "be3an5rd",
+        "type": "colpane",
+        "props": {
+         "name": "firewall"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bbwggrtr",
+           "type": "card",
+           "props": {
+            "title": "Firewall",
+            "subtitle": "",
+            "glass": false
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bcmd10tf",
+              "type": "switch",
+              "props": {
+               "label": "Firewall on",
+               "hint": "",
+               "name": "firewall",
+               "checked": true
+              }
+             }
+            ],
+            "actions": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "b3zy9iiw",
+        "type": "colpane",
+        "props": {
+         "name": "disks"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bvlbbu22",
+           "type": "card",
+           "props": {
+            "title": "Disks",
+            "subtitle": "",
+            "glass": false
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bslyia0e",
+              "type": "progress",
+              "props": {
+               "label": "Used",
+               "value": "61"
+              }
+             }
+            ],
+            "actions": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "ben7udqo",
+        "type": "colpane",
+        "props": {
+         "name": "backup"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bthnzrvb",
+           "type": "statuscard",
+           "props": {
+            "title": "Backup",
+            "subtitle": "Every night at 2:00",
+            "state": "busy",
+            "stateSource": "",
+            "stateField": "",
+            "stateRefresh": ""
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "b2sqkf5t",
+              "type": "text",
+              "props": {
+               "text": "Copying 1,204 files.",
+               "tone": "",
+               "size": ""
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "b5j11bej",
+   "title": "Machines",
+   "icon": "server",
+   "section": "",
+   "blocks": [
+    {
+     "id": "b2sxr6zr",
+     "type": "colshell",
+     "props": {
+      "side": false,
+      "sideTitle": "Settings",
+      "listTitle": "Machines",
+      "height": "fill",
+      "narrowBelow": "768",
+      "railBelow": "1100"
+     },
+     "slots": {
+      "side": [],
+      "list": [
+       {
+        "id": "bzv2y43y",
+        "type": "machines",
+        "props": {
+         "title": "Machines",
+         "all": "All machines",
+         "allIcon": "resources",
+         "allOpens": "overview",
+         "items": "web-01 | run | 4 vCPU · 8 GB · Debian 13 | 23 | 41 | web-01\ndb-01 | run | 8 vCPU · 32 GB · Ubuntu 24.04 | 87 | 64 | db-01\nwin11 | pause | 4 vCPU · 16 GB · Windows 11 | | | win11\nbackup | stop | 2 vCPU · 4 GB · Debian 13 | | | backup",
+         "selected": "0",
+         "filter": "auto"
+        }
+       },
+       {
+        "id": "b7x4kr0l",
+        "type": "colgroup",
+        "props": {
+         "title": "",
+         "caption": "More",
+         "items": "Templates | layers | gray | 3 | overview\nNetworks | network | blue | 2 | overview",
+         "selected": "",
+         "filter": false
+        }
+       }
+      ],
+      "main": [
+       {
+        "id": "bvv8v730",
+        "type": "colpane",
+        "props": {
+         "name": "overview"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "blcf3240",
+           "type": "columns",
+           "props": {
+            "min": "sm"
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bmrjkxxj",
+              "type": "stat",
+              "props": {
+               "label": "Running",
+               "value": "2"
+              }
+             },
+             {
+              "id": "b56y9c9f",
+              "type": "stat",
+              "props": {
+               "label": "Paused",
+               "value": "1"
+              }
+             },
+             {
+              "id": "bggersd3",
+              "type": "stat",
+              "props": {
+               "label": "Stopped",
+               "value": "1"
+              }
+             }
+            ]
+           }
+          },
+          {
+           "id": "bw26n50l",
+           "type": "card",
+           "props": {
+            "title": "Load",
+            "subtitle": "All machines together",
+            "glass": false
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bvuea6sd",
+              "type": "columns",
+              "props": {
+               "min": "sm"
+              },
+              "slots": {
+               "body": [
+                {
+                 "id": "b4ykytf4",
+                 "type": "ring",
+                 "props": {
+                  "label": "CPU",
+                  "value": "55",
+                  "sub": "",
+                  "tone": ""
+                 }
+                },
+                {
+                 "id": "bx6qt5ce",
+                 "type": "ring",
+                 "props": {
+                  "label": "Memory",
+                  "value": "52",
+                  "sub": "31 of 60 GB",
+                  "tone": ""
+                 }
+                }
+               ]
+              }
+             }
+            ],
+            "actions": []
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "b2qjpqbm",
+        "type": "colpane",
+        "props": {
+         "name": "web-01"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "b8xsegbk",
+           "type": "detail",
+           "props": {
+            "tabs": "Overview\nHardware\nSnapshots\nLogs",
+            "title": "web-01",
+            "subtitle": "Debian 13 · 4 vCPU · 8 GB",
+            "state": "run",
+            "actions": "Console | terminal | primary | The console opens.\nRestart | refresh | | Restarting.\nStop | stop | | Stopping.\nDelete | trash | danger | Deleted.",
+            "stateSource": "",
+            "stateField": "",
+            "stateRefresh": ""
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "b0dl9gmn",
+              "type": "columns",
+              "props": {
+               "min": "sm"
+              },
+              "slots": {
+               "body": [
+                {
+                 "id": "bwogk3jk",
+                 "type": "tile",
+                 "props": {
+                  "label": "CPU",
+                  "value": "23%"
+                 }
+                },
+                {
+                 "id": "bref6h9j",
+                 "type": "tile",
+                 "props": {
+                  "label": "Memory",
+                  "value": "3.3 of 8 GB"
+                 }
+                },
+                {
+                 "id": "b9wy2hp7",
+                 "type": "tile",
+                 "props": {
+                  "label": "Disk",
+                  "value": "41 GB"
+                 }
+                }
+               ]
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "bor16izi",
+        "type": "colpane",
+        "props": {
+         "name": "db-01"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bhm7ma9v",
+           "type": "detail",
+           "props": {
+            "tabs": "Overview\nHardware\nSnapshots\nLogs",
+            "title": "db-01",
+            "subtitle": "Ubuntu 24.04 · 8 vCPU · 32 GB",
+            "state": "run",
+            "actions": "Console | terminal | primary | The console opens.\nRestart | refresh | | Restarting.\nStop | stop | | Stopping.\nDelete | trash | danger | Deleted.",
+            "stateSource": "",
+            "stateField": "",
+            "stateRefresh": ""
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bqoj1j3r",
+              "type": "columns",
+              "props": {
+               "min": "sm"
+              },
+              "slots": {
+               "body": [
+                {
+                 "id": "b021vytm",
+                 "type": "tile",
+                 "props": {
+                  "label": "CPU",
+                  "value": "87%"
+                 }
+                },
+                {
+                 "id": "bm7fahdx",
+                 "type": "tile",
+                 "props": {
+                  "label": "Memory",
+                  "value": "20 of 32 GB"
+                 }
+                },
+                {
+                 "id": "b8bv3awo",
+                 "type": "tile",
+                 "props": {
+                  "label": "Disk",
+                  "value": "410 GB"
+                 }
+                }
+               ]
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "b8grqh84",
+        "type": "colpane",
+        "props": {
+         "name": "win11"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bvr6nc0u",
+           "type": "detail",
+           "props": {
+            "tabs": "Overview\nHardware\nSnapshots\nLogs",
+            "title": "win11",
+            "subtitle": "Windows 11 · 4 vCPU · 16 GB",
+            "state": "pause",
+            "actions": "Resume | start | primary | Resuming.\nStop | stop | | Stopping.\nDelete | trash | danger | Deleted.",
+            "stateSource": "",
+            "stateField": "",
+            "stateRefresh": ""
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "b8kie5wm",
+              "type": "notice",
+              "props": {
+               "tone": "warning",
+               "text": "Paused since 09:12."
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "b49eslyo",
+        "type": "colpane",
+        "props": {
+         "name": "backup"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bw6zefv4",
+           "type": "detail",
+           "props": {
+            "tabs": "Overview\nHardware\nSnapshots\nLogs",
+            "title": "backup",
+            "subtitle": "Debian 13 · 2 vCPU · 4 GB",
+            "state": "",
+            "actions": "Start | start | primary | Starting.\nDelete | trash | danger | Deleted.",
+            "stateSource": "",
+            "stateField": "",
+            "stateRefresh": ""
+           },
+           "slots": {
+            "body": [
+             {
+              "id": "bdgms2ke",
+              "type": "text",
+              "props": {
+               "text": "Stopped.",
+               "tone": "muted",
+               "size": ""
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pall",
+   "title": "Everything",
+   "icon": "layers",
+   "section": "Admin",
+   "blocks": [
+    {
+     "id": "bhm2xxs9",
+     "type": "header",
+     "props": {
+      "icon": "main",
+      "title": "Page title",
+      "subtitle": "What this page is for"
+     },
+     "slots": {
+      "actions": []
+     }
+    },
+    {
+     "id": "b03uk2vh",
+     "type": "card",
+     "props": {
+      "title": "Card title",
+      "subtitle": "",
+      "glass": false
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bwv8i0eh",
+        "type": "text",
+        "props": {
+         "text": "Some text. Click it, then change what it says on the right.",
+         "tone": "",
+         "size": ""
+        }
+       }
+      ],
+      "actions": []
+     }
+    },
+    {
+     "id": "bmxgprz1",
+     "type": "columns",
+     "props": {
+      "min": "md"
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bx72aiw7",
+        "type": "text",
+        "props": {
+         "text": "Some text. Click it, then change what it says on the right.",
+         "tone": "",
+         "size": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "b0r7n8sm",
+     "type": "row",
+     "props": {
+      "justify": "start"
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bwegv5mc",
+        "type": "badge",
+        "props": {
+         "tone": "success",
+         "text": "Active",
+         "dot": false
+        }
+       },
+       {
+        "id": "b6rtkxpl",
+        "type": "button",
+        "props": {
+         "label": "Button",
+         "icon": "check",
+         "variant": "primary",
+         "iconOnly": false,
+         "action": "link",
+         "message": "Done.",
+         "page": "",
+         "href": "https://example.com",
+         "newTab": true,
+         "url": "",
+         "method": "POST",
+         "confirm": ""
+        }
+       },
+       {
+        "id": "byvhef0h",
+        "type": "button",
+        "props": {
+         "label": "Button",
+         "icon": "check",
+         "variant": "primary",
+         "iconOnly": true,
+         "action": "page",
+         "message": "Done.",
+         "page": "bgue51hi",
+         "href": "",
+         "newTab": false,
+         "url": "",
+         "method": "POST",
+         "confirm": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "bkclr680",
+     "type": "divider",
+     "props": {}
+    },
+    {
+     "id": "boggy6me",
+     "type": "tabs",
+     "props": {},
+     "slots": {
+      "body": [
+       {
+        "id": "b9l35n0t",
+        "type": "tab",
+        "props": {
+         "label": "One",
+         "icon": "",
+         "count": "4"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "b7is1yew",
+           "type": "text",
+           "props": {
+            "text": "Tab 0",
+            "tone": "",
+            "size": ""
+           }
+          }
+         ]
+        }
+       },
+       {
+        "id": "b80pveiv",
+        "type": "tab",
+        "props": {
+         "label": "Two",
+         "icon": "",
+         "count": ""
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bkbh5evj",
+           "type": "text",
+           "props": {
+            "text": "Tab 1",
+            "tone": "",
+            "size": ""
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "b1vu8773",
+     "type": "colshell",
+     "props": {
+      "side": true,
+      "sideTitle": "Settings",
+      "listTitle": "Back",
+      "height": "fill",
+      "narrowBelow": "768",
+      "railBelow": "1100"
+     },
+     "slots": {
+      "side": [
+       {
+        "id": "bppfzrbh",
+        "type": "colgroup",
+        "props": {
+         "title": "",
+         "caption": "",
+         "items": "General | settings | gray | | general\nNetwork | network | blue | 2 adapters | network\nStorage | storage | violet | 61% | storage",
+         "selected": "1",
+         "filter": false
+        }
+       }
+      ],
+      "list": [
+       {
+        "id": "brp680jq",
+        "type": "colpane",
+        "props": {
+         "name": "general"
+        },
+        "slots": {
+         "body": [
+          {
+           "id": "bp83zug3",
+           "type": "colgroup",
+           "props": {
+            "title": "",
+            "caption": "",
+            "items": "General | settings | gray | | general\nNetwork | network | blue | 2 adapters | network\nStorage | storage | violet | 61% | storage",
+            "selected": "1",
+            "filter": true
+           }
+          }
+         ]
+        }
+       }
+      ],
+      "main": [
+       {
+        "id": "bhxnf8kn",
+        "type": "text",
+        "props": {
+         "text": "Some text. Click it, then change what it says on the right.",
+         "tone": "",
+         "size": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "b16f3jt2",
+     "type": "colgroup",
+     "props": {
+      "title": "",
+      "caption": "",
+      "items": "General | settings | gray | | general\nNetwork | network | blue | 2 adapters | network\nStorage | storage | violet | 61% | storage",
+      "selected": "1",
+      "filter": false
+     }
+    },
+    {
+     "id": "b3yygbws",
+     "type": "machines",
+     "props": {
+      "title": "Machines",
+      "all": "All machines",
+      "allIcon": "resources",
+      "allOpens": "overview",
+      "items": "web-01 | run | 4 vCPU · 8 GB · Debian 13 | 23 | 41 | web-01\ndb-01 | run | 8 vCPU · 32 GB · Ubuntu 24.04 | 87 | 64 | db-01\nwin11 | pause | 4 vCPU · 16 GB · Windows 11 | | | win11\nbackup | stop | 2 vCPU · 4 GB · Debian 13 | | | backup",
+      "selected": "0",
+      "filter": "auto"
+     }
+    },
+    {
+     "id": "bx328uiw",
+     "type": "icontile",
+     "props": {
+      "icon": "network",
+      "hue": "blue",
+      "size": "lg",
+      "label": "",
+      "sub": ""
+     }
+    },
+    {
+     "id": "b4pgr1ih",
+     "type": "detail",
+     "props": {
+      "tabs": "Overview\nHardware\nSnapshots\nLogs",
+      "title": "web-01",
+      "subtitle": "Debian 13 · 4 vCPU · 8 GB",
+      "state": "run",
+      "actions": "Console | terminal | primary | The console opens.\nRestart | refresh | | Restarting.\nStop | stop | | Stopping.\nDelete | trash | danger | Deleted.",
+      "stateSource": "",
+      "stateField": "",
+      "stateRefresh": ""
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "borgvnri",
+        "type": "text",
+        "props": {
+         "text": "Some text. Click it, then change what it says on the right.",
+         "tone": "",
+         "size": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "bw5cvo39",
+     "type": "statuscard",
+     "props": {
+      "title": "Backup",
+      "subtitle": "Every night at 2:00",
+      "state": "busy",
+      "stateSource": "",
+      "stateField": "",
+      "stateRefresh": ""
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "b1c1450t",
+        "type": "text",
+        "props": {
+         "text": "Some text. Click it, then change what it says on the right.",
+         "tone": "",
+         "size": ""
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "bvsjktfm",
+     "type": "heading",
+     "props": {
+      "level": "h2",
+      "text": "A heading"
+     }
+    },
+    {
+     "id": "bv0bxjvl",
+     "type": "text",
+     "props": {
+      "text": "Some text. Click it, then change what it says on the right.",
+      "tone": "",
+      "size": ""
+     }
+    },
+    {
+     "id": "bzql7atn",
+     "type": "notice",
+     "props": {
+      "tone": "info",
+      "text": "Something worth knowing about this page."
+     }
+    },
+    {
+     "id": "bycre1cc",
+     "type": "badge",
+     "props": {
+      "tone": "success",
+      "text": "Active",
+      "dot": false
+     }
+    },
+    {
+     "id": "brjagtp7",
+     "type": "chips",
+     "props": {
+      "items": "13 GB free | success\n14 GB usable",
+      "joined": true
+     }
+    },
+    {
+     "id": "bf3sxz0y",
+     "type": "image",
+     "props": {
+      "src": "",
+      "alt": "",
+      "height": ""
+     }
+    },
+    {
+     "id": "b8xonpb0",
+     "type": "code",
+     "props": {
+      "text": "npm install one-ui"
+     }
+    },
+    {
+     "id": "bq71zfje",
+     "type": "html",
+     "props": {
+      "html": "<p>Your own <b>HTML</b>.</p>"
+     }
+    },
+    {
+     "id": "bvrcniaq",
+     "type": "stat",
+     "props": {
+      "label": "Orders today",
+      "value": "128"
+     }
+    },
+    {
+     "id": "bec73ptf",
+     "type": "tile",
+     "props": {
+      "label": "Order",
+      "value": "ORD-10442"
+     }
+    },
+    {
+     "id": "b8g8e0sd",
+     "type": "progress",
+     "props": {
+      "label": "Monthly goal",
+      "value": "64"
+     }
+    },
+    {
+     "id": "bekq9sy6",
+     "type": "ring",
+     "props": {
+      "label": "CPU",
+      "value": "42",
+      "sub": "",
+      "tone": ""
+     }
+    },
+    {
+     "id": "bvxj6dvx",
+     "type": "table",
+     "props": {
+      "columns": "Order | id | mono\nCustomer | customer | bold\nCity | city\nTotal | total | number\nStatus | status | badge",
+      "rows": "ORD-10442 | Mira Holt | Lisbon | €120.50 | Paid\nORD-10443 | Jonas Weber | Oslo | €48.00 | Pending\nORD-10444 | Aiko Tanaka | Kyoto | €312.90 | Paid\nORD-10445 | Leo Duarte | Toronto | €19.99 | Refunded",
+      "empty": "Nothing here yet.",
+      "source": "",
+      "field": "",
+      "refresh": ""
+     }
+    },
+    {
+     "id": "bk469fhu",
+     "type": "form",
+     "props": {
+      "submit": "Save",
+      "icon": "check",
+      "message": "Saved.",
+      "url": "",
+      "method": "POST",
+      "source": ""
+     },
+     "slots": {
+      "body": [
+       {
+        "id": "bcngp6wz",
+        "type": "switch",
+        "props": {
+         "label": "Email me about new orders",
+         "hint": "",
+         "name": "email",
+         "checked": true
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "bmdh7rrn",
+     "type": "input",
+     "props": {
+      "label": "Name",
+      "name": "name",
+      "type": "text",
+      "placeholder": "",
+      "value": "",
+      "hint": "",
+      "required": false
+     }
+    },
+    {
+     "id": "bqgf4vn6",
+     "type": "textarea",
+     "props": {
+      "label": "Notes",
+      "name": "notes",
+      "placeholder": "",
+      "value": "",
+      "rows": "3",
+      "hint": ""
+     }
+    },
+    {
+     "id": "bc26tcsl",
+     "type": "select",
+     "props": {
+      "label": "Plan",
+      "name": "plan",
+      "options": "free | Free\npro | Pro\nteam | Team",
+      "value": "free",
+      "hint": ""
+     }
+    },
+    {
+     "id": "bq3uw5qg",
+     "type": "checkbox",
+     "props": {
+      "label": "Send me a copy",
+      "name": "copy",
+      "checked": false
+     }
+    },
+    {
+     "id": "bf7vxlkf",
+     "type": "switch",
+     "props": {
+      "label": "Email me about new orders",
+      "hint": "",
+      "name": "email",
+      "checked": true
+     }
+    },
+    {
+     "id": "b75f3uza",
+     "type": "slider",
+     "props": {
+      "label": "Volume",
+      "name": "volume",
+      "min": "0",
+      "max": "100",
+      "step": "1",
+      "value": "40",
+      "unit": "%",
+      "hint": ""
+     }
+    },
+    {
+     "id": "bb7zcndz",
+     "type": "steps",
+     "props": {
+      "label": "Notify me from",
+      "name": "level",
+      "options": "info | Info\nnormal | Normal\nwarning | Warning\nerror | Error",
+      "value": "normal",
+      "names": "",
+      "hint": ""
+     }
+    },
+    {
+     "id": "bzh6n5hg",
+     "type": "radios",
+     "props": {
+      "label": "Notify me about",
+      "name": "notify",
+      "options": "all | Everything\nmentions | Mentions only\nnone | Nothing",
+      "value": "mentions"
+     }
+    },
+    {
+     "id": "bzsexl2c",
+     "type": "segmented",
+     "props": {
+      "options": "All\nOpen\nDone",
+      "value": "All",
+      "name": ""
+     }
+    },
+    {
+     "id": "bmrlloti",
+     "type": "button",
+     "props": {
+      "label": "Button",
+      "icon": "check",
+      "variant": "primary",
+      "iconOnly": false,
+      "action": "toast",
+      "message": "Done.",
+      "page": "",
+      "href": "",
+      "newTab": false,
+      "url": "",
+      "method": "POST",
+      "confirm": ""
+     }
+    },
+    {
+     "id": "bvecydk5",
+     "type": "card",
+     "props": {
+      "title": "Card title",
+      "subtitle": "",
+      "glass": true,
+      "state": "server",
+      "stateSource": "/api/state",
+      "stateField": "a.b",
+      "stateRefresh": "30"
+     },
+     "slots": {
+      "body": [],
+      "actions": []
+     }
+    },
+    {
+     "id": "bx254htv",
+     "type": "table",
+     "props": {
+      "columns": "Order | id | mono\nCustomer | customer | bold\nCity | city\nTotal | total | number\nStatus | status | badge",
+      "rows": "ORD-10442 | Mira Holt | Lisbon | €120.50 | Paid\nORD-10443 | Jonas Weber | Oslo | €48.00 | Pending\nORD-10444 | Aiko Tanaka | Kyoto | €312.90 | Paid\nORD-10445 | Leo Duarte | Toronto | €19.99 | Refunded",
+      "empty": "Nothing here yet.",
+      "source": "/api/orders",
+      "field": "items",
+      "refresh": "60"
+     }
+    }
+   ]
+  }
+ ]
+}
