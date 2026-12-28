@@ -12,6 +12,7 @@ import {
 import * as R from './random';
 import { mediaFolder } from './media';
 import Builder from './builder/Builder';
+import { Pictures, FiguresPage } from './pictures';
 
 // A gallery of every One UI element, filled with made-up sample content: a
 // team workspace with projects, tasks, files and people.
@@ -47,6 +48,8 @@ const NAV = [
   { id: 'components', label: 'Buttons & badges', icon: 'addons', section: 'Elements' },
   { id: 'forms', label: 'Forms & settings', icon: 'settings', section: 'Elements', badge: { n: 1, tone: 'quiet', title: '1 draft saved' } },
   { id: 'tables', label: 'Tables & lists', icon: 'list', section: 'Elements', badge: [{ n: 4, title: '4 tasks in progress' }, { n: 2, tone: 'success', title: '2 tasks done' }] },
+  { id: 'pictures', label: 'Pictures & states', icon: 'image', section: 'Elements' },
+  { id: 'figures', label: 'Figures & files', icon: 'trend', section: 'Elements' },
   { id: 'menus', label: 'Menus', icon: 'menu', section: 'Elements' },
   { id: 'dialogs', label: 'Dialogs & messages', icon: 'notifications', section: 'Elements', badge: { n: 3, tone: 'danger', title: '3 unread messages' } },
   { id: 'icons', label: 'Icons', icon: 'layers', section: 'Elements' },
@@ -1243,7 +1246,7 @@ const BuilderWindow = () => (
   </Card>
 );
 
-const PAGES = { overview: Overview, components: Components, forms: Forms, tables: Tables, menus: Menus, dialogs: Dialogs, icons: Icons, builder: BuilderWindow, about: About };
+const PAGES = { overview: Overview, components: Components, forms: Forms, tables: Tables, pictures: Pictures, figures: FiguresPage, menus: Menus, dialogs: Dialogs, icons: Icons, builder: BuilderWindow, about: About };
 
 const LOGO = <span className="w-10 h-10 rounded-xl bg-linear-to-br from-blue-400 to-blue-600 text-on-accent flex items-center justify-center font-bold">1</span>;
 const SMALL_LOGO = <span className="w-7 h-7 rounded-lg bg-linear-to-br from-blue-400 to-blue-600 text-on-accent flex items-center justify-center text-sm font-bold">1</span>;

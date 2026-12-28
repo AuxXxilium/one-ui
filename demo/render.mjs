@@ -51,6 +51,8 @@ const SHOTS = [
   ['time-picker', 'index.html', 'page=forms&dark=0&accent=blue&glass=1&widget=0&open=time', { tall: false }],
   ['time-picker-phone', 'index.html', 'page=forms&dark=1&accent=amber&glass=0&widget=0&open=time', { width: 390, height: 844, scale: 2, tall: false }],
   ['tables-graphite', 'index.html', 'page=tables&dark=0&accent=graphite&glass=0&widget=0'],
+  ['pictures-dark', 'index.html', 'page=pictures&dark=1&accent=blue&glass=0&widget=0'],
+  ['figures-light', 'index.html', 'page=figures&dark=0&accent=blue&glass=0&widget=0'],
   ['dialog-confirm', 'index.html', 'page=dialogs&dark=0&accent=red&glass=0&modal=confirm&widget=0', { tall: false }],
   ['dialogs-dark', 'index.html', 'page=dialogs&dark=1&accent=blue&glass=1&widget=0'],
   ['appearance-menu', 'index.html', 'page=about&dark=0&accent=blue&glass=1&widget=0&account=0', { tall: false, menu: true }],
