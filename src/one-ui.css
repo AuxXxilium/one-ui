@@ -398,16 +398,20 @@ main select { max-width: 100%; }
 }
 
 /* Thin scrollbars everywhere, in zinc, with no arrow buttons. */
-*,
-.scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: #d4d4d8 transparent;
-}
+/* Only where the rules below do not work (Firefox): Chrome and Edge drop those
+   for these, and then draw their own bar with an arrow at each end. */
+@supports not selector(::-webkit-scrollbar) {
+  *,
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #d4d4d8 transparent;
+  }
 
-.dark,
-.dark *,
-.dark .scrollbar-thin {
-  scrollbar-color: #52525b transparent;
+  .dark,
+  .dark *,
+  .dark .scrollbar-thin {
+    scrollbar-color: #52525b transparent;
+  }
 }
 
 ::-webkit-scrollbar {

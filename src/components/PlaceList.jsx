@@ -8,7 +8,7 @@ import { Icon } from '../icons';
 
 // The places of a file browser, down its left side: what each is called, what
 // is there to say about it, and its folders below it, opened level by level.
-// Where the page is narrow a row of names to swipe through instead; the
+// Where the page is narrow the names in rows instead, all in sight; the
 // folders are in the list beside them there. From Ignis's Files page.
 //
 //   sections  [{ id, label, add: { label, run }, rows: [{ path, label, sub,
@@ -106,15 +106,14 @@ const PlaceList = ({ sections, path, folders, onGo, onError, tick, words, add = 
           ))}
         </nav>
       </Card>
-      <div className="@4xl:hidden flex gap-2 overflow-x-auto scrollbar-thin pb-1" role="group" aria-label={w.places}>
+      <div className="@4xl:hidden flex flex-wrap gap-2" role="group" aria-label={w.places}>
         {rows.filter((r) => !r.off).map((r) => {
           const on = r === here;
           return (
             <button key={r.path} type="button" title={r.title || r.path} aria-current={on ? 'true' : undefined} onClick={() => onGo(r.path)}
               {...(r.menu ? { onContextMenu: onContextMenu(() => r.menu(r.path)), ...onLongPress(() => r.menu(r.path)) } : {})}
-              ref={on ? (el) => { if (el && el.parentNode && !el.dataset.seen) { el.dataset.seen = '1'; el.parentNode.scrollLeft = Math.max(0, el.offsetLeft - 24); } } : undefined}
-              className={`shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium ${on ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'panel text-gray-700 dark:text-gray-200'}`}>
-              <Icon icon={r.icon || 'folder'} size={16} />{r.label}
+              className={`max-w-full min-w-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium ${on ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'panel text-gray-700 dark:text-gray-200'}`}>
+              <Icon icon={r.icon || 'folder'} size={16} className="shrink-0" /><span className="truncate">{r.label}</span>
             </button>
           );
         })}
