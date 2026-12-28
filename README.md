@@ -1013,6 +1013,10 @@ With `large` the drawing and the names are bigger where the box has the room (62
 
 ### StateCard
 
+| Pictures & states | Figures & files |
+|---|---|
+| ![The demo's page of pictures and states](docs/renders/pictures-dark.png) | ![The demo's page of figures and files](docs/renders/figures-light.png) |
+
 **The head of a page:** how it is in one plain sentence, the worst finding with what it means, the button that puts it right, and up to four rings. `state` is `ok`, `warning`, `error`, `busy`, `unknown` (something could not be read: never green) or `quiet` (nobody looks).
 
 ```jsx
