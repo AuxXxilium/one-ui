@@ -23,6 +23,8 @@ const LARGE_WIDTH = 620;
 // box that is higher than it needs, instead of standing small in an empty one.
 const SHARE = 0.42;
 const TALL_SHARE = 0.5;
+// What the board's name takes above the drawing, in px.
+const NAME_HEIGHT = 24;
 // How many of a kind are named; the rest is one line with their number.
 const MAX_LEFT = 4;
 const MAX_DRIVES = 8;
@@ -54,6 +56,19 @@ export const shortNic = (id, driver) => {
   const chip = family || device.split(/[\s/[\]]+/).find((w) => /^[A-Z]{0,7}-?\d[\w-]{2,}$/i.test(w) && !/^\d+(\.\d+)?-?G/i.test(w))
     || device.replace(/ (Ethernet|Network) (Controller|Connection|Adapter)$/i, '');
   return !maker || chip.toLowerCase().indexOf(maker.toLowerCase()) === 0 ? chip : `${maker} ${chip}`;
+};
+
+// A mainboard by its maker and model: "Micro-Star International Co., Ltd." /
+// "MAG B650 TOMAHAWK WIFI (MS-7D75)" -> "MSI MAG B650 TOMAHAWK WIFI". '' where
+// the firmware does not name the model.
+const MAKERS = [[/^asus/i, 'ASUS'], [/^(micro-star|msi\b)/i, 'MSI'], [/^giga-?byte/i, 'Gigabyte'], [/^hewlett.packard$/i, 'HP'], [/^super ?micro/i, 'Supermicro'], [/^asrock ?rack/i, 'ASRock Rack']];
+export const shortBoard = (vendor, name) => {
+  const model = cleanName(name).replace(/ \(MS-\w+\)$/i, '');
+  if (!model) return '';
+  const full = cleanName(vendor);
+  const known = MAKERS.find(([re]) => re.test(full));
+  const maker = known ? known[1] : full.replace(/[\s,]+(co|inc|ltd|llc|corp|corporation|gmbh|limited|technology|computer|international|electronics)\b.*$/i, '');
+  return !maker || model.toLowerCase().indexOf(maker.toLowerCase()) === 0 ? model : `${maker} ${model}`;
 };
 
 // The rest about an adapter, for its tooltip: "eth1 · ixgbe · Ethernet
@@ -217,13 +232,17 @@ const linesOf = (box, pic, spots, big) => {
 //   list       too narrow for names beside it: the drawing smaller, and under it
 //              the devices as a list (BoardList). The box then has the height
 //              it needs
+//   board      the mainboard's name, over the middle of the drawing (shortBoard);
+//              boardTitle its full one, for the tooltip
 //   children   laid over the drawing (a button to choose a picture)
-const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-blue-400', large, list, children, ...devices }) => {
+const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-blue-400', large, list, board, boardTitle, children, ...devices }) => {
   const box = useRef(null);
   const pic = useRef(null);
   const [wide, setWide] = useState(false);
   const [big, setBig] = useState(false);
   const [share, setShare] = useState(SHARE);
+  // How far the drawing reaches over the names beside it, in px.
+  const [over, setOver] = useState(0);
   const [lines, setLines] = useState([]);
   useEffect(() => { if (onWide) onWide(wide); }, [wide]);
 
@@ -234,7 +253,9 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
     const l = !!large && el.clientWidth >= LARGE_WIDTH;
     setWide(w);
     setBig(l);
-    if (l) setShare(Math.round(Math.min(TALL_SHARE, Math.max(SHARE, el.clientHeight / el.clientWidth)) * 200) / 200);
+    if (l) setShare(Math.round(Math.min(TALL_SHARE, Math.max(SHARE, (el.clientHeight - (board ? NAME_HEIGHT : 0)) / el.clientWidth)) * 200) / 200);
+    const beside = w && pic.current && pic.current.previousElementSibling;
+    setOver(beside && board ? Math.max(0, Math.round(beside.getBoundingClientRect().top - pic.current.getBoundingClientRect().top)) : 0);
     const next = w && pic.current ? linesOf(el, pic.current, { ...AT, ...at }, l) : [];
     setLines((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
   };
@@ -252,9 +273,13 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
   }, []);
 
   const parts = wide ? sidesOf(devices) : null;
+  const name = (className, style) => board && (
+    <p title={boardTitle || board} style={style} className={`oui-board-name truncate text-center ${big ? 'text-sm' : 'text-[13px]'} leading-6 h-6 font-semibold text-gray-900 dark:text-white ${className}`}>{board}</p>
+  );
   if (list && !wide) {
     return (
       <div ref={box}>
+        {name('pl-2')}
         <div ref={pic} className="group/pic relative w-full max-w-56 aspect-square mx-auto">
           <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
           {children}
@@ -266,10 +291,12 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
   return (
     <div ref={box} style={wide && big ? { gridTemplateColumns: `minmax(0,1fr) minmax(15rem,${share * 100}%) minmax(0,1fr)` } : undefined}
       className={wide ? `relative h-full grid content-center ${big ? '' : 'grid-cols-[minmax(0,1fr)_minmax(9rem,34%)_minmax(0,1fr)]'} gap-x-7` : 'absolute inset-0'}>
+      {/* On the drawing's upper edge, also where that has grown. */}
+      {wide ? name('col-span-3', { marginTop: -over, marginBottom: over, paddingLeft: '1.6%' }) : name('absolute inset-x-0 top-0 pl-2')}
       {wide && <Side parts={parts.left} side="left" big={big} />}
       {/* What it grows by is no height it asks for: else it would hold its box
           at that height once it had it. */}
-      <div ref={pic} style={wide && big && share > SHARE ? { marginBlock: `${(SHARE / share - 1) * 50}%` } : undefined} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : 'absolute inset-0'}`}>
+      <div ref={pic} style={wide && big && share > SHARE ? { marginBlock: `${(SHARE / share - 1) * 50}%` } : undefined} className={`group/pic ${wide ? 'relative w-full aspect-square self-center' : board ? 'absolute inset-x-0 bottom-0 top-6' : 'absolute inset-0'}`}>
         <div className="absolute inset-0">{drawing || <BoardDrawing />}</div>
         {children}
       </div>

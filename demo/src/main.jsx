@@ -509,6 +509,7 @@ const Components = () => {
         <Example title="BoardView" subtitle="A mainboard and what is in it, with live readings" icon="cpu">
           <div className="relative min-h-60">
             <BoardView
+              board="ASRock Z790 PG Lightning"
               cpu={{ type: 'Core i5-14400', name: 'CPU', pills: [{ text: '2.3 GHz' }, { text: '47 °C' }, { text: '6.4 W' }] }}
               cards={[{ key: 'gpu', type: 'RTX 4070', name: 'GPU', pills: [{ text: '2.6 GHz' }, { text: '84 °C', tone: 'warn' }] }, { key: 'nic', type: 'Intel X550T', name: 'eth1', pills: [{ text: '10 Gb/s' }] }]}
               ports={[{ key: 'lan', type: 'Intel I226-V', name: 'eth0', pills: [{ text: '2.5 Gb/s' }] }]}

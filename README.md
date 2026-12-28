@@ -1009,6 +1009,8 @@ const press = { drives: openDisks };
 
 A device is `{ key, type, name, title, onClick, pills }`: `type` is shown, `name` (which one it is) is in the tooltip. Long lists end in one line with the number of the others, and the NVMe drives move to the right when the left is full. `shortCpu`, `shortGpu` and `shortNic` turn the system's long names into short ones. `BoardDrawing` is the picture alone; `drawing` puts your own in its place, with `lineClass` for the colour of the lines and `at` for where they end.
 
+`board` is the mainboard's name, over the middle of the drawing; `shortBoard(vendor, model)` makes it from what the firmware says.
+
 With `large` the drawing and the names are bigger where the box has the room (620 px). With `list` a narrow box, a phone, shows the devices with their readings as a list under the drawing instead of leaving them out; `BoardList` is that list alone.
 
 ### StateCard
