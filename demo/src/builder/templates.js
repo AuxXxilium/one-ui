@@ -5,7 +5,8 @@ import { make, uid } from './blocks';
 export const VERSION = 2;
 
 // What a new page starts as, and the app the builder opens with the first
-// time: a dashboard and a settings page, so there is something to change.
+// time: an overview, its storage and network, and a settings page, so there
+// is something to change.
 
 const fill = (block, slot, kids) => {
   block.slots[slot] = kids;
@@ -14,6 +15,11 @@ const fill = (block, slot, kids) => {
 
 const card = (props, kids) => fill(make('card', props), 'body', kids);
 const columns = (kids, props) => fill(make('columns', props), 'body', kids);
+const section = (props, kids, buttons = []) => fill(fill(make('sectioncard', props), 'body', kids), 'actions', buttons);
+const dialog = (props, kids) => fill(make('dialog', props), 'body', kids);
+const step = (label, kids) => fill(make('step', { label }), 'body', kids);
+// A "+" or a pencil: the glyph alone, its name as the tooltip.
+const glyph = (icon, label, opens, variant = '') => make('button', { label, icon, iconOnly: true, variant, action: 'dialog', dialog: opens });
 const header = (props, buttons = []) => fill(make('header', props), 'actions', buttons);
 
 export const TEMPLATES = {
@@ -24,81 +30,166 @@ export const TEMPLATES = {
     page: { title: 'New page', icon: 'file' },
     blocks: (t) => [header({ title: t, subtitle: '', icon: 'file' })],
   },
-  dashboard: {
-    label: 'Dashboard',
-    icon: 'trend',
-    hint: 'Figures, a table and a progress bar',
-    page: { title: 'Dashboard', icon: 'main' },
+  overview: {
+    label: 'Overview',
+    icon: 'main',
+    hint: 'How it is in one sentence, then network, storage, apps and machines',
+    page: { title: 'Overview', icon: 'main' },
     blocks: (t) => [
-      header({ title: t, subtitle: 'How things stand today', icon: 'main' }, [
-        make('button', { label: 'Refresh', icon: 'refresh', variant: '', action: 'reload' }),
-        make('button', { label: 'New order', icon: 'plus', action: 'toast', message: 'A new order was started.' }),
+      header({ title: t, subtitle: 'Everything at a glance', icon: 'main' }, [
+        make('bell', { items: 'Backup finished | 10 min ago | ok | 42 GB copied\nPhotos can be updated | 1 h ago | info\nTest of all drives passed | yesterday | ok' }),
+        make('menu', { items: 'Check for updates | upgrade | | No updates.\nRestart | refresh | | Restarting. | Restart the server?\nTurn off | power | danger | Turning off. | Turn the server off?' }),
       ]),
+      make('statecard', { title: 'Everything is running', note: 'Up for 12 days', rings: 'CPU | 12\nMemory | 41\nTemperature | 48 | 48 °C' }),
       columns([
-        make('stat', { label: 'Orders today', value: '128', field: 'orders' }),
-        make('stat', { label: 'Revenue (€)', value: '6,420', field: 'revenue' }),
-        make('stat', { label: 'New customers', value: '23', field: 'customers' }),
-        make('stat', { label: 'Open questions', value: '4', field: 'questions' }),
-      ]),
-      fill(card({ title: 'Latest orders', subtitle: 'The last few that came in' }, [make('table', { field: '' })]), 'actions', [
-        make('segmented', { options: 'All\nPaid\nPending', value: 'All' }),
-      ]),
-      columns([
-        card({ title: 'This month' }, [
-          make('progress', { label: 'Monthly goal', value: '64' }),
-          make('progress', { label: 'Storage used', value: '38' }),
+        section({ title: 'Network', note: 'Connected', tone: 'ok' }, [
+          make('path'),
+          make('spark', { label: 'Received and sent', value: '48 MB/s' }),
         ]),
-        card({ title: 'Messages' }, [
-          make('notice', { tone: 'success', text: 'All payments went through last night.' }),
-          make('notice', { tone: 'warning', text: 'Two orders are waiting for payment.' }),
+        make('volume', { title: 'Storage' }),
+      ], { min: 'lg' }),
+      columns([
+        section({ title: 'Apps' }, [
+          make('apps', { items: 'Photos | image | ok\nMusic | music | ok\nBackup | backup | ok\nMail | mail | ok\nCalendar | calendar | ok\nNotes | fileText | warn | Update\nChat | chat | off' }),
+        ], [glyph('plus', 'Add an app', 'add-app', 'primary')]),
+        section({ title: 'Machines', note: '2 of 3 running' }, [
+          make('things', { items: 'web-01 | server | 4 cores · 8 GB | ok\ndesktop | monitor | 6 cores · 16 GB | ok\nbuild-01 | terminal | 8 cores · 16 GB | off' }),
         ]),
       ], { min: 'lg' }),
+      dialog({ name: 'add-app', title: 'Add an app', save: 'Add', icon: 'plus', message: 'The app is being added.' }, [
+        make('select', { label: 'App', name: 'app', options: 'gallery | Gallery\nwiki | Wiki\nrecipes | Recipes', value: 'gallery' }),
+        make('switchtile', { icon: 'power', label: 'Start with the server', note: '', name: 'autostart', checked: true }),
+      ]),
+    ],
+  },
+  storage: {
+    label: 'Storage',
+    icon: 'storage',
+    hint: 'Volumes with their drives, controllers with what hangs on them',
+    page: { title: 'Storage', icon: 'storage' },
+    blocks: (t) => [
+      header({ title: t, subtitle: 'Volumes and drives', icon: 'storage' }, [
+        glyph('plus', 'New volume', 'new-volume', 'primary'),
+        make('menu', { items: 'Test all drives | activity | | The test has started.\nLook for new drives | refresh | | No new drives.' }),
+      ]),
+      make('statecard', {
+        state: 'warning', title: 'One drive needs a look', finding: 'Disk 4 is warm: 52 °C', so: 'Give it more air, or see whether a fan has stopped.', rings: '',
+      }),
+      columns([
+        fill(make('volume', {
+          title: 'data', state: 'warn', chips: 'RAID 6; btrfs', used: '56', free: '7 TB free', of: 'of 16 TB', safe: '2 drives may fail.',
+          drives: 'Disk 1 | hdd | ok | 8 TB\nDisk 2 | hdd | ok | 8 TB\nDisk 3 | hdd | ok | 8 TB\nDisk 4 | hdd | warn | 8 TB\nSSD 1 | ssd | ok | 1 TB | cache',
+        }), 'actions', [glyph('edit', 'Change', 'edit-volume')]),
+        make('volume', {
+          title: 'media', chips: 'RAID 1; btrfs', used: '31', free: '2.8 TB free', of: 'of 4 TB', safe: '1 drive may fail.',
+          drives: 'Disk 5 | hdd | ok | 4 TB\nDisk 6 | hdd | ok | 4 TB',
+        }),
+      ], { min: 'lg' }),
+      section({ title: 'Drives by controller' }, [
+        columns([
+          make('wired', { note: '6 drives', items: 'Disk 1 | hdd | ok | 31 °C\nDisk 2 | hdd | ok | 32 °C\nDisk 3 | hdd | ok | 31 °C\nDisk 4 | hdd | warn | 52 °C\nDisk 5 | hdd | ok | 34 °C\nDisk 6 | hdd | ok | 33 °C' }),
+          make('wired', { icon: 'ssd', label: 'NVMe', note: '2 drives', items: 'SSD 1 | ssd | ok | 41 °C\nSystem | ssd | ok | 38 °C' }),
+        ], { min: 'lg' }),
+      ]),
+      fill(make('stepdialog', { name: 'new-volume', title: 'New volume', message: 'The volume is being created.' }), 'body', [
+        step('Name', [
+          make('input', { label: 'Name', name: 'volume', placeholder: 'data', required: true, hint: '' }),
+          make('choicecards', {
+            label: 'How many drives may fail', name: 'protection', value: 'one', min: '140',
+            items: 'one | One | guarded | A drive’s worth of space protects the rest | Recommended\ntwo | Two | done | Safer with many drives\nnone | None | fast | All the space, no protection',
+          }),
+        ]),
+        step('Drives', [
+          make('checkbox', { label: 'Disk 7, 8 TB', name: 'disk7', checked: true }),
+          make('checkbox', { label: 'Disk 8, 8 TB', name: 'disk8', checked: true }),
+          make('checkbox', { label: 'Disk 9, 8 TB', name: 'disk9', checked: true }),
+          make('notice', { tone: 'warning', text: 'What is on these drives now will be erased.' }),
+        ]),
+        step('Overview', [make('review', { items: 'Name | {volume} | 1\nMay fail | {protection} | 1\nDisk 7 | {disk7} | 2\nDisk 8 | {disk8} | 2\nDisk 9 | {disk9} | 2' })]),
+      ]),
+      dialog({ name: 'edit-volume', title: 'data', message: 'Saved.' }, [
+        make('input', { label: 'Name', name: 'name', value: 'data', required: true, placeholder: '', hint: '' }),
+        make('switchtile', { icon: 'shieldCheck', label: 'Check every month', note: 'Reads everything once and repairs what does not match', name: 'scrub', checked: true }),
+      ]),
+    ],
+  },
+  network: {
+    label: 'Network',
+    icon: 'network',
+    hint: 'Whether it is connected, the ports, and who is on it',
+    page: { title: 'Network', icon: 'network' },
+    blocks: (t) => [
+      header({ title: t, subtitle: 'Ports, addresses and devices', icon: 'network' }, [
+        make('menu', { items: 'Test the connection | speedtest | | The test has started.\nLook for devices | refresh | | Looking for devices.' }),
+      ]),
+      make('statecard', { title: 'Connected to the internet', note: 'For 12 days without a break', icon: 'globe', rings: '' }),
+      section({ title: 'The way out' }, [make('path', { items: 'Internet | globe | ok | connected\nRouter | router | ok | 192.0.2.1\nLAN 1 | ethernet | ok | full speed | 2.5 Gb/s\nServer | server | ok | | | self' })]),
+      columns([
+        section({ title: 'LAN 1', chips: '2.5 Gb/s; Automatic address', state: 'ok' }, [
+          make('facts', { items: 'IPv4 | 192.0.2.10\nMAC | 02:00:5e:00:53:01' }),
+          make('spark', { label: 'Received and sent', value: '48 MB/s' }),
+        ], [glyph('edit', 'Change', 'edit-lan')]),
+        section({ title: 'LAN 2', note: 'No cable', state: 'stop' }, [
+          make('facts', { items: 'IPv4 | none\nMAC | 02:00:5e:00:53:02' }),
+        ]),
+      ], { min: 'lg' }),
+      section({ title: 'Who is connected' }, [make('waymap', {
+        items: '1 | Router | router\n2 | This server | server | | | self\n3 | Laptop | monitor | 192.0.2.21\n3 | Phone | smartphone | 192.0.2.22\n3 | Television | tv | 192.0.2.23\n3 | Camera | camera | not reachable | error',
+        links: 'Router > This server\nThis server > Laptop\nThis server > Phone\nThis server > Television\nThis server > Camera | error',
+      })]),
+      dialog({ name: 'edit-lan', title: 'LAN 1', message: 'Saved.' }, [
+        make('choicecards', {
+          label: 'Address', name: 'address', value: 'auto', min: '180',
+          items: 'auto | Automatic | bridge | The router gives one | Recommended\nfixed | Fixed | isolated | Always the one below',
+        }),
+        make('input', { label: 'IPv4', name: 'ipv4', placeholder: '192.0.2.10', hint: 'For a fixed address only.' }),
+      ]),
     ],
   },
   settings: {
     label: 'Settings',
     icon: 'settings',
-    hint: 'A form with fields and switches',
+    hint: 'Fields, choices and switches, saved together',
     page: { title: 'Settings', icon: 'settings' },
     blocks: (t) => [
-      header({ title: t, subtitle: 'How the shop runs', icon: 'settings' }),
-      columns([
-        card({ title: 'Shop', subtitle: 'Sent to the server when saved' }, [
-          fill(make('form', { submit: 'Save', icon: 'check', message: 'Settings saved.' }), 'body', [
-            make('input', { label: 'Shop name', name: 'shop_name', value: 'Sample Shop', required: true }),
-            make('input', { label: 'Contact email', name: 'email', type: 'email', placeholder: 'shop@example.com', hint: 'Customers write to this address.' }),
-            make('select', { label: 'Currency', name: 'currency', options: 'EUR | Euro (€)\nUSD | US dollar ($)\nGBP | Pound (£)', value: 'EUR' }),
-            make('switch', { label: 'Email me about new orders', name: 'notify_orders', checked: true }),
-            make('switch', { label: 'Weekly summary', hint: 'Every Monday morning', name: 'weekly', checked: false }),
+      header({ title: t, subtitle: 'How the app behaves', icon: 'settings' }),
+      fill(make('form', { submit: 'Save', icon: 'check', message: 'Settings saved.' }), 'body', [
+        columns([
+          section({ title: 'General' }, [
+            make('input', { label: 'Name', name: 'name', value: 'server', required: true, placeholder: '', hint: '' }),
+            make('select', { label: 'Language', name: 'language', options: 'en | English\nde | Deutsch\nfr | Français\nes | Español\nru | Русский', value: 'en' }),
+            make('input', { label: 'Email', name: 'email', type: 'email', placeholder: 'you@example.com', hint: 'Messages go to this address.' }),
           ]),
-        ]),
-        card({ title: 'Payment', subtitle: 'What customers can pay with' }, [
-          fill(make('form', { submit: 'Save', icon: 'check', message: 'Payment methods saved.' }), 'body', [
-            make('checkbox', { label: 'Card', name: 'card', checked: true }),
-            make('checkbox', { label: 'PayPal', name: 'paypal', checked: true }),
-            make('checkbox', { label: 'Invoice', name: 'invoice', checked: false }),
-            make('radios', { label: 'Send invoices', name: 'invoices', options: 'now | At once\nmonth | At the end of the month', value: 'now' }),
+          section({ title: 'Messages' }, [
+            make('switchtile', { icon: 'warning', label: 'Something needs a look', note: 'At once', name: 'mail_problems', checked: true }),
+            make('switchtile', { icon: 'backup', label: 'A backup has finished', note: 'After each one', name: 'mail_backup', checked: false }),
+            make('switchtile', { icon: 'calendar', label: 'Summary', note: 'Every Monday morning', name: 'mail_weekly', checked: true }),
           ]),
-        ]),
-      ], { min: 'lg' }),
+        ], { min: 'lg' }),
+        section({ title: 'Updates' }, [make('choicecards', {
+          label: '', name: 'updates', value: 'night', items: 'night | At night | | Installed between 2 and 5 | Recommended\nask | Ask first | | A message when there is one\nnever | By hand | | Only when you look for them',
+        })]),
+      ]),
     ],
   },
   list: {
     label: 'List',
     icon: 'list',
-    hint: 'One big table with its buttons',
-    page: { title: 'Customers', icon: 'user' },
+    hint: 'One table, its “+” opens a dialog',
+    page: { title: 'Users', icon: 'user' },
     blocks: (t) => [
-      header({ title: t, subtitle: 'Everyone who ordered', icon: 'user' }, [
-        make('button', { label: 'Export', icon: 'download', variant: '', action: 'toast', message: 'The list was exported.' }),
-        make('button', { label: 'Add', icon: 'plus', action: 'toast', message: 'Added.' }),
-      ]),
+      header({ title: t, subtitle: 'Who may sign in', icon: 'user' }, [glyph('plus', 'New user', 'new-user', 'primary')]),
       card({ title: '', subtitle: '' }, [
         make('table', {
-          columns: 'Name | name | bold\nEmail | email\nOrders | orders | number\nStatus | status | badge',
-          rows: 'Mira Holt | mira@example.com | 12 | Active\nJonas Weber | jonas@example.com | 3 | Active\nAiko Tanaka | aiko@example.com | 7 | Away\nLeo Duarte | leo@example.com | 1 | Blocked',
-          empty: 'No customers yet.',
+          columns: 'Name | name | bold\nEmail | email\nGroup | group\nStatus | status | badge',
+          rows: 'Alex Morgan | alex@example.com | Admins | Active\nSam Lee | sam@example.com | Family | Active\nGuest | guest@example.com | Guests | Blocked',
+          empty: 'No users yet.',
         }),
+      ]),
+      dialog({ name: 'new-user', title: 'New user', message: 'The user was added.' }, [
+        make('input', { label: 'Name', name: 'name', required: true, placeholder: '', hint: '' }),
+        make('input', { label: 'Email', name: 'email', type: 'email', placeholder: 'name@example.com', hint: '' }),
+        make('select', { label: 'Group', name: 'group', options: 'family | Family\nguests | Guests\nadmins | Admins', value: 'family' }),
       ]),
     ],
   },
@@ -235,16 +326,16 @@ export const withDefaults = (p) => ({
 });
 
 export const starterProject = () => {
-  const pages = [newPage('dashboard', 'Dashboard'), newPage('list', 'Customers'), { ...newPage('settings', 'Settings'), section: 'Admin' }];
+  const pages = [...['overview', 'storage', 'network'].map((t) => newPage(t)), ...['list', 'settings'].map((t) => ({ ...newPage(t), section: 'Admin' }))];
   return {
     v: VERSION,
-    name: 'Sample Shop',
+    name: 'Sample Server',
     subtitle: 'Made with One UI',
     logo: 'S',
     accent: 'blue',
     colours: false,
     top: 'user',
-    user: newUserMenu(pages[2].id),
+    user: newUserMenu(pages[4].id),
     nav: 'auto',
     mark: 'tile',
     lang: 'en',
