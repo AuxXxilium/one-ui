@@ -61,6 +61,23 @@ const fresh = (type) => {
     one.slots.body = [make('text', { text: 'What the first tab shows. Drop elements here; click a tab above to see its own.' })];
     b.slots.body = [one, make('tab', { label: 'Details', icon: 'list' })];
   }
+  if (type === 'tabcard' || type === 'sidetabs') {
+    const one = make('tab', { label: 'Overview', icon: 'main' });
+    one.slots.body = [make('figures')];
+    const two = make('tab', { label: 'Details', icon: 'list' });
+    two.slots.body = [make('facts')];
+    b.slots.body = [one, two];
+  }
+  if (type === 'dialog') b.slots.body = [make('input')];
+  if (type === 'stepdialog') {
+    const steps = ['Kind', 'Name', 'Overview'].map((label) => make('step', { label }));
+    steps[0].slots.body = [make('choicecards', { label: '' })];
+    steps[1].slots.body = [make('input', { label: 'Name', name: 'name', placeholder: '', required: true })];
+    steps[2].slots.body = [make('review', { items: 'Kind | {network} | 1\nName | {name} | 2' })];
+    b.slots.body = steps;
+  }
+  if (type === 'sectioncard') b.slots.body = [make('figures')];
+  if (type === 'fold') b.slots.body = [make('things')];
   return b;
 };
 
@@ -117,7 +134,6 @@ const CodeDialog = ({ open, onClose, project, pageId }) => {
       size="xl"
       footer={(
         <Fragment>
-          <Button variant="secondary" icon="close" onClick={onClose}>Close</Button>
           <Button variant="secondary" icon="copy" onClick={async () => toast((await copyText(code)) ? 'Copied.' : 'Could not copy: select the code and copy it instead.', 'info')}>Copy</Button>
           {scope === 'app' && <Button icon="download" onClick={() => download(fileName(project), code)}>Download</Button>}
           {scope === 'project' && <Button icon="download" onClick={() => download(fileName(project).replace(/\.html$/, '.json'), code, 'application/json')}>Download</Button>}
@@ -133,7 +149,7 @@ const CodeDialog = ({ open, onClose, project, pageId }) => {
         </div>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {scope === 'page'
-            ? 'The page’s markup alone, to paste into a page that already loads one-ui-plain.css and one-ui-plain.js. Import takes it back as a new page.'
+            ? 'The page’s markup alone, to paste into a page that already loads one-ui-plain.css and one-ui-plain.js. Import takes it back as a new page. The columns, cards, pictures and dialogs also need the style and script of the whole app’s file.'
             : scope === 'project'
               ? 'The project as the builder keeps it: a backup, or to hand to someone. Import opens it again, here or in a later builder.'
               : inline === 'inline'
@@ -268,12 +284,13 @@ const HelpDialog = ({ open, onClose }) => (
           <li>a figure with <Code>/api/stats</Code> and field <Code>orders.today</Code> shows <Code>{'{ "orders": { "today": 128 } }'}</Code> as 128</li>
           <li>a table takes a list of objects, <Code>{'[{ "id": "ORD-1", "status": "Paid" }]'}</Code>, each column by its field; a badge column colours words like Paid, Pending and Failed</li>
           <li>a progress bar takes 0 to 1, or a percent</li>
+          <li>a <b>State</b> takes the whole head of a page, <Code>{'{ "state": "warning", "title": "One drive needs a look", "finding": "Disk 4 is warm" }'}</Code>, and each ring the field named on its line; figures, facts and a volume read their fields the same way</li>
           <li>a status corner (on a card, figure or fact, <b>Status corner</b> set to From the server) takes a word: <Code>{'{ "state": "running" }'}</Code> turns it green; paused amber, failed red, starting blue, stopped grey, anything else shows none</li>
         </ul>
       </div>
       <div>
-        <h4 className="font-semibold text-gray-900 dark:text-white mb-1">3. Forms and buttons</h4>
-        <p>A form with <b>Send to</b> set sends its fields as JSON by their names (switches and checkboxes as true or false), and with <b>Fill from</b> set reads them first. A button can call the server, then reads the page again. An error from the server is shown on the page, in its own words: answer with <Code>{'{ "message": "…" }'}</Code> and a 4xx or 5xx status.</p>
+        <h4 className="font-semibold text-gray-900 dark:text-white mb-1">3. Forms, dialogs and buttons</h4>
+        <p>A <b>Dialog</b> is a form of its own, opened by a button set to <b>Open a dialog</b> with the dialog’s name; it closes once the server has taken it. A form with <b>Send to</b> set sends its fields as JSON by their names (switches and checkboxes as true or false), and with <b>Fill from</b> set reads them first. A button can call the server, then reads the page again. An error from the server is shown on the page, in its own words: answer with <Code>{'{ "message": "…" }'}</Code> and a 4xx or 5xx status.</p>
       </div>
       <div>
         <h4 className="font-semibold text-gray-900 dark:text-white mb-1">4. Who is signed in</h4>
@@ -388,7 +405,7 @@ const Builder = ({ theme, onExit }) => {
   const put = (b, anchor, mode) => {
     let ok = false;
     if (!placeFor(page, b.type, anchor, mode)) {
-      toast(b.type === 'tab' ? 'A tab goes in page tabs: pick them, or drop it on them.' : `${BLOCKS[b.type].label} can’t go there.`, 'info');
+      toast(b.type === 'tab' ? 'A tab goes in page tabs, a tabbed card or side tabs: pick them, or drop it on them.' : b.type === 'step' ? 'A step goes in a step dialog: pick one, or drop it on it.' : `${BLOCKS[b.type].label} can’t go there.`, 'info');
       return;
     }
     commit((next, pg) => {

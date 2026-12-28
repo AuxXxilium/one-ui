@@ -23,6 +23,9 @@ import { menuEntry, newUserMenu, VERSION } from './templates';
 //                     tile), the default for new projects, and the mark
 //                     covers the columns' rows too; saved values keep
 //                     their look, so again no step.
+//                     Later in v2 (2026-12-28): the elements of parts.jsx,
+//                     a tab's second line, a button that opens a dialog;
+//                     new types and settings that may be missing only.
 //
 // Change VERSION (templates.js) and add a step whenever a saved project would mean
 // something else, or could not be drawn, without one.
@@ -78,18 +81,19 @@ const tidyBlock = (b, ids, notes) => {
 
 // Every block in a slot that takes it. A page header in a card or columns
 // (allowed before 2026-12-06) goes out onto the page, after what held it;
-// a tab outside page tabs gives up its contents in its place; anything else
-// in page tabs gets a tab of its own.
+// a tab outside tabs gives up its contents in its place; anything else in
+// them gets a tab of its own. A step dialog's steps alike.
+const HOLDS = { tabs: 'tab', tabcard: 'tab', sidetabs: 'tab', stepdialog: 'step' };
 const settle = (list, parentType, slot, lifted) => {
   const out = [];
   for (const b of list) {
     if (b.slots) for (const s of Object.keys(b.slots)) b.slots[s] = settle(b.slots[s], b.type, s, lifted);
     if (accepts(parentType, slot, b.type)) {
       out.push(b);
-    } else if (b.type === 'tab') {
+    } else if (b.type === 'tab' || b.type === 'step') {
       out.push(...settle(b.slots.body, parentType, slot, lifted));
-    } else if (parentType === 'tabs') {
-      const t = make('tab', { label: BLOCKS[b.type].label });
+    } else if (HOLDS[parentType]) {
+      const t = make(HOLDS[parentType], { label: BLOCKS[b.type].label });
       t.slots.body = [b];
       out.push(t);
     } else {

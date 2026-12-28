@@ -1,4 +1,10 @@
 import { el, raw } from './html';
+import {
+  text, area, choose, toggle, icon, lines, options, readFields, readAttrs, stateFields, stateAttrs, ROW_SLOTS,
+} from './fields';
+import { PARTS, partAttrs } from './parts';
+
+export { lines, options };
 
 // The elements the page builder offers, each with what it starts as, the
 // fields the inspector shows for it and the plain One UI markup it is drawn
@@ -20,26 +26,19 @@ import { el, raw } from './html';
 //   c.blocks(name)            the blocks in a slot, for a container that
 //                             draws something of each (the tabs' row)
 //   c.edit                    drawn for the canvas, not the file
+//   c.t(word)                 a word of the frame, in the app's language
+//   c.parent                  the type of the block around it
+//   c.pageNamed(title)        the address of the page with that title
 //
 // Fields: { key, label, type, options?, hint?, placeholder?, show?(props),
 // group? }. group 'backend' gathers a field under "Backend".
 //
-// A block with onlyIn goes only in a slot of that type (a tab in page tabs);
-// pageOnly, only on the page itself (a page header).
-
-const text = (key, label, extra) => ({ key, label, type: 'text', ...extra });
-const area = (key, label, extra) => ({ key, label, type: 'textarea', ...extra });
-const choose = (key, label, options, extra) => ({ key, label, type: 'select', options, ...extra });
-const toggle = (key, label, extra) => ({ key, label, type: 'toggle', ...extra });
-const icon = (key = 'icon', label = 'Icon', extra) => ({ key, label, type: 'icon', ...extra });
-
-export const lines = (s) => String(s || '').split('\n').map((l) => l.trim()).filter(Boolean);
-
-// "value | Label" or just "Label" (the value is the label then).
-export const options = (s) => lines(s).map((l) => {
-  const [value, label] = l.split('|').map((x) => x.trim());
-  return { value, label: label || value };
-});
+// A block with onlyIn goes only in a slot of that type, or of one of those
+// types (a tab in page tabs); pageOnly, only on the page itself (a page
+// header). A slot takes the types in `accepts`, or all but those in `rejects`.
+//
+// The elements of One UI's newer components are in parts.jsx, drawn by the
+// components themselves, and joined to these at the end.
 
 // A table's columns: "Header | key | kind", key and kind optional.
 export const KINDS = ['text', 'bold', 'mono', 'number', 'badge'];
@@ -65,55 +64,6 @@ export const toneOf = (word) => {
   return Object.keys(TONE_WORDS).find((t) => TONE_WORDS[t].includes(w)) || '';
 };
 const badgeClass = (tone) => (tone && tone !== 'none' ? `oui-badge oui-badge-${tone}` : 'oui-badge');
-
-// What a block reads from the server, for figures, text and tables.
-const readFields = (fieldHint, fieldPlaceholder, sourcePlaceholder = '/api/stats') => [
-  text('source', 'Read from', {
-    group: 'backend',
-    placeholder: sourcePlaceholder,
-    hint: 'An address that answers with JSON, read each time the page is shown. Leave it empty to keep the text above.',
-  }),
-  text('field', 'Field of the answer', { group: 'backend', placeholder: fieldPlaceholder, hint: fieldHint, show: (p) => p.source }),
-  choose('refresh', 'Read it again', [
-    ['', 'No, once per visit'], ['5', 'Every 5 seconds'], ['30', 'Every 30 seconds'], ['60', 'Every minute'], ['300', 'Every 5 minutes'],
-  ], { group: 'backend', show: (p) => p.source }),
-];
-const readAttrs = (p) => ({
-  'data-source': p.source || null,
-  'data-field': (p.source && p.field) || null,
-  'data-refresh': (p.source && p.refresh) || null,
-});
-
-// The status corner on a card, a figure or a fact (data-oui-state): fixed, or
-// a word the server answers with, which the file's script turns into a
-// colour (STATES in runtime.js).
-const STATE_CHOICES = [
-  ['', 'None'], ['ok', 'Green (runs, protects)'], ['warn', 'Amber (needs a look)'], ['error', 'Red (failed)'],
-  ['busy', 'Blue, breathing (busy)'], ['stop', 'Grey (stopped)'], ['server', 'From the server'],
-];
-const stateFields = (sourcePlaceholder = '/api/status') => [
-  choose('state', 'Status corner', STATE_CHOICES, {
-    hint: 'A coloured line in the upper-left corner. Green and grey are for something that runs or protects; a reading that is fine gets none, so it only ever turns amber or red.',
-  }),
-  text('stateSource', 'Status from', {
-    group: 'backend',
-    placeholder: sourcePlaceholder,
-    show: (p) => p.state === 'server',
-    hint: 'An address that answers with JSON. Words like running, paused, failed, starting or stopped colour the corner; anything else shows none.',
-  }),
-  text('stateField', 'Field of the status', { group: 'backend', placeholder: 'state', show: (p) => p.state === 'server' && p.stateSource }),
-  choose('stateRefresh', 'Read the status again', [
-    ['', 'No, once per visit'], ['5', 'Every 5 seconds'], ['30', 'Every 30 seconds'], ['60', 'Every minute'], ['300', 'Every 5 minutes'],
-  ], { group: 'backend', show: (p) => p.state === 'server' && p.stateSource }),
-];
-const stateAttrs = (p) => (p.state === 'server'
-  ? {
-    'data-oui-state': '',
-    'data-state-source': p.stateSource || null,
-    'data-state-field': (p.stateSource && p.stateField) || null,
-    'data-state-refresh': (p.stateSource && p.stateRefresh) || null,
-  }
-  : { 'data-oui-state': p.state || null });
 
 // The columns layout's parts (one-ui/columns): rows with a glyph tile in one
 // of six muted hues or a state dot, a short status on the right and a
@@ -174,8 +124,6 @@ const runStateFields = () => {
 };
 
 const TONES = [['info', 'Accent (information)'], ['success', 'Green (done, fine)'], ['warning', 'Amber (needs a look)'], ['error', 'Red (failed)']];
-
-const ROW_SLOTS = ['button', 'badge', 'segmented'];
 
 // A link button's address: web, mail, phone or one on the same site. Anything
 // else (javascript:, data:, …) becomes # so a file can't hide a script in it.
@@ -274,14 +222,15 @@ export const BLOCKS = {
   },
   tab: {
     label: 'Tab', icon: 'file', group: 'Layout',
-    hint: 'One view of page tabs: drop it on them',
-    onlyIn: 'tabs',
+    hint: 'One view of page tabs, a tabbed card or side tabs: drop it on them',
+    onlyIn: ['tabs', 'tabcard', 'sidetabs'],
     props: { label: 'Tab', icon: '', count: '' },
     slots: { body: { empty: 'Drop elements in this tab' } },
     fields: [
       text('label', 'Name'),
       icon(),
       text('count', 'Number beside it', { placeholder: 'None', hint: 'Such as how many files are in it.' }),
+      text('subtitle', 'Line under the name', { placeholder: 'None', hint: 'In a tabbed card only.' }),
     ],
     render: (p, c) => c.container('body', 'div', {
       class: 'oui-tab-panel oui-stack',
@@ -289,6 +238,7 @@ export const BLOCKS = {
       id: `tab-${c.id}`,
       'aria-label': p.label || null,
       hidden: c.index > 0,
+      ...(c.parent && c.parent !== 'tabs' ? partAttrs('tab', p) : {}),
     }),
   },
 
@@ -892,9 +842,10 @@ export const BLOCKS = {
       toggle('iconOnly', 'The icon alone', { hint: 'The words become its tooltip.' }),
       choose('action', 'When pressed', [
         ['toast', 'Say something'], ['page', 'Open a page'], ['link', 'Open a web address'],
-        ['reload', 'Read the page’s data again'], ['api', 'Call the server'], ['none', 'Nothing yet'],
+        ['dialog', 'Open a dialog'], ['reload', 'Read the page’s data again'], ['api', 'Call the server'], ['none', 'Nothing yet'],
       ]),
       text('message', 'It says', { show: (p) => p.action === 'toast' || p.action === 'api', hint: 'In a toast at the foot of the screen.' }),
+      text('dialog', 'Dialog', { placeholder: 'dialog', show: (p) => p.action === 'dialog', hint: 'The name of a dialog on this page.' }),
       { key: 'page', label: 'Page', type: 'page', show: (p) => p.action === 'page' },
       text('href', 'Address', { placeholder: 'https://…', show: (p) => p.action === 'link' }),
       toggle('newTab', 'In a new tab', { show: (p) => p.action === 'link' }),
@@ -913,6 +864,7 @@ export const BLOCKS = {
       const does = {
         toast: { 'data-toast': p.message || 'Done.' },
         page: { 'data-goto': c.pageSlug(p.page) },
+        dialog: { 'data-open-dialog': p.dialog || 'dialog' },
         reload: { 'data-reload': true },
         api: { 'data-action': p.url || null, 'data-method': p.url ? p.method : null, 'data-success': p.message || null },
       }[p.action] || {};
@@ -921,7 +873,9 @@ export const BLOCKS = {
   },
 };
 
-export const GROUPS = ['Layout', 'Columns', 'Content', 'Data', 'Forms', 'Actions'];
+Object.assign(BLOCKS, PARTS);
+
+export const GROUPS = ['Layout', 'Cards', 'Pictures', 'Columns', 'Content', 'Data', 'Forms', 'Actions'];
 
 export const uid = () => `b${Math.random().toString(36).slice(2, 9)}`;
 
@@ -936,9 +890,10 @@ export const make = (type, props) => {
 // Whether a slot takes a block of this type.
 export const accepts = (parentType, slot, type) => {
   const def = BLOCKS[type];
-  if (def && def.onlyIn && def.onlyIn !== parentType) return false;
+  if (def && def.onlyIn && ![].concat(def.onlyIn).includes(parentType)) return false;
   if (!parentType) return true;
   if (def && def.pageOnly) return false;
   const s = BLOCKS[parentType].slots[slot];
+  if (s.rejects && s.rejects.includes(type)) return false;
   return !s.accepts || s.accepts.includes(type);
 };

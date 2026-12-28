@@ -7,6 +7,8 @@ import plainJs from '../../../plain/one-ui-plain.js?raw';
 import runtimeJs from './runtime.js?raw';
 import columnsCss from '../../../src/columns.css?raw';
 import columnsMadeCss from './columns-made.css?raw';
+import partsCss from './parts-made.css?raw';
+import partsJs from './parts-runtime.js?raw';
 
 // A project made in the page builder, as markup: the canvas's (one line, with
 // the attributes the canvas finds blocks by) and the file people download
@@ -38,7 +40,7 @@ const CREDITS = () => [
 
 // One block and everything in it. `edit` adds data-bid and data-type to the
 // block's element and data-slot to each slot's element, for the canvas.
-const renderBlock = (block, ctx, index = 0) => {
+const renderBlock = (block, ctx, index = 0, parent = null) => {
   const def = BLOCKS[block.type];
   if (!def) return null;
   const slotOf = (name) => (block.slots && block.slots[name]) || [];
@@ -54,11 +56,11 @@ const renderBlock = (block, ctx, index = 0) => {
       const kids = slotOf(name);
       if (!kids.length && def.slots[name].optional && !ctx.edit) return null;
       const s = slotAttrs(name);
-      return el(tag, { ...a, ...s, class: join(a && a.class, s.class) }, kids.map((k, i) => renderBlock(k, ctx, i)));
+      return el(tag, { ...a, ...s, class: join(a && a.class, s.class) }, kids.map((k, i) => renderBlock(k, ctx, i, block.type)));
     },
     container: (name, tag, a) => {
       const s = slotAttrs(name);
-      return el(tag, c.attrs({ ...a, ...s, class: join(a && a.class, s.class) }), slotOf(name).map((k, i) => renderBlock(k, ctx, i)));
+      return el(tag, c.attrs({ ...a, ...s, class: join(a && a.class, s.class) }), slotOf(name).map((k, i) => renderBlock(k, ctx, i, block.type)));
     },
     icon: (name) => (name ? raw(svgOf(name)) : null),
     fieldId: (name) => {
@@ -69,6 +71,9 @@ const renderBlock = (block, ctx, index = 0) => {
       return id;
     },
     pageSlug: (id) => ctx.slugs[id] || null,
+    pageNamed: (title) => (title && ctx.titles[title.toLowerCase()]) || undefined,
+    t: ctx.t,
+    parent,
     id: block.id,
     index,
     blocks: slotOf,
@@ -109,10 +114,14 @@ const renderNav = (project, ctx, activeId) => {
 // Everything else on the pages is in the words written there.
 export const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ru', 'Русский']];
 const WORDS = {
-  de: { Appearance: 'Darstellung', Mode: 'Modus', Light: 'Hell', Dark: 'Dunkel', Surface: 'Oberfläche', Solid: 'Deckend', Glass: 'Glas', Colour: 'Farbe', Account: 'Konto', Pages: 'Seiten', OK: 'OK', Cancel: 'Abbrechen' },
-  fr: { Appearance: 'Apparence', Mode: 'Mode', Light: 'Clair', Dark: 'Sombre', Surface: 'Surface', Solid: 'Opaque', Glass: 'Verre', Colour: 'Couleur', Account: 'Compte', Pages: 'Pages', OK: 'OK', Cancel: 'Annuler' },
-  es: { Appearance: 'Apariencia', Mode: 'Modo', Light: 'Claro', Dark: 'Oscuro', Surface: 'Superficie', Solid: 'Sólido', Glass: 'Cristal', Colour: 'Color', Account: 'Cuenta', Pages: 'Páginas', OK: 'Aceptar', Cancel: 'Cancelar' },
-  ru: { Appearance: 'Оформление', Mode: 'Режим', Light: 'Светлая', Dark: 'Тёмная', Surface: 'Поверхность', Solid: 'Сплошная', Glass: 'Стекло', Colour: 'Цвет', Account: 'Учётная запись', Pages: 'Страницы', OK: 'ОК', Cancel: 'Отмена' },
+  de: { Appearance: 'Darstellung', Mode: 'Modus', Light: 'Hell', Dark: 'Dunkel', Surface: 'Oberfläche', Solid: 'Deckend', Glass: 'Glas', Colour: 'Farbe', Account: 'Konto', Pages: 'Seiten', OK: 'OK', Cancel: 'Abbrechen',
+    Close: 'Schließen', Back: 'Zurück', Next: 'Weiter', Steps: 'Schritte', Change: 'Ändern', Copy: 'Kopieren', Copied: 'Kopiert', 'Press Ctrl+C': 'Drück Strg+C', Show: 'Anzeigen', Hide: 'Verbergen', Name: 'Name', Size: 'Größe', Changed: 'Geändert', 'Your data': 'Deine Daten', Protection: 'Schutz', 'very fast': 'sehr schnell', fast: 'schnell', normal: 'normal', slower: 'langsamer', slow: 'langsam' },
+  fr: { Appearance: 'Apparence', Mode: 'Mode', Light: 'Clair', Dark: 'Sombre', Surface: 'Surface', Solid: 'Opaque', Glass: 'Verre', Colour: 'Couleur', Account: 'Compte', Pages: 'Pages', OK: 'OK', Cancel: 'Annuler',
+    Close: 'Fermer', Back: 'Retour', Next: 'Suivant', Steps: 'Étapes', Change: 'Modifier', Copy: 'Copier', Copied: 'Copié', 'Press Ctrl+C': 'Appuie sur Ctrl+C', Show: 'Afficher', Hide: 'Masquer', Name: 'Nom', Size: 'Taille', Changed: 'Modifié', 'Your data': 'Tes données', Protection: 'Protection', 'very fast': 'très rapide', fast: 'rapide', normal: 'normal', slower: 'plus lent', slow: 'lent' },
+  es: { Appearance: 'Apariencia', Mode: 'Modo', Light: 'Claro', Dark: 'Oscuro', Surface: 'Superficie', Solid: 'Sólido', Glass: 'Cristal', Colour: 'Color', Account: 'Cuenta', Pages: 'Páginas', OK: 'Aceptar', Cancel: 'Cancelar',
+    Close: 'Cerrar', Back: 'Atrás', Next: 'Siguiente', Steps: 'Pasos', Change: 'Cambiar', Copy: 'Copiar', Copied: 'Copiado', 'Press Ctrl+C': 'Pulsa Ctrl+C', Show: 'Mostrar', Hide: 'Ocultar', Name: 'Nombre', Size: 'Tamaño', Changed: 'Modificado', 'Your data': 'Tus datos', Protection: 'Protección', 'very fast': 'muy rápido', fast: 'rápido', normal: 'normal', slower: 'más lento', slow: 'lento' },
+  ru: { Appearance: 'Оформление', Mode: 'Режим', Light: 'Светлая', Dark: 'Тёмная', Surface: 'Поверхность', Solid: 'Сплошная', Glass: 'Стекло', Colour: 'Цвет', Account: 'Учётная запись', Pages: 'Страницы', OK: 'ОК', Cancel: 'Отмена',
+    Close: 'Закрыть', Back: 'Назад', Next: 'Далее', Steps: 'Шаги', Change: 'Изменить', Copy: 'Копировать', Copied: 'Скопировано', 'Press Ctrl+C': 'Нажми Ctrl+C', Show: 'Показать', Hide: 'Скрыть', Name: 'Имя', Size: 'Размер', Changed: 'Изменён', 'Your data': 'Твои данные', Protection: 'Защита', 'very fast': 'очень быстро', fast: 'быстро', normal: 'обычно', slower: 'медленнее', slow: 'медленно' },
 };
 const sayer = (lang) => (w) => (WORDS[lang] && WORDS[lang][w]) || w;
 
@@ -232,7 +241,11 @@ const NAV_MARK = { tile: ' oui-nav-tile', raised: ' oui-nav-raised', bar: '', co
 export const bodyClass = (project) => `${showNav(project) ? 'oui-app' : 'oui-app oui-app-single'} oui-mark-${markOf(project)}`;
 
 const context = (project, edit) => ({
-  edit, slugs: slugs(project), ids: new Set(), t: sayer(project.lang),
+  edit,
+  slugs: slugs(project),
+  titles: Object.fromEntries(Object.entries(slugs(project)).map(([id, slug]) => [String(project.pages.find((p) => p.id === id).title || '').toLowerCase(), slug])),
+  ids: new Set(),
+  t: sayer(project.lang),
 });
 
 // The canvas: the body's markup for one page, on one line.
@@ -258,6 +271,14 @@ export const COLUMNS_CSS = `${columnsCss
 const COLUMN_TYPES = new Set(['colshell', 'colpane', 'colgroup', 'machines', 'icontile', 'detail', 'statuscard']);
 const hasColumns = (blocks) => blocks.some((b) => COLUMN_TYPES.has(b.type) || Object.values(b.slots || {}).some(hasColumns));
 export const usesColumns = (project) => project.pages.some((p) => hasColumns(p.blocks || []));
+
+// The newer elements (parts.jsx): their stylesheet, made from the library's
+// own components (demo/build.mjs), and their script, for a file that has one.
+const PARTS_CSS = partsCss.trim();
+const hasPart = (blocks) => blocks.some((b) => (BLOCKS[b.type] || {}).part || Object.values(b.slots || {}).some(hasPart));
+export const usesParts = (project) => project.pages.some((p) => hasPart(p.blocks || []));
+// A module here, part of the page's own script there.
+const PARTS_JS = `(() => {\n${partsJs.replace(/^export /gm, '').trim()}\n\nwatchParts(document);\n})();\n`;
 
 // A script inside the file must not end its own <script> early.
 const inScript = (s) => s.replace(/<\/(script)/gi, '<\\/$1');
@@ -298,12 +319,14 @@ export const documentOf = (made, { inline = true } = {}) => {
       ? `    <script ${colourAttr}="${escAttr(accent)}">\n${inScript(plainJs)}\n    </script>`
       : `    <script src="one-ui-plain.js" ${colourAttr}="${escAttr(accent)}"></script>`,
     usesColumns(project) ? `    <style>\n/* One UI columns: one-ui/columns.css with the page builder's additions. */\n${COLUMNS_CSS}\n    </style>` : null,
+    usesParts(project) ? `    <style>\n/* One UI's cards, pictures and figures: made from its own components. */\n${PARTS_CSS}\n    </style>` : null,
     '</head>',
     `<body class="${bodyClass(project)}">`,
     '',
     body,
     '',
     `<script>\n${inScript(runtime)}</script>`,
+    usesParts(project) ? `<script>\n${inScript(PARTS_JS)}</script>` : null,
     '',
     '<!-- The page builder\'s own copy of this app: open the file in the builder to change it there. -->',
     `<script type="application/json" id="one-ui-builder">${saved}</script>`,
@@ -326,4 +349,4 @@ export const projectIn = (html) => {
 };
 
 // For the canvas's frame: One UI's stylesheet, as in the file.
-export const PLAIN_CSS = `${plainCss}\n${COLUMNS_CSS}`;
+export const PLAIN_CSS = `${plainCss}\n${COLUMNS_CSS}\n${PARTS_CSS}`;

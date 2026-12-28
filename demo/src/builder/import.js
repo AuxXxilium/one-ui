@@ -1,4 +1,4 @@
-import { make, uid } from './blocks';
+import { BLOCKS, make, uid } from './blocks';
 import { menuEntry } from './templates';
 import { migrate } from './migrate';
 import { ICON_NAMES, svgOf } from './icons';
@@ -68,6 +68,7 @@ const stateOf = (n) => {
 const actionOf = (n, slugToId) => {
   if (n.tagName.toLowerCase() === 'a') return { action: 'link', href: attr(n, 'href'), newTab: attr(n, 'target') === '_blank' };
   if (n.hasAttribute('data-goto')) return { action: 'page', page: slugToId(attr(n, 'data-goto')) };
+  if (n.hasAttribute('data-open-dialog')) return { action: 'dialog', dialog: attr(n, 'data-open-dialog') };
   if (n.hasAttribute('data-reload')) return { action: 'reload' };
   if (n.hasAttribute('data-action')) {
     return {
@@ -90,6 +91,20 @@ const blockOf = (n, ctx) => {
   const tag = n.tagName.toLowerCase();
   const kids = (list) => list.flatMap((k) => blocksOf(k, ctx));
   const fill = (b, slot, list) => { b.slots[slot] = list; return b; };
+
+  // The newer elements carry their name and their settings, and mark where
+  // their blocks are: nothing to work out.
+  const part = BLOCKS[attr(n, 'data-oui-part')];
+  if (part) {
+    let props = {};
+    try { props = JSON.parse(attr(n, 'data-oui-props')) || {}; } catch (e) { /* its defaults */ }
+    const b = make(attr(n, 'data-oui-part'), props);
+    for (const slot of Object.keys(part.slots || {})) {
+      const at = b.type === 'tab' ? n : Array.from(n.querySelectorAll('[data-oui-slot]')).find((s) => attr(s, 'data-oui-slot') === slot && s.parentElement.closest('[data-oui-part]') === n);
+      b.slots[slot] = kids(kidsOf(at));
+    }
+    return b;
+  }
 
   if (tag === 'header' && has(n, 'oui-header')) {
     const title = n.querySelector('.oui-header-title');

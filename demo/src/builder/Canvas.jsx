@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { canvasMarkup, bodyClass, PLAIN_CSS } from './generate';
 import { BLOCKS, accepts } from './blocks';
+import { drawLines, openTab, placeMenus } from './parts-runtime';
 import { applyAccent } from '../../../src/theme';
 
 // The page being built, drawn in a frame of its own with the plain stylesheet
@@ -33,8 +34,8 @@ body { -webkit-user-select: none; user-select: none; }
 [data-slot]:empty::before { content: attr(data-empty); font-size: 0.75rem; color: var(--oui-muted); padding: 0 0.5rem; text-align: center; }
 [data-slot="@root"]:empty { min-height: 14rem; }
 [data-slot][hidden] { display: none !important; }
-.oui-optional:empty { display: none; }
-[data-bid] .oui-tabs > button[data-tab-for] { pointer-events: auto; cursor: pointer; }
+.oui-optional:empty, body:not(.is-dragging) .oui-part :has(> .oui-optional:only-child:empty) { display: none; }
+[data-bid] button[data-tab-for] { pointer-events: auto; cursor: pointer; }
 [data-bid] button.oui-col-row, [data-bid] button.oui-back-btn { pointer-events: auto; }
 .is-dragging .oui-optional:empty { display: flex; min-height: 2rem; min-width: 6rem; }
 .is-drop-target:empty { border-color: rgb(var(--accent-500)); background: rgb(var(--accent-500) / 0.08); }
@@ -72,6 +73,10 @@ const isRow = (slot) => {
   if (cs.display.endsWith('grid')) return cs.gridTemplateColumns.split(' ').length > 1;
   return false;
 };
+
+// The elements that show one of their blocks at a time, by the row of
+// buttons they draw.
+const TABBED = ['tabs', 'tabcard', 'sidetabs', 'stepdialog'].map((t) => `[data-type="${t}"]`).join(', ');
 
 // How near the edge of a block that holds others a drop goes beside it.
 const EDGE = 12;
@@ -296,7 +301,7 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
       latest.current.onMenu({ id: b ? b.dataset.bid : null, x: r.left + e.clientX * k, y: r.top + e.clientY * k });
     });
     d.addEventListener('keydown', (e) => latest.current.onKey(e));
-    d.addEventListener('scroll', () => placeTag(d), true);
+    d.addEventListener('scroll', () => { placeTag(d); placeMenus(d); }, true);
 
     // Moving a block on the page: followed with the pointer rather than the
     // browser's drag and drop, which a frame like this one does not start
@@ -431,20 +436,28 @@ const Canvas = ({ project, pageId, selected, device, drag, onSelect, onPage, onD
     if (!doc) return;
     doc.querySelectorAll('.is-picked').forEach((n) => n.classList.remove('is-picked'));
     const node = selected && doc.querySelector(`[data-bid="${selected}"]`);
-    // The user menu is shown open while it is picked, to see what is in it.
-    doc.querySelectorAll('details[data-bid]').forEach((m) => { m.open = m.dataset.bid === selected; });
+    // A menu is shown open while it is picked, to see what is in it.
+    doc.querySelectorAll('details[data-bid]:not([data-type="fold"])').forEach((m) => { m.open = m.dataset.bid === selected; });
     // Page tabs show the tab that is picked, or holds what is picked; else
     // the one shown last, else the first.
-    doc.querySelectorAll('[data-type="tabs"]').forEach((box) => {
-      const panels = Array.from(box.querySelectorAll(':scope > .oui-tabs-panels > [data-type="tab"]'));
+    doc.querySelectorAll(TABBED).forEach((box) => {
+      const own = (sel) => Array.from(box.querySelectorAll(sel)).filter((n) => n.parentElement.closest('[data-bid]') === box);
+      const panels = own('[data-type="tab"], [data-type="step"]');
       if (!panels.length) return;
       const mine = node && panels.find((p) => p.contains(node));
       if (mine) openTabs.current[box.dataset.bid] = mine.dataset.bid;
       const want = panels.find((p) => p.dataset.bid === openTabs.current[box.dataset.bid]) || panels[0];
       panels.forEach((p) => { p.hidden = p !== want; });
-      box.querySelectorAll(':scope > .oui-tabs > [data-tab-for]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tabFor === want.dataset.bid)));
+      own('[data-tab-for]').forEach((b) => {
+        const on = b.dataset.tabFor === want.dataset.bid;
+        b.setAttribute('aria-selected', String(on));
+        if (on && box.dataset.type === 'stepdialog') openTab(b);
+      });
     });
     layoutCols(doc, node, openCols.current);
+    // The maps' lines, drawn from out here like all that a script does.
+    drawLines(doc);
+    placeMenus(doc);
     if (node) {
       node.classList.add('is-picked');
       const r = node.getBoundingClientRect();

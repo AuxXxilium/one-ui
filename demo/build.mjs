@@ -10,7 +10,7 @@
 import * as esbuild from 'esbuild';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // The plain theme script stays readable: pages outside this repository load
@@ -37,6 +37,41 @@ const raw = {
   },
 };
 
+// The stylesheet of the page builder's newer elements (demo/src/builder/
+// parts.jsx): the utilities One UI's components use there, made by Tailwind
+// into a file of its own that goes into the pages the builder writes. They
+// stand after the plain stylesheet and outside any layer, so they win over
+// its element rules; there is no reset for the whole page, only one for the
+// parts' own elements (parts-base.css).
+const tailwind = (args) => new Promise((done, fail) => {
+  const p = spawn(process.execPath, ['node_modules/@tailwindcss/cli/dist/index.mjs', ...args], { stdio: 'inherit' });
+  p.on('exit', (code) => (code === 0 ? done() : fail(new Error(`tailwind exited with ${code}`))));
+});
+const read = (file) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const cut = (css, from, to) => {
+  const i = css.indexOf(from);
+  if (i < 0) throw new Error(`demo/build.mjs: "${from}" is not in the stylesheet any more`);
+  return css.slice(i, css.indexOf(to, i) + to.length);
+};
+const B = 'demo/src/builder';
+const own = read('src/one-ui.css');
+// .panel, without its layer.
+const panel = cut(read('src/css/surfaces.css'), '  /* Every box on the page', '\n  /* Glass needs').replace(/\n  \/\* Glass needs$/, '');
+const PARTS_OF = ['AppTile', 'BoardView', 'Button', 'CapacityBar', 'Card', 'Chips', 'CopyField', 'CoreBars', 'Drawings', 'Drive', 'Facts', 'Fan', 'Feedback', 'Figures', 'FileView',
+  'Levels', 'Look', 'Machine', 'PathLine', 'Ring', 'Secret', 'SectionCard', 'Shares', 'Spark', 'StateCard', 'StatusBadge', 'StepDialog', 'Thermo', 'Timeline', 'UsageFigures', 'WayMap'];
+writeFileSync(`${B}/parts-in.css`, [
+  "@import 'tailwindcss/theme.css' theme(default);",
+  `@source './parts.jsx';\n@source './parts-runtime.js';\n@source '../../../src/icons.jsx';`,
+  ...PARTS_OF.map((c) => `@source '../../../src/components/${c}.jsx';`),
+  cut(own, '@custom-variant dark', ';'),
+  cut(own, '@theme inline {', '\n}'),
+  read(`${B}/parts-base.css`), panel,
+  '@tailwind utilities source(none);',
+  read(`${B}/parts-own.css`),
+].join('\n'));
+await tailwind(['-i', `${B}/parts-in.css`, '-o', `${B}/parts-made.css`]);
+rmSync(`${B}/parts-in.css`);
+
 // Classic JSX with h. An app on the automatic runtime reads the same files,
 // since each imports h and Fragment.
 const demo = esbuild.build({
@@ -53,10 +88,7 @@ const demo = esbuild.build({
   logLevel: 'info',
 });
 
-const css = new Promise((resolve, reject) => {
-  const p = spawn(process.execPath, ['node_modules/@tailwindcss/cli/dist/index.mjs', '-i', 'demo/src/demo.css', '-o', 'demo/demo.css', '--minify'], { stdio: 'inherit' });
-  p.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`tailwind exited with ${code}`))));
-});
+const css = tailwind(['-i', 'demo/src/demo.css', '-o', 'demo/demo.css', '--minify']);
 
 await Promise.all([demo, css]);
 

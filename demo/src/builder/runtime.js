@@ -187,6 +187,7 @@
         else if (el.matches('form')) fillForm(el, v);
         else if (el.matches('[data-progress]')) fillProgress(el, v);
         else if (el.matches('[data-ring]')) fillRing(el, v);
+        else if (el.matches('[data-oui-part]')) el.dispatchEvent(new CustomEvent('oui-fill', { bubbles: true, detail: v }));
         else if (el.matches('.oui-stat')) el.querySelector('.oui-stat-value').textContent = shown(v);
         else if (el.matches('.oui-tile')) el.querySelector('.oui-tile-value').textContent = shown(v);
         else el.textContent = shown(v);
@@ -365,6 +366,7 @@
             // have gone in the browser's console.
             console.info('Form (no data-action yet):', data);
             OneUI.toast(form.dataset.success || 'Saved.');
+            form.dispatchEvent(new CustomEvent('oui-sent', { bubbles: true }));
             return;
         }
         const buttons = $$('button[type="submit"]', form);
@@ -372,6 +374,7 @@
         try {
             await api(form.dataset.action, form.dataset.method || 'POST', data);
             OneUI.toast(form.dataset.success || 'Saved.');
+            form.dispatchEvent(new CustomEvent('oui-sent', { bubbles: true }));
         } catch (err) {
             formError(form, err.message);
         } finally {

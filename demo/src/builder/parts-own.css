@@ -1,0 +1,21 @@
+.oui-part { line-height: 1.5; }
+/* A dialog of the page: near white in light mode, also under glass, the whole
+   screen on a phone. */
+.oui-dialog-box { width: min(34rem, calc(100vw - 1rem)); max-height: calc(100dvh - 1rem); padding: 0; border: 0; border-radius: 1rem; color: var(--oui-text); background: #fff; overflow: auto; }
+dialog.oui-dialog-box { margin: auto; }
+.oui-dialog-box:not(.oui-dialog-shown) { box-shadow: 0 25px 50px -12px rgb(0 0 0 / .25); }
+.oui-dialog-box.oui-dialog-wide { width: min(46rem, calc(100vw - 1rem)); }
+.dark .oui-dialog-box { background: #27272a; }
+.oui-dialog-box::backdrop { background: rgb(0 0 0 / .4); backdrop-filter: blur(4px); }
+.oui-dialog-box > form { margin: 0; }
+.oui-dialog-shown { margin-inline: auto; max-width: 100%; max-height: none; overflow: visible; box-shadow: 0 0 0 1px rgb(var(--accent-500) / .35); }
+@media (width < 40rem) {
+  .oui-dialog-box:not(.oui-dialog-shown) { width: 100vw; max-width: none; height: 100dvh; max-height: none; border-radius: 0; }
+  .oui-dialog-box:not(.oui-dialog-shown) > form { min-height: 100%; display: flex; flex-direction: column; }
+  .oui-dialog-box:not(.oui-dialog-shown) > form > .oui-stack, .oui-dialog-box:not(.oui-dialog-shown) > form > .oui-tabs-panels { flex: 1; }
+}
+.oui-more, .oui-bell { display: inline-block; }
+.oui-more > .oui-menu-panel { min-width: 13rem; padding: .375rem; }
+.oui-more > .oui-menu-panel > * + * { margin-top: 0; }
+.oui-bell > .oui-menu-panel { width: min(24rem, calc(100vw - 2rem)); }
+.oui-part .oui-tabs-panels > * { margin-top: 0; }

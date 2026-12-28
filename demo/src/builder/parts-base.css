@@ -1,0 +1,9 @@
+/* Around the parts' utilities: what Tailwind's reset does, on the parts' own
+   elements only (draw.js puts oui-r on them). It weighs nothing, as the plain
+   stylesheet's own element rules, so every class still wins. */
+:where(.oui-r) { margin: 0; padding: 0; border: 0 solid; font: inherit; color: inherit; background: none; list-style: none; text-decoration: none; border-radius: 0; text-align: inherit; }
+:where(button.oui-r) { text-align: center; cursor: pointer; }
+:where(svg.oui-r) { display: block; flex-shrink: 0; vertical-align: middle; }
+:where(label.oui-r) { display: block; }
+:where(input.oui-r) { width: auto; }
+.oui-part [hidden], .oui-part[hidden] { display: none !important; }
