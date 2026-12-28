@@ -20,7 +20,9 @@ import { Icon } from '../icons';
 // A point of the last column is a line of its own, picture and words beside
 // each other. In the columns before it the words stand under the picture, from
 // 28 rem on (an @container around it) beside it, unless the column has one
-// point only. What the lines say is said in words by each point's detail.
+// point only: there the picture is in the middle of the height whatever stands
+// under it, so the line between two such points is straight. What the lines say is said
+// in words by each point's detail.
 //
 // From 28 rem on a map whose last column has no extra stands in the middle of
 // its card: with three columns the one in the middle is exactly there, the two
@@ -45,9 +47,10 @@ const Point = ({ p, first, last, alone, mid }) => {
   return (
     <div data-point={p.id} data-state={p.state} className={`min-w-0 flex items-center ${last && p.below ? 'flex-wrap gap-x-3 gap-y-1 py-2 @md:flex-nowrap @md:py-0' : 'gap-3'} ${last ? '' : `justify-center ${!alone || (first && mid) ? '@md:justify-start' : ''}`}`}>
       <Tag type={p.onClick ? 'button' : undefined} onClick={p.onClick} title={p.title}
-        className={`min-w-0 max-w-full flex items-center rounded-xl ${last ? `gap-2.5 text-left ${p.below ? 'basis-full @md:basis-0 @md:flex-1' : 'flex-1'}` : under ? 'flex-col text-center' : 'flex-col text-center @md:flex-row @md:text-left @md:gap-2.5'} ${p.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
+        className={`min-w-0 max-w-full items-center rounded-xl ${under ? 'grid grid-rows-[1fr_auto_1fr] justify-items-center' : 'flex'} ${last ? `gap-2.5 text-left ${p.below ? 'basis-full @md:basis-0 @md:flex-1' : 'flex-1'}` : under ? 'text-center' : 'flex-col text-center @md:flex-row @md:text-left @md:gap-2.5'} ${p.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
+        {under && <span aria-hidden="true" />}
         <Glyph p={p} size={p.size || (under ? 52 : 42)} />
-        <span data-words className={`min-w-0 max-w-full ${last ? '' : under ? 'mt-1.5' : 'mt-1 @md:mt-0'}`}>
+        <span data-words className={`min-w-0 max-w-full ${last ? '' : under ? 'mt-1.5 self-start' : 'mt-1 @md:mt-0'}`}>
           <span className={`block font-semibold leading-tight text-gray-900 dark:text-white break-words hyphens-auto ${last ? 'text-sm line-clamp-2' : under ? 'text-xs' : 'text-xs @md:text-sm'}`}>{p.label}</span>
           {p.detail && <span className={`block mt-0.5 leading-tight wrap-anywhere tabular-nums ${last ? 'text-xs' : 'text-[11px] @md:text-xs'} ${TEXT[p.detailTone] || 'text-gray-500 dark:text-gray-400'}`}>{p.detail}</span>}
         </span>

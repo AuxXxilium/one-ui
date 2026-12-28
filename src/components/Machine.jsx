@@ -11,6 +11,13 @@ import { h } from 'preact';
 //           the app's own, drawn on a 24 x 24 grid
 //   hue     "#rrggbb" while it runs
 const GREY = '#8e8e93';
+// Linux's penguin, a drawing of our own: one colour, as large as the Windows sign.
+const Penguin = () => (
+  <g transform="translate(95 52) scale(.64) translate(-95 -51.5)" fill="currentColor" stroke="none">
+    <path fill-rule="evenodd" d="M95 17c-9.5 0-15 6.8-15 15.5 0 6-1.2 9.8-5.2 15.5C69.5 55.5 66 62 66 69.5c0 7.5 5 14 29 14s29-6.5 29-14c0-7.5-3.5-14-8.8-21.5-4-5.7-5.2-9.5-5.2-15.5C110 23.8 104.5 17 95 17zM95 47c-5.5 0-8.5 2.8-10.5 7.5-2 4.8-4.5 9-4.5 14.5 0 6 5.5 9.5 15 9.5s15-3.5 15-9.5c0-5.5-2.5-9.7-4.5-14.5C103.5 49.8 100.5 47 95 47zM89.5 27.5a3.2 4 0 1 0 0 8a3.2 4 0 1 0 0-8zM100.5 27.5a3.2 4 0 1 0 0 8a3.2 4 0 1 0 0-8z" />
+    <ellipse cx="78" cy="81.5" rx="12" ry="5.5" transform="rotate(-8 78 81.5)" /><ellipse cx="112" cy="81.5" rx="12" ry="5.5" transform="rotate(8 112 81.5)" />
+  </g>
+);
 export const MachinePicture = ({ state = 'off', os, hue = '#3b82f6', width = 190, className = '' }) => {
   const live = state !== 'off';
   const color = state === 'error' ? '#ef4444' : state === 'pause' ? '#f59e0b' : live ? hue : GREY;
@@ -24,7 +31,7 @@ export const MachinePicture = ({ state = 'off', os, hue = '#3b82f6', width = 190
       {state === 'busy' && <circle cx="95" cy="52" r="15" stroke-width="4" stroke-dasharray="62 32"><animateTransform attributeName="transform" type="rotate" from="0 95 52" to="360 95 52" dur="1.4s" repeatCount="indefinite" /></circle>}
       {state === 'run' && (os === 'windows' ? (
         <g fill="currentColor" stroke="none">{[[77, 34], [97, 34], [77, 54], [97, 54]].map(([x, y]) => <rect key={`${x}${y}`} x={x} y={y} width="17" height="17" rx="2" />)}</g>
-      ) : os === 'linux' ? <path d="M72 38l15 14-15 14M97 66h22" stroke-width="5" />
+      ) : os === 'linux' ? <Penguin />
         : os && typeof os === 'object' ? <g transform="translate(71 28) scale(2)" stroke-width="1.9">{os}</g>
           : <path d="M66 40h58M66 53h40M66 66h50" stroke-width="4" opacity=".55" />)}
     </svg>
