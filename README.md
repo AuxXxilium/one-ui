@@ -365,7 +365,7 @@ Add `badge` to show **notification bubbles** after a page's name, in the sidebar
 
 The tones are the accent colour (no tone), `danger` (red, for something that needs attention), `success` (green) and `quiet` (grey, for something that is just busy). A count of 0 shows nothing. When the sidebar is narrowed to icons, a page with bubbles gets a dot on its icon instead: red, or the accent colour if all its bubbles are quiet. A folded section shows the dot next to its heading. On a phone, the round menu button adds up the bubbles: only the red ones while there are any (then it is red and pulses), otherwise all but the quiet ones.
 
-The current page is a white pill with its icon on a tile filled in the accent, the glyph in the accent's contrast colour; no bar and no edge, since edges and corners belong to the [status corner](#status-corner) alone. Its label keeps the colour every row has. With `mark="raised"` the pill is a translucent step deeper than the ground instead, as the columns layout's selected row; with `mark="corner"` (on `AppShell`: `navMark="corner"`) it is marked by the [status corner](#status-corner)'s shape in the accent colour instead. The ☰ button shrinks the sidebar to icons only.
+The current page is a white pill with its icon on a tile filled in the accent, the glyph in the accent's contrast colour; no bar and no edge, since edges and corners belong to the [status corner](#status-corner) alone. Its label keeps the colour every row has. With `mark="raised"` the pill is a translucent step deeper than the ground instead, as the columns layout's selected row; with `mark="corner"` (on `AppShell`: `navMark="corner"`) it is marked by the [status corner](#status-corner)'s shape in the accent colour instead. The ☰ button shrinks the sidebar to icons only. The sidebar ends after its last entry; only one longer than the window reaches its foot and scrolls.
 
 ### PageHeader
 
@@ -1067,7 +1067,7 @@ The last readings as small filled lines without axes, the figures beside it. Eac
 
 ### Figures
 
-**The readings of a card as a row:** a big value with its word under it, sharing the whole width. `items`: `{ label, value, sub, title, tone }`; one without a value is left out. With `wrap` a long `sub` goes on in a second line instead of being cut. `large` is how many of them, from the first, are large; the others stand in the size of text beside them.
+**The readings of a card as a row:** a big value with its word under it, sharing the whole width. `items`: `{ label, value, sub, title, tone }`; one without a value is left out. `sub` is what more there is to say, in a small pill beside the word (`"CPU 1"`, `"limited"`); without room beside the word it is in the tooltip alone, so all figures of a row stay equally high. A limit (`"of 105 W"`) goes into `title`. With `tiles` each reading stands on its own ground with a small coloured picture (`icon`, `hue`): for the readings under a page's state sentence. `large` is how many of them, from the first, are large; the others stand in the size of text beside them.
 
 ### AppTile
 
@@ -1156,6 +1156,8 @@ A machine as the screen it has (its system while it runs, a power sign on a dash
 ### Page, Details, SwitchTile, ThingRow, CanList
 
 What a page made of pictures shares: `Page` and `Pair` lay it out, `Waiting` and `NotRead` stand in for it, `Details` holds the exact values behind `DetailsButton`. `SwitchTile` is a thing that is on or off, `ThingRow` a thing with its actions, `CanList` what something can and cannot do.
+
+`GlyphButton` is the button of a card's head or of a row: its symbol alone, the words (`label`) the tooltip and the accessible name, `more` what no symbol can say (`"+1"`). One symbol for one meaning in every app: `info` details, `refresh` look again, `activity` statistics, `gear` settings or the page where it is set, `history` over time, `storage` a drive's health, `chevronRight` show it where it belongs, `external` in a new tab, `fileText` the log. Save, the answers in a dialog, the button that puts a finding right and whatever restarts or erases keep their words.
 
 ### Secret, SecretText, SecretInput
 

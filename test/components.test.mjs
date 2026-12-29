@@ -67,7 +67,7 @@ try {
   ok(await text('#b-check') !== '' && await text('#b-save') !== '', 'IconOnly rule: other names and other glyphs keep their words');
   ok(await text('#b-keep') === 'Neu laden', 'keepLabel keeps the words');
   ok(await text('#b-plain') === 'Refresh', 'without the rule every button keeps its words');
-  ok(await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return r('#b-square').height === r('#b-plain').height && r('#b-square').width === r('#b-square').height; }), 'a glyph alone is square and as tall as a button with words');
+  ok(await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return r('#b-square').height === r('#b-plain').height && r('#b-square').width === 32 && r('#b-refresh').width === 32 && r('#b-refresh').height === r('#b-plain').height; }), 'a glyph alone has one shape, as tall as a button with words');
 
   // Switches
   await page.click('#lab');
@@ -186,9 +186,9 @@ try {
   ok(await page.$$eval('#look [data-can]', (l) => l.map((e) => e.dataset.can).join()) === 'yes,no,unknown', 'CanList: not known is not no');
   if (process.env.SHOT) for (const id of ['map', 'mapphone', 'waymid', 'waymid2', 'waymid3', 'waylong', 'shares', 'machines', 'look']) await (await page.$(`#${id}`)).screenshot({ path: `${process.env.SHOT}/${id}.png` });
   ok(await page.$$eval('#named [data-core]', (l) => l.map((e) => [e.previousElementSibling.textContent, e.nextElementSibling.textContent].join(' ')).join()) === '0 40%,1 40%,2 40%,3 40%', 'CoreBars: a name over each bar, its figure under it');
-  ok(await page.$eval('#largefigs dl', (e) => { const [a, b] = [...e.querySelectorAll('dt')].map((x) => x.nextElementSibling || x.previousElementSibling); const [x, y] = [...e.querySelectorAll('dt')].map((d) => d.getBoundingClientRect().top); return parseFloat(getComputedStyle(a).fontSize) > parseFloat(getComputedStyle(b).fontSize) && Math.abs(x - y) < 1; }), 'Figures: large ones first, the words of all on one line');
+  ok(await page.$eval('#largefigs dl', (e) => { const [a, b] = [...e.children].map((x) => x.querySelector('dd')); const [x, y] = [...e.querySelectorAll('dt')].map((d) => d.getBoundingClientRect().top); return parseFloat(getComputedStyle(a).fontSize) > parseFloat(getComputedStyle(b).fontSize) && Math.abs(x - y) < 1; }), 'Figures: large ones first, the words of all on one line');
   ok(await page.$eval('#manyfacts dl', (e) => new Set([...e.children].map((x) => Math.round(x.getBoundingClientRect().left))).size === 3), 'Facts: least puts as many columns as fit');
-  ok(await page.$eval('#subwrap dl', (e) => [...e.querySelectorAll('dd')].every((x) => x.scrollWidth <= x.clientWidth)), 'Figures: wrap cuts nothing off');
+  ok(await page.$eval('#subwrap dl', (e) => { const [a, b] = [...e.children]; const top = (x) => x.getBoundingClientRect().top; const line = e.querySelector('.oui-figure-pill'); const seen = line.querySelector('span').getBoundingClientRect().top < line.getBoundingClientRect().bottom; return !seen && /cores 22 W/.test(a.title) && a.querySelector('dt').getBoundingClientRect().height === b.querySelector('dt').getBoundingClientRect().height && b.querySelector('span').getBoundingClientRect().top < b.querySelector('.oui-figure-pill').getBoundingClientRect().bottom && top(a) < top(b); }), 'Figures: a pill without room beside its word is in the tooltip, one with room is shown');
   ok(await page.$eval('#cores', (e) => e.scrollWidth <= e.clientWidth && e.querySelectorAll('[data-core]').length === 41 && /off/.test(e.querySelector('[data-core="40"]').title)), 'CoreBars: every thread, in rows that fit');
   // What each case comes to: beside each other or not, rows, and that the bars
   // fill their share to its right edge, all equally tall and none a sliver.

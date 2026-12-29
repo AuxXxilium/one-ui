@@ -87,8 +87,8 @@ const Button = ({
     own.title = props.title || children;
   }
   const iconSize = wanted || (alone ? (size === 'xs' ? 14 : 16) : size === 'xs' ? 12 : 14);
-  // As tall as a button with words, and square.
-  const sizeClass = byRule || (iconOnly && size === 'sm') ? 'p-1.5 text-sm'
+  // As tall as a button with words; the same shape for every one of them.
+  const sizeClass = byRule || (iconOnly && size === 'sm') ? 'h-7 px-2 text-sm'
     : `${SIZES[size] || SIZES.sm} ${iconOnly ? (size === 'xs' ? 'px-1.5!' : 'px-2!') : ''}`;
   return (
     <button

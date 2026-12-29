@@ -155,9 +155,11 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
     );
   };
 
+  // As tall as what is in it: its ground ends after the last entry (or the
+  // foot), and only a list longer than the window reaches down and scrolls.
   return (
-    <aside className={`transition-all duration-300 ease-in-out flex flex-col shrink-0 overflow-hidden ${open ? 'w-64' : 'w-0 md:w-20'}`}>
-      <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
+    <aside className={`transition-all duration-300 ease-in-out flex flex-col shrink-0 self-start max-h-full overflow-hidden ${open ? 'w-64' : 'w-0 md:w-20'}`}>
+      <nav className="min-h-0 overflow-y-auto px-3 py-4 scrollbar-thin">
         {loose.length > 0 && <div className={`oui-side-group space-y-0.5 pb-2 ${toneClass(toneOfSection(tones, sections, ''))}`}>{loose.map(renderItem)}</div>}
         {sections.map((section) => {
           const sectionItems = items.filter((item) => item.section === section);
@@ -196,7 +198,7 @@ const Sidebar = ({ items, active, onSelect, open = true, storageKey = 'sidebarCo
           );
         })}
       </nav>
-      {open && footer && <div className="oui-sidebar-foot px-6 py-3 text-center">{footer}</div>}
+      {open && footer && <div className="oui-sidebar-foot shrink-0 px-6 py-3 text-center">{footer}</div>}
     </aside>
   );
 };

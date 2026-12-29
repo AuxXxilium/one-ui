@@ -153,7 +153,7 @@ const Boards = () => (
     <div id="fans"><FanPicture rpm={1200} /><FanPicture rpm={0} /><FanPicture rpm={null} /></div>
     <div id="thermo"><ThermoPicture celsius={40} /><ThermoPicture celsius={95} state="error" /><ThermoPicture celsius={null} /></div>
     <div id="named" style="width:200px"><CoreBars cores={[0, 1, 2, 3].map((i) => ({ id: i, pct: 40, name: i, value: '40%' }))} /></div>
-    <div id="subwrap" style="width:110px"><Figures wrap items={[{ label: 'Power', value: '34 W', sub: 'cores 22 W, graphics 0.4 W' }]} /></div>
+    <div id="subwrap" style="width:110px"><Figures items={[{ label: 'Power', value: '34 W', sub: 'cores 22 W, graphics 0.4 W' }, { label: 'Clock', value: '1 GHz', sub: 'CPU 1' }]} /></div>
     <div id="largefigs" style="width:500px"><Figures large={1} items={[{ label: 'Load', value: '2%' }, { label: 'Power', value: '34 W' }]} /></div>
     <div id="manyfacts" style="width:560px"><Facts least={150} items={[0, 1, 2, 3].map((i) => [`CPU ${i}`, '2.4 GHz'])} /></div>
     <div id="cores" style="width:340px"><CoreBars label="Threads" cores={[...Array.from({ length: 40 }, (_, i) => ({ id: i, pct: i * 2, kind: 'P-cores' })), { id: 40, off: true, kind: 'E-cores' }]} onClick={(c) => log(`core${c.id}`)} /></div>

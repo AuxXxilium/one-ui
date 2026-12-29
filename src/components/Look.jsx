@@ -21,17 +21,24 @@ export const Details = ({ title = 'All details', onClose, children, size = 'lg',
     <div className="@container space-y-5">{children}</div>
   </Modal>
 );
-export const DetailsButton = ({ onClick, label = 'All details', title }) => (
-  <Button variant="secondary" keepLabel onClick={onClick} title={title}>{label}</Button>
-);
 
-// A glyph as a quiet button: refresh, a menu. tone: a class list in place of
-// the grey.
-export const GlyphButton = ({ icon, label, title, spin, className = '', ...rest }) => (
-  <Button variant="secondary" title={title || label} aria-label={label} className={`p-1.5! ${className}`} {...rest}>
+// A button of a card's head, or of a row: its symbol alone, the words the
+// tooltip and the accessible name (the owner, 2026-12-29). more: what no
+// symbol can say, beside it ("+1" for one more of the kind).
+//
+// One symbol for one meaning, in every app: info details, refresh look again,
+// activity statistics, gear settings or the page where it is set, history over
+// time, storage a drive's health, chevronRight show it where it belongs,
+// external in a new tab, fileText the log. What needs its words keeps them (a
+// Button): Save, the answer in a dialog, the button that puts a finding right,
+// what restarts or erases.
+export const GlyphButton = ({ icon, label, title, spin, more, className = '', ...rest }) => (
+  <Button variant="secondary" title={title || label} aria-label={label} className={`h-7 px-2! ${className}`} {...rest}>
     <Icon icon={spin ? 'spinner' : icon} size={16} className={spin ? 'animate-spin' : undefined} />
+    {more && <span className="text-xs tabular-nums">{more}</span>}
   </Button>
 );
+export const DetailsButton = ({ onClick, label = 'All details', title }) => <GlyphButton icon="info" label={label} title={title} onClick={onClick} />;
 
 // The page while its first answer is on the way: the shape of what comes.
 export const Waiting = ({ rows = 2, label = 'Loading' }) => (

@@ -15,7 +15,9 @@
 
 /* The sections. */
 .oui-cols-side { display: flex; flex-direction: column; flex-shrink: 0; width: 16.5rem; overflow-y: auto; padding: 1rem .5rem 1rem .75rem; transition: width .2s ease; }
-/* Taller than its room it scrolls; nothing in it gets shorter. */
+/* It ends after its last entry; taller than its room it scrolls and nothing
+   in it gets shorter. */
+.oui-cols:not([data-narrow="1"]) > .oui-cols-side { align-self: flex-start; max-height: 100%; }
 .oui-cols-side > * { flex-shrink: 0; }
 .oui-cols-side.is-rail { width: 4.5rem; padding-left: .5rem; padding-right: .5rem; }
 .oui-cols-side.is-rail .oui-col-text, .oui-cols-side.is-rail .oui-col-status, .oui-cols-side.is-rail .oui-col-ext,

@@ -188,6 +188,7 @@ export const FiguresPage = () => {
           <div className="space-y-4">
             <FactTile icon="cpu" caption="Processor" value="8 cores" pills={[{ label: '3.2 GHz' }, { label: '48 °C' }]} wrap />
             <Figures items={[{ label: 'Running', value: 4 }, { label: 'Stopped', value: 1 }, { label: 'Hottest', value: '61 °C', sub: 'Disk 4', tone: 'warn' }]} />
+            <Figures tiles items={[{ label: 'Clock', icon: 'gauge', hue: 'text-blue-500', value: '3.2 GHz', title: 'At most 4.7 GHz' }, { label: 'Memory', icon: 'memory', hue: 'text-purple-500', value: '12 GB', title: 'Of 32 GB' }, { label: 'Hottest', icon: 'thermometer', hue: 'text-cyan-500', value: '61 °C', sub: 'Disk 4', tone: 'warn' }, { label: 'Power', icon: 'zap', hue: 'text-amber-500', value: '34 W' }]} />
           </div>
         </Part>
         <Part title="Exact values" uses={['Facts', 'Secret', 'DeviceName']} icon="list">
