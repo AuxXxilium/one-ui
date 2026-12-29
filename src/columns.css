@@ -50,6 +50,10 @@
 }
 .dark.glass .oui-cols-list::before { background-color: rgb(39 39 42 / .5); }
 .oui-cols-list-body { flex: 1; min-height: 0; overflow-y: auto; margin: 1.25rem .375rem 1.25rem 1rem; padding: .25rem .375rem 0 .25rem; }
+/* The list's box ends after its last entry instead of at the window's foot;
+   longer than the window it keeps the window's height and scrolls inside. */
+.oui-cols:not([data-narrow="1"]) > .oui-cols-list { align-self: flex-start; max-height: 100%; }
+.oui-cols:not([data-narrow="1"]) > .oui-cols-list > .oui-cols-list-body { padding-bottom: .25rem; }
 
 /* The content. */
 .oui-cols-main { flex: 1 1 auto; min-width: 0; overflow: auto; padding: 1rem 1.5rem 1.5rem; }
