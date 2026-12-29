@@ -80,11 +80,28 @@ const PICTURES = {
   bond: () => <g><Box x={6} y={16} w={18} h={20} /><Box x={60} y={16} w={18} h={20} c={M} /><Line d="M24 21h36" w={2.4} /><Line d="M24 31h36" c={G} w={2.4} dash="5 4" /></g>,
   containers: () => <g><Box x={12} y={28} w={17} h={15} r={2} /><Box x={33} y={28} w={17} h={15} r={2} /><Box x={54} y={28} w={17} h={15} r={2} /><Box x={33} y={9} w={17} h={15} r={2} o={0.35} /><Line d="M17 32v7M20.5 32v7M24 32v7M38 32v7M41.5 32v7M45 32v7M59 32v7M62.5 32v7M66 32v7M38 13v7M41.5 13v7M45 13v7" w={1.2} /></g>,
 
-  // What runs in a machine: windows, an older screen, a rack, a prompt, open.
+  // What runs in a machine: windows, an older screen, a rack, a prompt, the
+  // Windows sign, the same in a server, Linux's penguin (as MachinePicture has
+  // it), open.
   windows: () => <g><Box x={14} y={7} w={56} h={38} r={4} o={0.08} /><Line d="M14 15h56" /><Box x={21} y={21} w={24} h={17} r={2.5} o={0.3} /><Box x={50} y={21} w={13} h={17} r={2.5} /><Line d="M60 11h1M65 11h1" /></g>,
   oldscreen: () => <g><Box x={20} y={5} w={44} h={32} r={4} /><Box x={26} y={10} w={32} h={21} r={2} o={0.08} /><Line d="M34 37l-3 8h22l-3-8" /></g>,
   rack: () => <g>{[6, 20, 34].map((y) => <g key={y}><Box x={16} y={y} w={52} h={11} r={2.5} /><Line d={`M22 ${y + 5.5}h10`} /><circle cx="61" cy={y + 5.5} r="1.7" fill="currentColor" className={G} /></g>)}</g>,
   prompt: () => <g><Box x={14} y={7} w={56} h={38} r={4} o={0.12} /><Line d="M24 18l8 7-8 7M37 33h14" w={2.2} /></g>,
+  winsign: () => <g>{[21, 43].map((x) => [5, 27].map((y) => <Box key={`${x}${y}`} x={x} y={y} w={19} h={19} r={2.5} o={0.3} />))}</g>,
+  winserver: () => (
+    <g>
+      <Box x={14} y={4} w={56} h={10} r={2.5} /><Line d="M20 9h12" /><circle cx="63" cy="9" r="1.7" fill="currentColor" className={G} />
+      <Box x={14} y={17} w={56} h={31} r={3.5} o={0.08} /><circle cx="63" cy="23" r="1.7" fill="currentColor" className={G} />
+      {[31, 43].map((x) => [21.5, 33.5].map((y) => <rect key={`${x}${y}`} x={x} y={y} width="10" height="10" rx="1.5" fill="currentColor" className={A} />))}
+    </g>
+  ),
+  linux: () => (
+    <g className={A} fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <path fill-rule="evenodd" d="M42 4.3c-5.89 0-9.3 4.22-9.3 9.61 0 3.72-0.74 6.08-3.22 9.61C26.19 28.17 24.02 32.2 24.02 36.85c0 4.65 3.1 8.68 17.98 8.68s17.98-4.03 17.98-8.68c0-4.65-2.17-8.68-5.46-13.33-2.48-3.53-3.22-5.89-3.22-9.61C51.3 8.52 47.89 4.3 42 4.3zM42 22.9c-3.41 0-5.27 1.74-6.51 4.65-1.24 2.98-2.79 5.58-2.79 8.99 0 3.72 3.41 5.89 9.3 5.89s9.3-2.17 9.3-5.89c0-3.41-1.55-6.01-2.79-8.99C47.27 24.64 45.41 22.9 42 22.9z" />
+      <path d="M38.78 12.98v0.93M45.22 12.98v0.93M39.83 17.94l2.17 1.86 2.17-1.86" stroke-width="2.2" stroke-linecap="round" fill="none" />
+      <path d="M25.26 42.12c-1.86 2.48 1.24 4.96 5.58 4.96s7.44-1.24 6.82-3.1M58.74 42.12c1.86 2.48-1.24 4.96-5.58 4.96s-7.44-1.24-6.82-3.1" stroke-linecap="round" fill="none" />
+    </g>
+  ),
   blank: () => <g><Box x={18} y={7} w={48} h={30} r={4} o={0.08} dash="5 4" /><Line d="M42 37v7M33 45h18" /><Line d="M37.5 18.5a4.5 4.5 0 1 1 6.5 4q-2 1-2 3M42 29.5v.1" w={2} /></g>,
 
   // What is backed up.

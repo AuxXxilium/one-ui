@@ -15,6 +15,8 @@ import { Icon } from '../icons';
 //   links    [{ from, to, state, title }]; state ok, warning, error, busy (in the
 //            accent), off (grey and dashed: nothing goes there now), unknown
 //            (grey)
+//   A map of four columns is as wide as its card (the internet - the router -
+//   the ports - this app).
 //   row      the least height of a point's row, in px
 //
 // A point of the last column is a line of its own, picture and words beside
@@ -112,6 +114,8 @@ const useWires = (box, links, key) => {
 const MIDDLE = {
   2: '@md:grid @md:w-fit @md:max-w-full @md:mx-auto @md:grid-cols-[auto_clamp(1rem,22cqi_-_4.5rem,8rem)_minmax(0,1fr)]',
   3: '@md:grid @md:w-fit @md:max-w-full @md:mx-auto @md:grid-cols-[minmax(0,1fr)_clamp(1rem,22cqi_-_4.5rem,8rem)_auto_clamp(1rem,22cqi_-_4.5rem,8rem)_minmax(0,1fr)]',
+  // Four: the third column may hold several with their words beside them, the last is one point.
+  4: '@md:grid @md:grid-cols-[auto_minmax(1rem,1fr)_auto_minmax(1.5rem,1fr)_minmax(0,max-content)_minmax(1.5rem,1fr)_auto]',
 };
 
 const WayMap = ({ columns, links = [], label, row = 62, wide = false, className = '' }) => {
