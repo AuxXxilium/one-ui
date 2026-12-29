@@ -1,13 +1,13 @@
 import { h } from 'preact';
 
 // The readings of a card as a row of figures: a big value with its word under
-// it (never cut: it wraps), and a quiet line under that where there is more to say. They share the width, so the row is always filled; where they do not all
+// it (never cut: it wraps), and a small pill beside the word where there is more to say. They share the width, so the row is always filled; where they do not all
 // fit they go on in equal columns.
 //
 //   items   [{ label, value, sub, title, tone }]; a falsy item, and one whose
 //           value is null, undefined, false or '', is left out
-//           sub: a second, quiet line ("of 46.5 GB"); tone ok, warn or bad
-//   wrap    a long quiet line goes on under itself instead of being cut
+//           sub: the pill ("of 46.5 GB"); tone ok, warn or bad
+//   wrap    a long pill goes on under itself instead of being cut
 //   large   how many of them, from the first, are large; the others stand in
 //           the size of text on the same line (all)
 //   least   the narrowest a figure may get, in px
@@ -19,10 +19,10 @@ const Figures = ({ items, label, least = 92, large = Infinity, wrap = false, cla
   return (
     <dl aria-label={label} className={`oui-figures grid gap-x-3 gap-y-3 min-w-0 ${className}`} style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${least}px, 1fr))` }}>
       {rows.map((x, i) => (
-        <div key={x.label} title={x.title} className="min-w-0 flex flex-col">
+        <div key={x.label} title={x.title} className="min-w-0 flex flex-wrap items-center content-start gap-x-1.5 gap-y-0.5">
           <dt className="order-2 text-xs text-gray-500 dark:text-gray-400 wrap-break-word hyphens-auto">{x.label}</dt>
-          <dd className={`order-1 truncate leading-[1.40625rem] tabular-nums ${i < large ? 'text-lg font-bold' : 'text-sm font-semibold'} ${TONE[x.tone] || 'text-gray-900 dark:text-white'}`}>{x.value}</dd>
-          {x.sub && <dd className={`order-3 ${wrap ? 'wrap-anywhere' : 'truncate'} text-xs tabular-nums text-gray-500 dark:text-gray-400`}>{x.sub}</dd>}
+          <dd className={`order-1 w-full truncate leading-[1.40625rem] tabular-nums ${i < large ? 'text-lg font-bold' : 'text-sm font-semibold'} ${TONE[x.tone] || 'text-gray-900 dark:text-white'}`}>{x.value}</dd>
+          {x.sub && <dd className={`order-3 max-w-full rounded-md bg-gray-200/70 px-1.5 text-[11px] leading-[1.125rem] tabular-nums text-gray-600 dark:bg-white/[0.08] dark:text-gray-300 ${wrap ? 'wrap-anywhere' : 'truncate'}`}>{x.sub}</dd>}
         </div>
       ))}
     </dl>
