@@ -1,13 +1,19 @@
-// Which network ports of a group get their status corner (the owner,
-// 2026-12-29: "only where they make sense"). A few tiles show all of them; from
-// MANY on green says nothing any more, so only what is not fine keeps its
-// corner: amber, red, blue, and the grey of what is not connected.
+// The status corner of a card that holds a group of like things - drives,
+// arrays, volumes, network ports - and of the things in it (the owner,
+// 2026-12-29). The card speaks for all of them; inside, only what is not fine
+// has a corner of its own, so one sees which it is.
 //
-// Not for storage: every drive, array and volume has its corner however many
-// there are, green, and amber or red on the one at fault alone. From two volumes
-// on the card around them has none.
+//   states  ok (run), warn (warning), error (bad), busy, stop; 'unknown' for one
+//           nobody could read; an empty one has nothing to say (a drive asleep)
 //
-//   state  ok, run, warn, error, busy, stop, or empty
-//   count  how many tiles stand together on the card
-export const MANY = 8;
-export const cornerIn = (state, count) => (count > MANY && (state === 'ok' || state === 'run') ? undefined : state || undefined);
+// cornerOf: the card's. The worst of them; else none while one is unknown; else
+// green. What is not connected or off (stop) does not count, unless all are.
+// cornerIn: a thing's own. None while it is fine or unknown.
+const NAME = { run: 'ok', warning: 'warn', pause: 'warn', bad: 'error', start: 'busy', off: 'stop' };
+const plain = (state) => NAME[state] || state || '';
+
+export const cornerOf = (states) => {
+  const all = states.map(plain);
+  return ['error', 'warn', 'busy'].find((s) => all.includes(s)) || (all.includes('unknown') ? undefined : ['ok', 'stop'].find((s) => all.includes(s)));
+};
+export const cornerIn = (state) => (['error', 'warn', 'busy', 'stop'].includes(plain(state)) ? plain(state) : undefined);
