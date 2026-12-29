@@ -56,9 +56,9 @@ const StateCard = ({ state, title, finding, note, icon, actions, rings, label, c
               const Tag = r.onClick ? 'button' : 'div';
               return (
                 <Tag key={r.key} type={r.onClick ? 'button' : undefined} onClick={r.onClick} title={r.title} data-ring={r.key}
-                  className={`min-w-0 rounded-xl p-1 ${r.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
-                  <Ring size={68} pct={r.pct} tone={r.tone} value={<span className="text-sm font-bold text-gray-900 dark:text-white">{figure(r)}</span>} />
-                  <span className="block mt-1 text-center text-xs text-gray-500 dark:text-gray-400">{r.label}</span>
+                  className={`min-w-0 rounded-xl px-1.5 py-0.5 ${r.onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''}`}>
+                  <Ring size={52} pct={r.pct} tone={r.tone} value={<span className="text-xs font-bold tracking-tight whitespace-nowrap text-gray-900 dark:text-white">{figure(r)}</span>} />
+                  <span className="block mt-0.5 text-center text-xs text-gray-500 dark:text-gray-400">{r.label}</span>
                 </Tag>
               );
             })}
