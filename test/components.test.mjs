@@ -2,6 +2,7 @@
 // dialogs, menus, switches, toasts) and the desktop with a list inside its
 // windows, in headless Chrome.
 //   npm test                       (CHROME_PATH to choose the browser)
+import { cornerIn } from '../src/corners.js';
 import * as esbuild from 'esbuild';
 import puppeteer from 'puppeteer-core';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
@@ -188,6 +189,7 @@ try {
   ok(await page.$$eval('#named [data-core]', (l) => l.map((e) => [e.previousElementSibling.textContent, e.nextElementSibling.textContent].join(' ')).join()) === '0 40%,1 40%,2 40%,3 40%', 'CoreBars: a name over each bar, its figure under it');
   ok(await page.$eval('#largefigs dl', (e) => { const [a, b] = [...e.children].map((x) => x.querySelector('dd')); const [x, y] = [...e.querySelectorAll('dt')].map((d) => d.getBoundingClientRect().top); return parseFloat(getComputedStyle(a).fontSize) > parseFloat(getComputedStyle(b).fontSize) && Math.abs(x - y) < 1; }), 'Figures: large ones first, the words of all on one line');
   ok(await page.$eval('#manyfacts dl', (e) => new Set([...e.children].map((x) => Math.round(x.getBoundingClientRect().left))).size === 3), 'Facts: least puts as many columns as fit');
+  ok([['ok', 8], ['ok', 9], ['run', 26], ['warn', 26], ['error', 26], ['stop', 26], ['', 3]].map(([x, n]) => cornerIn(x, n) || '-').join() === 'ok,-,-,warn,error,stop,-', 'cornerIn: green only while there are few');
   ok(await page.$eval('#subwrap dl', (e) => { const [a, b] = [...e.children]; const top = (x) => x.getBoundingClientRect().top; const line = e.querySelector('.oui-figure-pill'); const seen = line.querySelector('span').getBoundingClientRect().top < line.getBoundingClientRect().bottom; return !seen && /cores 22 W/.test(a.title) && a.querySelector('dt').getBoundingClientRect().height === b.querySelector('dt').getBoundingClientRect().height && b.querySelector('span').getBoundingClientRect().top < b.querySelector('.oui-figure-pill').getBoundingClientRect().bottom && top(a) < top(b); }), 'Figures: a pill without room beside its word is in the tooltip, one with room is shown');
   ok(await page.$eval('#cores', (e) => e.scrollWidth <= e.clientWidth && e.querySelectorAll('[data-core]').length === 41 && /off/.test(e.querySelector('[data-core="40"]').title)), 'CoreBars: every thread, in rows that fit');
   // What each case comes to: beside each other or not, rows, and that the bars

@@ -1,6 +1,6 @@
 {
   "name": "one-ui",
-  "version": "1.6.45",
+  "version": "1.6.46",
   "description": "A UI to rule them all: a Tailwind preset, Preact components and a plain-CSS version.",
   "type": "module",
   "main": "src/index.js",
@@ -17,6 +17,7 @@
     "./wallpapers": "./src/wallpapers.js",
     "./icons": "./src/icons.jsx",
     "./appNames": "./src/appNames.js",
+    "./corners": "./src/corners.js",
     "./useVisiblePoll": "./src/useVisiblePoll.js",
     "./useNewBuild": "./src/useNewBuild.js",
     "./lazyPage": "./src/lazyPage.js",

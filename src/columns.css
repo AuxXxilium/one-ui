@@ -105,6 +105,9 @@
 }
 .oui-col-row:focus-visible { outline: 2px solid rgb(var(--accent-500)); outline-offset: -2px; }
 .oui-col-text { flex: 1; min-width: 0; }
+/* A little more than its line inside the clipped box, without taking room: in a
+   font whose letters reach higher the dots of an "Ü" were cut off. */
+.oui-col-label { padding-block: .2em; margin-block: -.2em; }
 .oui-col-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .oui-col-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; color: #71717a; margin-top: 1px; }
 .dark .oui-col-sub { color: #a1a1aa; }

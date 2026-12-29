@@ -85,6 +85,9 @@ export const ICONS = {
   power: <Fragment><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.8 0" /></Fragment>,
   link: <Fragment><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></Fragment>,
   arrowDown: <Fragment><path d="M12 5v14" /><path d="M6 13l6 6 6-6" /></Fragment>,
+  // From a drive (read) and to it (written).
+  arrowLeft: <Fragment><path d="M19 12H5" /><path d="M11 6l-6 6 6 6" /></Fragment>,
+  arrowRight: <Fragment><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></Fragment>,
   arrowUp: <Fragment><path d="M12 19V5" /><path d="M6 11l6-6 6 6" /></Fragment>,
   upgrade: <Fragment><circle cx="12" cy="12" r="9" /><path d="M12 16V8" /><path d="M8 12l4-4 4 4" /></Fragment>,
   zap: <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,

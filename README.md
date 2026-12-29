@@ -438,6 +438,8 @@ The current page is a white pill with its icon on a tile filled in the accent, t
 <InfoTile label="Free memory" value="1.2 GB" state={free < 0.1 ? 'warn' : ''} />
 ```
 
+**Many tiles together:** `cornerIn(state, count)` gives each its state while there are up to 8 on the card; with more, a green one gets none, so only what is not fine stands out.
+
 Use green and grey only for things that run or protect. A reading with a plain "fine" (free memory, a temperature, a disk's health) sets no state while it is fine, so it only ever shows amber or red: a page full of green corners says nothing. Leave the corner off where the state is already plain to see, say a list row whose own switch or Start and Stop buttons tell it.
 
 ### TabbedCard
