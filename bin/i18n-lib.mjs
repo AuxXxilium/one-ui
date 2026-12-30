@@ -101,16 +101,18 @@ const DEAD_ATTR = /^(class|className|style|d|viewBox|src|href|id|key|icon|varian
 const SAY = /^(toast|setError|setErr|setNotice|setMessage|setMsg|setStatus|setInfo|setWarning|setNote|notify|alert|confirm|fail|say|showError|showToast|flash|warn|announce)$/;
 const QUIET = /^(log|debug|info|warn|error|getItem|setItem|removeItem|querySelector|querySelectorAll|closest|matches|getElementById|addEventListener|removeEventListener|createElement|setAttribute|getAttribute|removeAttribute|hasAttribute|startsWith|endsWith|includes|indexOf|lastIndexOf|split|test|match|replace|replaceAll|has|get|append|set|require|getPropertyValue|setProperty|matchMedia|postMessage|execCommand|localeCompare|dispatchEvent|toLocaleString|toLocaleDateString|toLocaleTimeString|encodeURIComponent|add|remove|toggle|contains|definePlugin|import)$/;
 const letters = (s) => (s.match(/\p{L}/gu) || []).length;
-const classy = (s) => { const w = s.trim().split(/\s+/); return w.every((x) => /^[a-z0-9:[\]\-_/.%!()@&>*,#'"=+~|]+$/.test(x)) && w.some((x) => /[-:[\]]/.test(x) || /^(flex|grid|block|inline|hidden|truncate|relative|absolute|fixed|sticky|uppercase|underline|italic|border|rounded|shadow)$/.test(x)); };
+const classy = (s) => { const w = s.trim().split(/\s+/); return w.every((x) => /^[a-z0-9:[\]\-_/.%!()@&>*,#'"=+~|]+$/.test(x)) && w.filter((x) => /[-:[\]]/.test(x) || /^(flex|grid|block|inline|hidden|truncate|relative|absolute|fixed|sticky|uppercase|underline|italic|border|rounded|shadow)$/.test(x)).length > w.length / 2; };
 const CODES = /^(ok|on|off|warn|warning|error|err|info|success|danger|busy|run|stop|start|close|back|late|idle|quiet|auto|self|primary|secondary|outline|ghost|button|submit|left|right|center|top|bottom|true|false|null|get|post|main|base|all|unavailable|unsupported|check|cancel|failed|crashed|partial|light|dark)$/;
 // A text for people, as far as its looks say. sure: it stands where texts are
 // shown, so one word is enough.
 const looksText = (s, sure, keep) => {
   const x = String(s).trim();
   if (letters(x) < 2 || keep.has(x)) return false;
-  if (/^(\w+\([^ ]|https?:|\/|\.\/|\.\.\/|#|data:|var\(|rgb|--)/.test(x) || /^[\w.-]+\.(js|jsx|json|cgi|png|svg|css|html|sh|log|conf|img|iso)$/i.test(x)) return false;
+  if (/^([\w-]+\([^ ]|\((min|max|prefers|pointer|hover)-?|https?:|\/|\.\/|\.\.\/|#|data:|var\(|rgb|--)/.test(x) || /^[\w.-]+\.(js|jsx|json|cgi|png|svg|css|html|sh|log|conf|img|iso)$/i.test(x)) return false;
   if (/^[A-Z0-9][A-Z0-9 .,/+\-_:()&]*$/.test(x)) return false; // CPU, H.264, SHA-256
   if (/^[^\s]*[_/\\=@<>][^\s]*$/.test(x) || /^[a-z]+[A-Z]\w*$/.test(x) || /^[\w-]+(\.[\w-]+)+$/.test(x)) return false;
+  if (/^(docker|sudo|curl|apt|npm|git|synopkg) \S+ -/.test(x)) return false;
+  if (/\[[\w-]+([~|^$*]?=|\])/.test(x)) return false; // a selector
   if (classy(x) && (sure !== 'child' || /-\d|:/.test(x))) return false;
   if (sure === 'child') return true;
   // One word in small letters is as often a code (warning, close) as a word.
@@ -182,7 +184,9 @@ export const findTexts = (code, { keep = [] } = {}) => {
       if (at.length) {
         let a = at[0], b = at[at.length - 1];
         const value = (x) => x.c.type === 'JSXExpressionContainer' && x.c.expression.type !== 'JSXEmptyExpression' && !['ConditionalExpression', 'LogicalExpression'].includes(x.c.expression.type) && x.c.expression.type !== 'StringLiteral';
-        const near = (x) => x && ((x.s && x.s.trim()) || value(x));
+        // <code>x</code> beside a text is a word of the sentence.
+        const inline = (x) => x.c.type === 'JSXElement' && /^(a|b|strong|em|i|u|code|kbd|small|sub|sup|mark|C|Code|Link|Mono)$/.test(x.c.openingElement.name.name || '');
+        const near = (x) => x && ((x.s && x.s.trim()) || value(x) || inline(x));
         while (a > 0 && near(real[a - 1])) a -= 1;
         while (b < real.length - 1 && near(real[b + 1])) b += 1;
         const run = real.slice(a, b + 1);
@@ -228,7 +232,7 @@ const nameFor = (e, used) => {
   used.add(out);
   return out;
 };
-const wordy = (e, code) => { let w = false; walk(e, (n) => { if ((n.type === 'ConditionalExpression' && [n.consequent, n.alternate].some((x) => isStr(x) && /^\p{L}+$/u.test(x.value))) || (isStr(n) && looksText(n.value, true, new Set())) || n.type === 'JSXText') w = true; }); void code; return w; };
+const wordy = (e, code) => { let w = false; walk(e, (n) => { if ((n.type === 'ConditionalExpression' && [n.consequent, n.alternate].some((x) => (isStr(x) && /^\p{L}+$/u.test(x.value)) || (x.type === 'TemplateLiteral' && x.quasis.some((q) => letters(q.value.cooked) > 1)))) || (isStr(n) && looksText(n.value, true, new Set())) || n.type === 'JSXText') w = true; }); void code; return w; };
 const countish = (e) => (e.type === 'MemberExpression' && e.property.name === 'length') || /^(n|count|num|total|left|days|hours|minutes|seconds)$/.test(e.name || (e.property && e.property.name) || '');
 
 // The file with its texts wrapped: { code, done: [...], open: [{ line, text, why }] }.

@@ -22,7 +22,7 @@
 //     "server": ["src/scripts"],              where the texts for serverTexts() come from
 //     "skip": ["services/appNames.js"],       files without texts for people (lists of names)
 //     "keep": ["Container Manager"],          names that stay
-//     "same": ["Docker"] }                    translations that are the English on purpose
+//     "same": ["Docker"] }                    keys whose translation is the English on purpose, or breaks a style rule on purpose
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,11 +91,11 @@ const missingIn = (lang, have) => [...needed(lang)].filter(([k]) => !have[k] && 
 
 const holes = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
 const STYLE = {
-  fr: [[/[^\s\u00a0\u202f][:;?!»](?=[\s"»]|$)/u, 'no-break space missing before : ; ? ! »'], [/[ ][:;?!%»]/u, 'a plain space before : ; ? ! % », it must be a no-break one'], [/\d%/, 'no-break space missing before %'], [/\b(vous|votre|vos)\b/iu, 'vous: the user is tu']],
+  fr: [[/[^\s\u00a0\u202f][:;?!»](?=[\s"»]|$)/u, 'no-break space missing before : ; ? ! »'], [/[ ][:;?!%»]/u, 'a plain space before : ; ? ! % », it must be a no-break one'], [/\d%/, 'no-break space missing before %'], [/\b(vous|votre|vos)\b/iu, 'vous: the user is tu'], [/\p{L}'\p{L}/u, 'the apostrophe is ’']],
   de: [[/\b(Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihnen)\b/u, 'Ihr/Ihnen: the user is du'], [/\p{L} (Sie)\b/u, 'Sie: the user is du']],
   es: [[/\busted(es)?\b/iu, 'usted: the user is tú'], [/^[^¿]*\?/u, '¿ missing']],
   ru: [[/(^|[^\p{L}])(вы|вас|вам|вами|ваш\p{L}*)(?!\p{L})/iu, 'вы: the user is ты']],
-  tr: [[/\{\w+\}['’]?\p{L}/u, 'a suffix on a placeholder'], [/(^|[^\p{L}{])(siz|sizin|size|sizi)(?!\p{L})/iu, 'siz: the user is sen'], [/\p{L}(ınız|iniz|unuz|ünüz)(?!\p{L})/iu, '-iniz: the user is sen'], [/\d ?%/, 'the percent sign stands before the number']],
+  tr: [[/\{\w+\}['’]?\p{L}/u, 'a suffix on a placeholder'], [/(^|[^\p{L}{’])(siz|sizin|size|sizi)(?!\p{L})/iu, 'siz: the user is sen'], [/\p{L}(ınız|iniz|unuz|ünüz)(?!\p{L})/iu, '-iniz: the user is sen'], [/\d ?%/, 'the percent sign stands before the number'], [/vazgeç|yükleyici/iu, 'not our word: at (discard), loader'], [/\p{L}'\p{L}/u, 'the apostrophe is ’']],
 };
 const show = (title, list, most = 12) => {
   if (!list.length) return;
@@ -133,7 +133,7 @@ if (cmd === 'check') {
     const dead = Object.keys(have).filter((k) => !need.has(k));
     const wrong = Object.entries(have).filter(([k, v]) => v && holes(k) !== holes(v) && !(/^(one|few)\|/.test(k))).map(([k, v]) => `${k} -> ${v}`);
     const edge = Object.entries(have).filter(([k, v]) => v && (v !== v.trim()) !== (k !== k.trim())).map(([k]) => k);
-    const style = Object.entries(have).flatMap(([k, v]) => STYLE[lang].filter(([rx]) => rx.test(v)).map(([, why]) => `${v.slice(0, 70)}   ${why}`));
+    const style = Object.entries(have).filter(([k]) => !conf.same.includes(k)).flatMap(([k, v]) => STYLE[lang].filter(([rx]) => rx.test(v)).map(([, why]) => `${v.slice(0, 70)}   ${why}`));
     const same = Object.entries(have).filter(([k, v]) => v === k && /\p{Ll}{3}/u.test(k) && !conf.same.includes(k) && !conf.keep.includes(k)).map(([k]) => k);
     console.log(`${lang}: ${Object.keys(have).length} texts, ${lost.length} missing`);
     show(`${lang}, missing`, lost); show(`${lang}, unused`, dead); show(`${lang}, placeholders differ`, wrong); show(`${lang}, spaces at the ends`, edge); show(`${lang}, used outside its part`, early); show(`${lang}, style`, style);
