@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { t } from '../i18n';
 
 // Small line drawings that say what a choice does: where the data goes, who
 // reaches whom. In the accent (text-blue-*) and, for what protects, green; so
@@ -261,7 +262,7 @@ export const DriveRow = ({ drives, parity = 0, copies, how, max = how === 'chain
 };
 
 // What the two colours are, once for all the pictures on a page.
-export const DriveLegend = ({ data = 'Your data', safe = 'Protection', className = '' }) => (
+export const DriveLegend = ({ data = t('Your data'), safe = t('Protection'), className = '' }) => (
   <p className={`flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300 ${className}`}>
     {[[data, 'bg-blue-500'], [safe, SAFE_BG]].map(([word, c]) => <span key={word} className="inline-flex items-center gap-1.5"><i className={`w-2.5 h-2.5 rounded-[3px] ${c}`} />{word}</span>)}
   </p>

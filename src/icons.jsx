@@ -1,4 +1,5 @@
 import { h, Fragment } from 'preact';
+import { t as own, tk } from './i18n';
 
 // The icons. Drawn on one 24x24 grid with a shared 2px round stroke so they
 // sit together at 16px, rather than pulled from an icon font or emoji: an
@@ -226,9 +227,9 @@ export const PLAIN_ICONS = [
   'chevronRight', 'more', 'helpCircle',
 ];
 export const PLAIN_NAMES = [
-  'Refresh', 'Reload', 'Delete', 'Remove', 'Upload', 'Download', 'Add', 'Create', 'New', 'Edit', 'Rename', 'Copy',
-  'Close', 'Search', 'Start', 'Stop', 'Pause', 'Resume', 'Clear', 'Full screen', 'Expand', 'Collapse', 'More', 'Help',
-  'Select all', 'Done', 'OK', 'Open in a new tab', 'Previous', 'Next',
+  tk('Refresh'), tk('Reload'), tk('Delete'), tk('Remove'), tk('Upload'), tk('Download'), tk('Add'), tk('Create'), tk('New'), tk('Edit'), tk('Rename'), tk('Copy'),
+  tk('Close'), tk('Search'), tk('Start'), tk('Stop'), tk('Pause'), tk('Resume'), tk('Clear'), tk('Full screen'), tk('Expand'), tk('Collapse'), tk('More'), tk('Help'),
+  tk('Select all'), tk('Done'), tk('OK'), tk('Open in a new tab'), tk('Previous'), tk('Next'),
 ];
 const ANY_NAME = ['plus', 'trash'];
 let plainFor = null;
@@ -240,8 +241,9 @@ const plainName = (name, tr) => {
   return plainFor.set.has(String(name || '').trim().toLowerCase());
 };
 // icon: the glyph drawn, or its name; names: the button's words, one or
-// several; tr: (English) => the app's language, for PLAIN_NAMES.
-export const isPlainAction = (icon, names, tr) => {
+// several; tr: (English) => the app's language, for PLAIN_NAMES, where it has an
+// i18n of its own.
+export const isPlainAction = (icon, names, tr = own) => {
   const is = (k) => icon === k || icon === ICONS[k];
   return !!icon && PLAIN_ICONS.some((k) => (typeof icon === 'string' || ICONS[k]) && is(k))
     && (ANY_NAME.some(is) || [].concat(names).some((n) => plainName(n, tr)));

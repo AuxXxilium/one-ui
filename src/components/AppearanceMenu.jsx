@@ -3,6 +3,8 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { ACCENT_PRESETS, MENU_STYLES, swatchOf } from '../theme';
 import { wallpapers } from '../wallpapers';
 import { Icon } from '../icons';
+import { inputClass } from '../styles';
+import { LANGS, chooseLang, getLangChoice, hasLangs, t as own } from '../i18n';
 
 const ModeButton = ({ active, onClick, icon, label, disabled }) => (
   <button
@@ -26,7 +28,7 @@ const Heading = ({ children }) => (
 
 // One wallpaper: a small picture of it with its name beneath, so the choice
 // is made by looking. The ring marks the one in use.
-const WallpaperTile = ({ label, active, onClick, className = '', style, t = (x) => x }) => (
+const WallpaperTile = ({ label, active, onClick, className = '', style, t = own }) => (
   <button
     type="button"
     onClick={onClick}
@@ -70,9 +72,11 @@ const ChoiceButton = ({ active, onClick, label }) => (
 // (useWallpaper). The appearance menu shows them, and so does AppShell's
 // account menu. `onDone` closes whatever holds them when a choice hands over
 // to something else - choosing a picture opens the file dialog. `t`
-// translates its words (the app's own i18n); without one they are English.
+// translates its words where the app has an i18n of its own; without one it is
+// One UI's (../i18n), and an app that started that (startLang) gets the choice
+// of the language here too.
 export const AppearancePanel = ({
-  dark, setDark, accent, setAccent, glass, setGlass, menu, setMenu, presets = ACCENT_PRESETS, layout, wallpaper, onDone, t = (x) => x,
+  dark, setDark, accent, setAccent, glass, setGlass, menu, setMenu, presets = ACCENT_PRESETS, layout, wallpaper, onDone, t = own,
 }) => (
   <Fragment>
     <div className="px-0.5 pt-0.5 text-xs font-semibold text-gray-500 dark:text-gray-400">{t('Mode')}</div>
@@ -179,6 +183,15 @@ export const AppearancePanel = ({
         )}
       </Fragment>
     )}
+    {hasLangs() && (
+      <label className="grid gap-1.5">
+        <Heading>{t('Language')}</Heading>
+        <select className={inputClass} value={getLangChoice()} onChange={(e) => chooseLang(e.currentTarget.value)}>
+          <option value="">{t('Automatic')}</option>
+          {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
+        </select>
+      </label>
+    )}
   </Fragment>
 );
 
@@ -189,7 +202,7 @@ export const AppearancePanel = ({
 // app that does not offer glass does not get the row.
 const AppearanceMenu = (theme) => {
   const { dark } = theme;
-  const tr = theme.t || ((x) => x);
+  const tr = theme.t || own;
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
 

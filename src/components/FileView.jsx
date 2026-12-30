@@ -4,6 +4,7 @@ import Button from './Button';
 import { MenuButton, useContextMenu } from './ContextMenu';
 import { formatBytes } from './StatsWidget';
 import { Icon } from '../icons';
+import { ownLocale, t, tn, tk, words as inLang } from '../i18n';
 
 // One folder of a file browser, drawn: the bar with its actions, the address
 // (PathBar), what is marked, and the entries as a list or as tiles. It knows
@@ -34,13 +35,13 @@ import { Icon } from '../icons';
 // row it is for all the marked ones.
 
 export const FILE_WORDS = {
-  now: 'Just now', min: (n) => `${n} min ago`, hours: (n) => `${n} h ago`, yesterday: 'Yesterday', days: (n) => `${n} days ago`,
-  unused: 'Not in use', runs: (n) => `${n} (running)`, items: (n) => `${n} items`, select: (n) => `Select ${n}`,
-  list: 'List', tiles: 'Tiles', view: 'View', marked: 'Marked', count: (n) => `${n} marked`, unmark: 'Unmark all',
-  name: 'Name', type: 'Type', size: 'Size', modified: 'Modified', used: 'Used by', wasIn: 'Was in', by: 'Deleted by', deleted: 'Deleted',
-  loading: 'Loading', empty: 'This folder is empty.',
-  up: 'Up one folder', location: 'Location', search: 'Search in this folder',
-  places: 'Places', open: (n) => `Show the folders in ${n}`, close: (n) => `Close ${n}`, none: 'No folders here',
+  now: tk('Just now'), min: (n) => t('{n} min ago', { n }), hours: (n) => t('{n} h ago', { n }), yesterday: tk('Yesterday'), days: (n) => tn(n, '{n} day ago', '{n} days ago'),
+  unused: tk('Not in use'), runs: (name) => t('{name} (running)', { name }), items: (n) => tn(n, '{n} item', '{n} items'), select: (name) => t('Select {name}', { name }),
+  list: tk('List'), tiles: tk('Tiles'), view: tk('View'), marked: tk('Marked'), count: (n) => tn(n, '{n} marked', '{n} marked'), unmark: tk('Unmark all'),
+  name: tk('Name'), type: tk('Type'), size: tk('Size'), modified: tk('Modified'), used: tk('Used by'), wasIn: tk('Was in'), by: tk('Deleted by'), deleted: tk('Deleted'),
+  loading: tk('Loading'), empty: tk('This folder is empty.'),
+  up: tk('Up one folder'), location: tk('Location'), search: tk('Search in this folder'),
+  places: tk('Places'), open: (name) => t('Show the folders in {name}', { name }), close: (name) => t('Close {name}', { name }), none: tk('No folders here'),
 };
 
 // The tile a file's glyph sits on, tinted by what it is, so a folder, a
@@ -69,7 +70,7 @@ const readLook = (key) => { try { return localStorage.getItem(key) === 'grid' ? 
 
 // When a file last changed, as a file manager says it: lately in words, else
 // the date. `when` is seconds since the epoch, 0 for unknown.
-export const modifiedLabel = (when, w = FILE_WORDS, locale) => {
+export const modifiedLabel = (when, w = inLang(FILE_WORDS), locale) => {
   if (!when) return '\u2014';
   const s = Date.now() / 1000 - when;
   if (s < 60) return w.now;
@@ -78,13 +79,13 @@ export const modifiedLabel = (when, w = FILE_WORDS, locale) => {
   if (s < 2 * 86400) return w.yesterday;
   if (s < 7 * 86400) return w.days(Math.floor(s / 86400));
   const d = new Date(when * 1000);
-  return d.toLocaleDateString(locale, {
+  return d.toLocaleDateString(locale || ownLocale(), {
     day: 'numeric', month: 'short',
     ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
   });
 };
 
-const fullDate = (when, locale) => (when ? new Date(when * 1000).toLocaleString(locale) : undefined);
+const fullDate = (when, locale) => (when ? new Date(when * 1000).toLocaleString(locale || ownLocale()) : undefined);
 
 // Files from the computer over the page, not a row being dragged.
 const hasFiles = (e) => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') !== -1);
@@ -149,7 +150,7 @@ const FileView = ({
   selected = NONE, onSelect, onOpen, menuOf, bgMenu, onDrop, defaultSort = 'name',
   kinds, lookKey = 'oui_files_look', words, locale, className = '',
 }) => {
-  const w = { ...FILE_WORDS, ...words };
+  const w = { ...inLang(FILE_WORDS), ...words };
   const [look, setLook] = useState(() => readLook(lookKey));
   const [sort, setSort] = useState({ key: defaultSort, dir: defaultSort === 'mtime' ? -1 : 1 });
   const [focus, setFocus] = useState(null);
@@ -408,7 +409,7 @@ const FileView = ({
 //   filter, onFilter   the search box, when the view has one; onSearch(text):
 //                      Enter in it
 export const PathBar = ({ path, parent, onNavigate, locations = [], filter, onFilter, onSearch, placeholder, crumbs, words, className = '' }) => {
-  const w = { ...FILE_WORDS, ...words };
+  const w = { ...inLang(FILE_WORDS), ...words };
   const root = crumbs[0];
   const places = locations.filter((l) => l && l.path);
   return (

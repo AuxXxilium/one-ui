@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { useState, useEffect } from 'preact/hooks';
 import Button from './Button';
 import { Icon } from '../icons';
+import { t, tk, words as inLang } from '../i18n';
 
 // The whole page while the machine behind the app restarts or shuts down.
 // The confirmation is the caller's (a Modal); this is what comes after it.
@@ -26,20 +27,20 @@ import { Icon } from '../icons';
 //              shutdownHint, offHint, reload }, each a string or
 //              (name) => string
 const TEXT = {
-  restarting: (n) => `${n} is restarting…`,
-  back: (n) => `${n} is back`,
-  late: (n) => `${n} has not answered yet`,
-  notRestarted: (n) => `${n} has not restarted`,
-  shuttingDown: (n) => `${n} is shutting down…`,
-  off: (n) => `${n} is off`,
-  waiting: 'This page waits and reloads by itself.',
-  waitingBack: 'Waiting for it to come back…',
-  reloading: 'Loading the page again…',
-  slow: 'It may only be slow. Reload once it is up.',
-  stillAnswering: 'It is still answering. Reload to see what happened.',
-  shutdownHint: 'This page stops responding.',
-  offHint: 'To use it again, switch it on.',
-  reload: 'Reload',
+  restarting: (name) => t('{name} is restarting…', { name }),
+  back: (name) => t('{name} is back', { name }),
+  late: (name) => t('{name} has not answered yet', { name }),
+  notRestarted: (name) => t('{name} has not restarted', { name }),
+  shuttingDown: (name) => t('{name} is shutting down…', { name }),
+  off: (name) => t('{name} is off', { name }),
+  waiting: tk('This page waits and reloads by itself.'),
+  waitingBack: tk('Waiting for it to come back…'),
+  reloading: tk('Loading the page again…'),
+  slow: tk('It may only be slow. Reload once it is up.'),
+  stillAnswering: tk('It is still answering. Reload to see what happened.'),
+  shutdownHint: tk('This page stops responding.'),
+  offHint: tk('To use it again, switch it on.'),
+  reload: tk('Reload'),
 };
 
 const pageAnswers = async () => {
@@ -56,9 +57,9 @@ const pageAnswers = async () => {
 };
 
 const RestartScreen = ({
-  kind = 'restart', name = 'The server', check = pageAnswers, onBack = () => window.location.reload(), text,
+  kind = 'restart', name = t('The server'), check = pageAnswers, onBack = () => window.location.reload(), text,
 }) => {
-  const w = { ...TEXT, ...text };
+  const w = { ...inLang(TEXT), ...text };
   const say = (k) => (typeof w[k] === 'function' ? w[k](name) : w[k]);
   const [down, setDown] = useState(false);
   const [back, setBack] = useState(false);

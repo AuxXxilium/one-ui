@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { useContext } from 'preact/hooks';
 import { Icon } from '../icons';
 import { InWindow } from './desktop/context';
+import { t } from '../i18n';
 
 // The top of a page: its icon on an accent tile, the way an app names itself
 // by its icon, the title and a line about it - and the page's own buttons on
@@ -32,7 +33,7 @@ import { InWindow } from './desktop/context';
 // the header gets a frosted ground (oui-page-header, one-ui.css).
 const PageHeader = ({
   tab, icon = tab?.icon, title = tab?.label, subtitle = tab?.subtitle, warning = tab?.warning,
-  onHelp, helpLabel = 'Help', tabs, children,
+  onHelp, helpLabel = t('Help'), tabs, children,
 }) => {
   const inWindow = useContext(InWindow);
   const head = (

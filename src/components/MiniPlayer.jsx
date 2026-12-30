@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { subscribeMedia, closePlayer, stepPlayer } from '../media';
 import { Icon } from '../icons';
+import { t, tk, words as inLang } from '../i18n';
 
 // Music (media.js) in a small player docked at the bottom left, on the
 // clearer glass of a menu. It belongs to the app, not to the page that
@@ -14,14 +15,14 @@ import { Icon } from '../icons';
 // (md:left-72, say). `text` replaces its words: { player, of, previous, play,
 // pause, next, close, position }, where `of` is a function (i, n) => '2 of 9'.
 const WORDS = {
-  player: 'Music player',
-  of: (i, n) => `${i} of ${n}`,
-  previous: 'Previous',
-  play: 'Play',
-  pause: 'Pause',
-  next: 'Next',
-  close: 'Close',
-  position: 'Position',
+  player: tk('Music player'),
+  of: (n, total) => t('{n} of {total}', { n, total }),
+  previous: tk('Previous'),
+  play: tk('Play'),
+  pause: tk('Pause'),
+  next: tk('Next'),
+  close: tk('Close'),
+  position: tk('Position'),
 };
 
 const clock = (s) => {
@@ -33,7 +34,7 @@ const clock = (s) => {
 const SMALL = 'w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent transition-colors';
 
 const MiniPlayer = ({ text, className = '' }) => {
-  const w = { ...WORDS, ...text };
+  const w = { ...inLang(WORDS), ...text };
   const [player, setPlayer] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [pos, setPos] = useState(0);

@@ -5,6 +5,7 @@ import Taskbar, { drawIcon, tileClass, tileStyle } from './Taskbar';
 import ContextMenu from '../ContextMenu';
 import { wallpapers, wallpaperOf } from '../../wallpapers';
 import { readDesktop, writeDesktop, APP_MIME } from './state';
+import { t as own, tk, words as inLang } from '../../i18n';
 
 // A desktop: the app's pages - what the sidebar opens one at a time - each in
 // a window of its own, several side by side, over a wallpaper, with a taskbar
@@ -72,17 +73,17 @@ import { readDesktop, writeDesktop, APP_MIME } from './state';
 // Alt+Shift+M minimises it, Alt+Shift+D shows the desktop.
 
 const TEXT = {
-  apps: 'Apps', search: 'Search apps', results: 'Results', noMatch: 'Nothing called that.',
-  showDesktop: 'Show desktop', middleClick: 'middle-click to close', today: 'Today',
-  previousMonth: 'Previous month', nextMonth: 'Next month', clockSettings: 'Date and time settings',
-  help: 'Help', minimize: 'Minimise', maximize: 'Maximise', restore: 'Restore', close: 'Close',
-  open: 'Open', openMax: 'Open maximised', bringFront: 'Bring to front', restoreSize: 'Restore size',
-  leftHalf: 'Left half', rightHalf: 'Right half', addDesktop: 'Add to desktop', removeDesktop: 'Remove from desktop',
-  pin: 'Pin to taskbar', unpin: 'Unpin from taskbar', rename: 'Rename', ownName: "Use the app's name",
-  reload: 'Reload page', pinnedNames: 'Show names of pinned apps', cascade: 'Cascade windows', tile: 'Tile windows',
-  view: 'View', large: 'Large icons', medium: 'Medium icons', small: 'Small icons', hideIcons: 'Hide desktop icons',
-  showIcons: 'Show desktop icons', arrange: 'Sort and arrange', autoArrange: 'Auto arrange icons', sortName: 'Sort icons by name',
-  wallpaper: 'Wallpaper', chooseWallpaper: 'Wallpaper…', yourPicture: 'Your picture', ownPicture: 'Your own picture…', closeAll: 'Close all windows', newName: 'New name', actions: 'Actions',
+  apps: tk('Apps'), search: tk('Search apps'), results: tk('Results'), noMatch: tk('Nothing called that.'),
+  showDesktop: tk('Show desktop'), middleClick: tk('middle-click to close'), today: tk('Today'),
+  previousMonth: tk('Previous month'), nextMonth: tk('Next month'), clockSettings: tk('Date and time settings'),
+  help: tk('Help'), minimize: tk('Minimise'), maximize: tk('Maximise'), restore: tk('Restore'), close: tk('Close'),
+  open: tk('Open'), openMax: tk('Open maximised'), bringFront: tk('Bring to front'), restoreSize: tk('Restore size'),
+  leftHalf: tk('Left half'), rightHalf: tk('Right half'), addDesktop: tk('Add to desktop'), removeDesktop: tk('Remove from desktop'),
+  pin: tk('Pin to taskbar'), unpin: tk('Unpin from taskbar'), rename: tk('Rename'), ownName: tk("Use the app's name"),
+  reload: tk('Reload page'), pinnedNames: tk('Show names of pinned apps'), cascade: tk('Cascade windows'), tile: tk('Tile windows'),
+  view: tk('View'), large: tk('Large icons'), medium: tk('Medium icons'), small: tk('Small icons'), hideIcons: tk('Hide desktop icons'),
+  showIcons: tk('Show desktop icons'), arrange: tk('Sort and arrange'), autoArrange: tk('Auto arrange icons'), sortName: tk('Sort icons by name'),
+  wallpaper: tk('Wallpaper'), chooseWallpaper: tk('Wallpaper…'), yourPicture: tk('Your picture'), ownPicture: tk('Your own picture…'), closeAll: tk('Close all windows'), newName: tk('New name'), actions: tk('Actions'),
 };
 
 // The app a drag carries, under APP_MIME, so nothing else dropped on the
@@ -174,7 +175,7 @@ const Desktop = ({
   store, defaultIcons, initialApp, onFocusChange, onHelp, titleExtra, clock = true, onClockSettings, openRef, footer, text: words,
   glyph = drawIcon, appItems, desktopItems, onWallpaper, notices, onFront, onWindowFocus, brand, showDesktopButton = true,
 }) => {
-  const text = { ...TEXT, ...words };
+  const text = { ...inLang(TEXT), ...words };
   // Those that name an app are functions of its name; without them, put
   // together from the words above.
   if (!text.helpFor) text.helpFor = (name) => `${text.help}: ${name}`;
@@ -557,7 +558,7 @@ const Desktop = ({
     ] },
     onWallpaper && { label: text.chooseWallpaper, icon: 'image', onClick: onWallpaper },
     !onWallpaper && control && { label: text.wallpaper, icon: 'image', items: [
-      ...wallpapers().map((w) => ({ label: w.label, checked: control.id === w.id, onClick: () => control.set(w.id) })),
+      ...wallpapers().map((w) => ({ label: own(w.label), checked: control.id === w.id, onClick: () => control.set(w.id) })),
       control.custom && { label: control.customLabel || text.yourPicture, checked: control.id === 'custom', onClick: () => control.set('custom') },
       'separator',
       { label: text.ownPicture, icon: 'upload', onClick: control.choose },

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useDismiss } from './AccountMenu';
 import Timeline from './Timeline';
 import { Icon } from '../icons';
+import { t, tn } from '../i18n';
 
 // The bell in an app's header, and what happened lately behind it. One place
 // on every page, instead of a list at the end of the overview.
@@ -33,8 +34,8 @@ export const newNotices = (items, seen) => (items || []).filter((x) => x
   && (x.at == null ? !seen.ids.includes(x.id) : x.at > seen.at));
 
 const NoticeBell = ({
-  items, store = 'oui-notices', onOpen, onAll, error, empty = 'Nothing happened yet.',
-  title = 'Notifications', allLabel = 'Show all', newLabel = (n) => `${n} new`, className = '',
+  items, store = 'oui-notices', onOpen, onAll, error, empty = t('Nothing happened yet.'),
+  title = t('Notifications'), allLabel = t('Show all'), newLabel = (n) => tn(n, '{n} new', '{n} new'), className = '',
 }) => {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(() => read(store));

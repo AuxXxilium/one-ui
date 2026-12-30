@@ -13,6 +13,8 @@
 // is what to put on the element that shows it, and `dark` says that text
 // laid straight on it (a desktop icon's name) should be white.
 
+import { t as inLang, tk } from './i18n';
+
 const W = 1600;
 const H = 1000;
 
@@ -216,26 +218,26 @@ const DRAWN = () => {
 // the mode. The rest are pictures in their own right, the same in light and
 // dark. The accent one follows the colour picker.
 const PRESETS = [
-  { id: 'wash', label: 'Soft wash', className: 'app-wash' },
+  { id: 'wash', label: tk('Soft wash'), className: 'app-wash' },
   {
-    id: 'accent', label: 'Accent', dark: true,
+    id: 'accent', label: tk('Accent'), dark: true,
     style: { backgroundImage: 'radial-gradient(70rem 50rem at 10% 0%, rgb(var(--accent-400)), transparent 60%), radial-gradient(60rem 50rem at 100% 100%, rgb(var(--accent-700)), transparent 60%), linear-gradient(135deg, rgb(var(--accent-600)), rgb(var(--accent-900)))' },
   },
-  { id: 'aurora', label: 'Northern lights', dark: true, drawn: 'aurora' },
-  { id: 'mountains', label: 'Mountains', dark: true, drawn: 'mountains' },
-  { id: 'waves', label: 'Waves', dark: true, drawn: 'waves' },
-  { id: 'dunes', label: 'Dunes', drawn: 'dunes' },
-  { id: 'embers', label: 'Embers', dark: true, drawn: 'embers' },
+  { id: 'aurora', label: tk('Northern lights'), dark: true, drawn: 'aurora' },
+  { id: 'mountains', label: tk('Mountains'), dark: true, drawn: 'mountains' },
+  { id: 'waves', label: tk('Waves'), dark: true, drawn: 'waves' },
+  { id: 'dunes', label: tk('Dunes'), drawn: 'dunes' },
+  { id: 'embers', label: tk('Embers'), dark: true, drawn: 'embers' },
   {
-    id: 'dusk', label: 'Dusk', dark: true,
+    id: 'dusk', label: tk('Dusk'), dark: true,
     style: { backgroundImage: 'radial-gradient(60rem 40rem at 80% 0%, #fb923c99, transparent 60%), radial-gradient(60rem 45rem at 0% 100%, #db277788, transparent 60%), linear-gradient(160deg, #312e81, #4c1d95 55%, #831843)' },
   },
   {
-    id: 'mist', label: 'Mist',
+    id: 'mist', label: tk('Mist'),
     style: { backgroundImage: 'radial-gradient(60rem 40rem at 0% 0%, #bae6fd, transparent 60%), radial-gradient(55rem 40rem at 100% 100%, #e9d5ff, transparent 60%), linear-gradient(160deg, #f8fafc, #e2e8f0)' },
   },
   {
-    id: 'graphite', label: 'Graphite', dark: true,
+    id: 'graphite', label: tk('Graphite'), dark: true,
     style: { backgroundImage: 'radial-gradient(60rem 40rem at 20% 0%, #3f3f46, transparent 60%), linear-gradient(160deg, #18181b, #09090b)' },
   },
 ];
@@ -250,7 +252,7 @@ export const DEFAULT_WALLPAPER = 'wash';
 // The wallpaper to draw: a preset by id, or the viewer's own picture under
 // 'custom' ({ url, dark }, see pictureToWallpaper). Anything unknown is the
 // wash.
-export const wallpaperOf = (id, custom, label = 'Your picture') => {
+export const wallpaperOf = (id, custom, label = inLang('Your picture')) => {
   if (id === 'custom' && custom) {
     return {
       id: 'custom',
@@ -267,7 +269,7 @@ export const wallpaperOf = (id, custom, label = 'Your picture') => {
 // a desktop's icons sit (the top-left quarter) to say whether their names go
 // white on it. Resolves { url, dark }; rejects with a readable message.
 export const pictureToWallpaper = (file) => new Promise((done, fail) => {
-  if (!file || !/^image\//.test(file.type)) { fail(new Error('That is not a picture.')); return; }
+  if (!file || !/^image\//.test(file.type)) { fail(new Error(inLang('That is not a picture.'))); return; }
   const src = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
@@ -294,7 +296,7 @@ export const pictureToWallpaper = (file) => new Promise((done, fail) => {
       URL.revokeObjectURL(src);
     }
   };
-  img.onerror = () => { URL.revokeObjectURL(src); fail(new Error('The picture could not be read.')); };
+  img.onerror = () => { URL.revokeObjectURL(src); fail(new Error(inLang('The picture could not be read.'))); };
   img.src = src;
 });
 

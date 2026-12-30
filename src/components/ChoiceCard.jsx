@@ -1,6 +1,7 @@
 import { h, createContext } from 'preact';
 import { useContext, useRef } from 'preact/hooks';
 import Chips from './Chips';
+import { t } from '../i18n';
 
 // A choice as a card: a picture, a name, one short sentence, and the same few
 // facts on every card, so they can be compared line by line. For a choice of
@@ -57,7 +58,7 @@ const TONES = {
 
 // What speaks for a choice and against it. A word, not a sign, leads each
 // list, so it is not read as one of the speed marks (Levels).
-export const ProsCons = ({ pros = [], cons = [], goodLabel = 'Good', badLabel = 'Costs', className = '' }) => (
+export const ProsCons = ({ pros = [], cons = [], goodLabel = t('Good'), badLabel = t('Costs'), className = '' }) => (
   <dl className={`text-xs text-gray-600 dark:text-gray-300 space-y-1 ${className}`}>
     {[[goodLabel, pros, TONES.good], [badLabel, cons, TONES.warn]].map(([word, list, tone]) => list.filter(Boolean).length > 0 && (
       <div key={word} className="flex gap-2">

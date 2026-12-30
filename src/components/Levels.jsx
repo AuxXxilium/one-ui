@@ -1,4 +1,5 @@
 import { h, Fragment } from 'preact';
+import { t, tk } from '../i18n';
 
 // How fast something is, as a mark instead of a sentence: ++ + o - --, each
 // in a small pill of one width, so the marks of cards under one another line
@@ -17,8 +18,8 @@ const TONE = {
   '-1': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
   '-2': 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
 };
-export const LEVEL_WORDS = ['very fast', 'fast', 'normal', 'slower', 'slow'];
-const wordOf = (level, words) => (words || LEVEL_WORDS)[2 - level];
+export const LEVEL_WORDS = [tk('very fast'), tk('fast'), tk('normal'), tk('slower'), tk('slow')];
+const wordOf = (level, words) => (words ? words[2 - level] : t(LEVEL_WORDS[2 - level]));
 
 export const LevelMark = ({ level, words, label, title, className = '' }) => {
   const word = wordOf(level, words);

@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { useState } from 'preact/hooks';
 import Button from './Button';
 import { Toggle } from './ToggleSwitch';
+import { t } from '../i18n';
 
 // Auto-refresh for a page whose figures move - a monitor, a queue, a log - as
 // arc-control's pages have it, from Firevisor: a switch named Auto-refresh and
@@ -38,7 +39,7 @@ export const useAutoRefresh = (page, initial = true, prefix = 'oneui_autorefresh
 //   every                the polling interval in seconds, for the tooltip
 //   label, refreshLabel, everyLabel  the words, for an app in another language
 //                        (everyLabel(seconds) the tooltip)
-const AutoRefresh = ({ on, onChange, onRefresh, busy = false, every, label = 'Auto-refresh', refreshLabel = 'Refresh', everyLabel = (s) => `Updating every ${s}s` }) => (
+const AutoRefresh = ({ on, onChange, onRefresh, busy = false, every, label = t('Auto-refresh'), refreshLabel = t('Refresh'), everyLabel = (n) => t('Updating every {n}s', { n }) }) => (
   <div className="flex items-center gap-2">
     <label
       className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none"

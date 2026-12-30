@@ -1,6 +1,7 @@
 import { h } from 'preact';
 import { useState, useRef, useEffect, useCallback } from 'preact/hooks';
 import Button from './Button';
+import { t } from '../i18n';
 
 // Copy text to the clipboard. navigator.clipboard needs a secure context,
 // and these apps are often reached over plain http on a LAN address, so the
@@ -39,7 +40,7 @@ export const copyText = async (text) => {
 // same. The button shows a tick for a moment afterwards. Only the value is copied, not the
 // label, so it can be pasted straight into an address bar or a config field.
 const CopyField = ({
-  label, value, className = '', copyLabel = 'Copy', copiedLabel = 'Copied', failedLabel = 'Press Ctrl+C',
+  label, value, className = '', copyLabel = t('Copy'), copiedLabel = t('Copied'), failedLabel = t('Press Ctrl+C'),
 }) => {
   const [state, setState] = useState(''); // '' | 'copied' | 'failed'
   const timer = useRef(null);

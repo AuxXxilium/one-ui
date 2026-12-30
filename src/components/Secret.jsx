@@ -1,6 +1,7 @@
 import { h } from 'preact';
 import { useState } from 'preact/hooks';
 import { Icon } from '../icons';
+import { t } from '../i18n';
 
 // A serial number, a MAC address, a key: what identifies a device or opens
 // something is never open on the screen by itself. Dots, and a switch that
@@ -17,7 +18,7 @@ const Eye = ({ shown, onClick, what, showLabel, hideLabel }) => (
   </button>
 );
 
-export const Secret = ({ value, what, showLabel = 'Show', hideLabel = 'Hide', className = '' }) => {
+export const Secret = ({ value, what, showLabel = t('Show'), hideLabel = t('Hide'), className = '' }) => {
   const [shown, setShown] = useState(false);
   if (value === null || value === undefined || value === '') return null;
   return (
@@ -30,7 +31,7 @@ export const Secret = ({ value, what, showLabel = 'Show', hideLabel = 'Hide', cl
 
 // The same for a longer text with such values in it: find is a RegExp (g)
 // whose first group, or whole match, is one of them.
-export const SecretText = ({ text, find, what, showLabel = 'Show', hideLabel = 'Hide', className = '' }) => {
+export const SecretText = ({ text, find, what, showLabel = t('Show'), hideLabel = t('Hide'), className = '' }) => {
   const [shown, setShown] = useState(false);
   const covered = String(text || '').replace(find, (m, g) => (typeof g === 'string' ? m.replace(g, DOTS) : DOTS));
   return (
@@ -42,7 +43,7 @@ export const SecretText = ({ text, find, what, showLabel = 'Show', hideLabel = '
 };
 
 // A field for one: covered once it has been filled in and left.
-export const SecretInput = ({ value, what, showLabel = 'Show', hideLabel = 'Hide', onFocus, onBlur, className = '', ...rest }) => {
+export const SecretInput = ({ value, what, showLabel = t('Show'), hideLabel = t('Hide'), onFocus, onBlur, className = '', ...rest }) => {
   const [shown, setShown] = useState(false);
   const [here, setHere] = useState(false);
   return (

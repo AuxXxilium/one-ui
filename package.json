@@ -1,6 +1,6 @@
 {
   "name": "one-ui",
-  "version": "1.6.52",
+  "version": "1.6.53",
   "description": "A UI to rule them all: a Tailwind preset, Preact components and a plain-CSS version.",
   "type": "module",
   "main": "src/index.js",
@@ -21,19 +21,24 @@
     "./useVisiblePoll": "./src/useVisiblePoll.js",
     "./useNewBuild": "./src/useNewBuild.js",
     "./lazyPage": "./src/lazyPage.js",
+    "./i18n": "./src/i18n/index.js",
+    "./i18n/core": "./src/i18n/core.js",
+    "./i18n/own": "./src/i18n/own.js",
+    "./i18n/dsm": "./src/i18n/dsm.js",
     "./one-ui.css": "./src/one-ui.css",
     "./css/*": "./src/css/*",
     "./columns": "./src/columns.jsx",
     "./columns.css": "./src/columns.css",
     "./components/*": "./src/components/*.jsx",
     "./bin/check-icons.mjs": "./bin/check-icons.mjs",
+    "./bin/i18n.mjs": "./bin/i18n.mjs",
     "./plain/one-ui-plain.css": "./plain/one-ui-plain.css",
     "./plain/one-ui-plain.js": "./plain/one-ui-plain.js"
   },
   "scripts": {
     "build": "node demo/build.mjs",
     "render": "node demo/build.mjs && node demo/render.mjs",
-    "test": "node bin/check-icons.mjs src demo && node test/columns.test.mjs && node test/components.test.mjs && node test/builder.test.mjs && node test/parts.test.mjs && node test/hold.test.mjs"
+    "test": "node bin/check-icons.mjs src demo && node test/columns.test.mjs && node test/components.test.mjs && node test/builder.test.mjs && node test/parts.test.mjs && node test/hold.test.mjs && node test/i18n.test.mjs"
   },
   "author": "AuxXxilium",
   "contributors": [
@@ -50,10 +55,23 @@
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
+    "@babel/parser": "^7.24.4",
     "@tailwindcss/cli": "^4.1.0",
     "esbuild": "^0.24.0",
     "preact": "^10.24.0",
     "puppeteer-core": "^23.11.1",
     "tailwindcss": "^4.1.0"
+  },
+  "i18n": {
+    "src": "src",
+    "catalogs": "src/i18n/own",
+    "skip": [
+      "appNames.js"
+    ],
+    "keep": [
+      "One UI",
+      "VirtIO Network",
+      "ASRock Rack"
+    ]
   }
 }

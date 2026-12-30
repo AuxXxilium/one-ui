@@ -5,6 +5,7 @@ import Card from './Card';
 import { MenuButton, useContextMenu } from './ContextMenu';
 import { FILE_WORDS } from './FileView';
 import { Icon } from '../icons';
+import { t, words as inLang } from '../i18n';
 
 // The places of a file browser, down its left side: what each is called, what
 // is there to say about it, and its folders below it, opened level by level.
@@ -21,8 +22,8 @@ import { Icon } from '../icons';
 
 const under = (path, row) => path === row || String(path || '').startsWith(`${row}/`);
 
-const PlaceList = ({ sections, path, folders, onGo, onError, tick, words, add = 'Add', className = '' }) => {
-  const w = { ...FILE_WORDS, ...words };
+const PlaceList = ({ sections, path, folders, onGo, onError, tick, words, add = t('Add'), className = '' }) => {
+  const w = { ...inLang(FILE_WORDS), ...words };
   const [open, setOpen] = useState({});
   const [kids, setKids] = useState({});
   const { onContextMenu, onLongPress, contextMenu } = useContextMenu();

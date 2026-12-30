@@ -1,6 +1,7 @@
 import { h, Fragment } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from '../icons';
+import { t as inLang } from '../i18n';
 
 // A right-click menu, from Arc VMM, and the "..." button that opens the same
 // list, from Firevisor.
@@ -245,7 +246,7 @@ const useFocusBack = (open, ref) => {
 };
 
 //   label   what a screen reader calls the menu when it has no title
-const ContextMenu = ({ menu, onClose, label = 'Actions' }) => {
+const ContextMenu = ({ menu, onClose, label = inLang('Actions') }) => {
   const ref = useRef(null);
   useFocusBack(!!menu, ref);
 
@@ -389,7 +390,7 @@ export const useContextMenu = ({ label } = {}) => {
 // scrolls, as the right-click menu does. Its button carries aria-expanded,
 // which under glass lifts the card it sits in above the cards after it while
 // it is open.
-export const MenuButton = ({ items, label = 'More actions', icon = 'more', text, align = 'right', className = '' }) => {
+export const MenuButton = ({ items, label = inLang('More actions'), icon = 'more', text, align = 'right', className = '' }) => {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const menuRef = useRef(null);

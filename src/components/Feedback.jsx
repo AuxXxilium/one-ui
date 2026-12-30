@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { Icon } from '../icons';
+import { t } from '../i18n';
 
 // The ways a page tells someone how things stand: waiting, nothing there, a
 // message, and how far along something is. One markup each, so the same wait
@@ -60,8 +61,8 @@ export const Notice = ({ tone = 'info', icon, title, children, className = '', o
       <button
         type="button"
         onClick={onClose}
-        aria-label="Close"
-        title="Close"
+        aria-label={t('Close')}
+        title={t('Close')}
         className="shrink-0 -my-0.5 -mr-1 p-0.5 rounded-md opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10"
       >
         <Icon icon="close" size={16} />

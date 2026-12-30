@@ -3,6 +3,7 @@ import { useRef, useState, useLayoutEffect } from 'preact/hooks';
 import Card from './Card';
 import Segmented from './Segmented';
 import { Icon } from '../icons';
+import { t as inLang } from '../i18n';
 
 // A box with small tabs pulled out from behind its left or right edge, like
 // the index tabs on the side of a binder. A click on one switches what the
@@ -74,7 +75,7 @@ const shapeUrl = (s, right, paint) => {
 
 const SideTabs = ({
   tabs = [], value, onChange, side = 'right', size = 'sm', title, subtitle, icon, actions, header = true,
-  glass = false, bodyClass, className = '', label = 'Views', children,
+  glass = false, bodyClass, className = '', label = inLang('Views'), children,
 }) => {
   const rail = useRef(null);
   const box = useRef(null);

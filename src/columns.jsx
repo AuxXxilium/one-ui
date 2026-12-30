@@ -2,6 +2,7 @@ import { h, Fragment, createContext } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon, ICONS } from './icons';
 import { toneClass } from './theme';
+import { t, formatPercent } from './i18n';
 
 // The columns layout, as Ignis has it since 2026-12-20 (like macOS System
 // Settings and iPhone Settings):
@@ -341,7 +342,7 @@ export const Dot = ({ state = 'stop', title }) => (
 // 'large' (fills its grid cell up to 7rem, the figure inside and the name
 // under it: an overview). `format(pct)` writes the figure (the app's
 // locale), default "12%".
-const pctText = (p) => `${Math.round(p)}%`;
+const pctText = (p) => formatPercent(Math.round(p));
 export const MiniRing = ({ pct, color = '#3b82f6', label = '', size, note = '', variant = 'small', format = pctText }) => {
   const r = 11;
   const c = 2 * Math.PI * r;
@@ -393,7 +394,7 @@ export const MiniRing = ({ pct, color = '#3b82f6', label = '', size, note = '', 
 // `variant` and `format` as MiniRing's; `className` replaces the pair's own
 // (oui-rings, or oui-rings-card for cards).
 export const UsageRings = ({
-  cpu, mem, cpuLabel = 'CPU', memLabel = 'RAM', running, cpuNote = 'measuring …', memNote = 'measuring …',
+  cpu, mem, cpuLabel = 'CPU', memLabel = 'RAM', running, cpuNote = t('measuring …'), memNote = t('measuring …'),
   variant = 'small', format, className,
 }) => {
   const has = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
@@ -547,7 +548,7 @@ export const GroupedList = ({ groups, value, onPick, title, head, before, after,
 
 // A filter field for a long list, or a search. onKeyDown for Enter, Escape
 // and the way into the list below.
-export const ListFilter = ({ value, onInput, onKeyDown, placeholder = 'Filter', label }) => (
+export const ListFilter = ({ value, onInput, onKeyDown, placeholder = t('Filter'), label }) => (
   <div className="oui-col-search">
     <Icon icon={ICONS.search} size={15} />
     <input type="search" value={value} onInput={(e) => onInput(e.currentTarget.value)} onKeyDown={onKeyDown}
@@ -564,7 +565,7 @@ export const ListFilter = ({ value, onInput, onKeyDown, placeholder = 'Filter', 
 // or groups of them ({ label, tone, items }). `tone` the colour of "All" and
 // the things.
 export const ItemList = ({
-  title, head, all, rows, selected, onPick, views, filterAt = 4, filterPlaceholder = 'Filter', filterLabel, empty, tone,
+  title, head, all, rows, selected, onPick, views, filterAt = 4, filterPlaceholder = t('Filter'), filterLabel, empty, tone,
 }) => {
   const [filter, setFilter] = useState('');
   const q = filter.trim().toLocaleLowerCase();

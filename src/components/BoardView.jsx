@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { t } from '../i18n';
 
 // A mainboard, drawn, with what sits where (the owner, 2026-12-26, from a
 // sketch): a line from each part of the drawing to the device there and its
@@ -109,7 +110,7 @@ export const BoardDrawing = () => (
 );
 
 // The devices by the side they stand on, each with its place on the board.
-const sidesOf = ({ cpu, graphics = [], cards = [], ports = [], nvme = [], memory, drives = [], more = (n) => `and ${n} more`, onMore = {} }) => {
+const sidesOf = ({ cpu, graphics = [], cards = [], ports = [], nvme = [], memory, drives = [], more = (n) => t('and {n} more', { n }), onMore = {} }) => {
   // The first few of a list and, past them, one line for the others.
   const few = (list, max, at, onClick) => (list.length <= max ? list
     : [...list.slice(0, max - 1), { key: `${at}-more`, name: more(list.length - max + 1), onClick }]).map((d) => ({ ...d, at }));

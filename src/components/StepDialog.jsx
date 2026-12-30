@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import Modal from './Modal';
 import Button from './Button';
 import { Icon } from '../icons';
+import { t, tk, words as inLang } from '../i18n';
 
 // Where one stands in a few steps: a numbered line. Those done carry a tick
 // and can be pressed to go back; on a phone only the current one and "2 of 4".
@@ -12,7 +13,7 @@ import { Icon } from '../icons';
 //   count    (n, total) => "2 of 4", in the app's language
 //   brief    only the numbers, for steps whose names are long and stand over the
 //            page anyway; the names are read out
-export const StepLine = ({ steps, at, reach = at, onGo, brief = false, count = (n, total) => `${n} of ${total}`, label = 'Steps', className = '' }) => (
+export const StepLine = ({ steps, at, reach = at, onGo, brief = false, count = (n, total) => t('{n} of {total}', { n, total }), label = t('Steps'), className = '' }) => (
   <nav aria-label={label} className={`text-xs ${className}`}>
     <ol className="flex items-center gap-2">
       {steps.map((s, i) => {
@@ -68,14 +69,14 @@ export const StepLine = ({ steps, at, reach = at, onGo, brief = false, count = (
 // Enter goes on from any field or card (not in a text area, not on a button
 // of its own) - but never presses a danger button: that takes a click, or Tab
 // and Enter. Each step is announced and takes the focus as it opens.
-const LIST = { next: 'Next', back: 'Back', cancel: 'Cancel', close: 'Close', steps: 'Steps' };
+const LIST = { next: tk('Next'), back: tk('Back'), cancel: tk('Cancel'), close: tk('Close'), steps: tk('Steps') };
 
 const StepDialog = ({
   isOpen, onClose, title, size = 'xl', steps, step, onStep, onFinish,
-  finishLabel = 'Create', finishIcon = 'check', finishVariant = 'primary',
+  finishLabel = t('Create'), finishIcon = 'check', finishVariant = 'primary',
   brief, onBack, footer, finished = false, still = false, info, error, busy = false, fast, iconSize = 16, words = {}, headerExtra, children,
 }) => {
-  const w = { ...LIST, ...words };
+  const w = { ...inLang(LIST), ...words };
   const at = Math.max(0, Math.min(step, steps.length - 1));
   const last = at >= steps.length - 1;
   const here = steps[at] || {};
@@ -168,7 +169,7 @@ const StepDialog = ({
 
 // The review at the end: what was decided, line by line, each with a way
 // back to where it was decided. rows: [{ label, value, step }]
-export const ReviewList = ({ rows, onEdit, editLabel = 'Change', className = '' }) => (
+export const ReviewList = ({ rows, onEdit, editLabel = t('Change'), className = '' }) => (
   <dl className={`rounded-xl bg-gray-100/80 dark:bg-white/5 px-3 divide-y divide-gray-200 dark:divide-white/10 ${className}`}>
     {rows.filter(Boolean).map((r) => (
       <div key={r.label} className="flex items-center gap-3 py-2 text-sm">

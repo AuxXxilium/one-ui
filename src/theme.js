@@ -13,6 +13,8 @@
 // No Preact in this file, so a plain page can use it too: plain/entry.js
 // builds it into one-ui-plain.js. The hook for Preact apps is useTheme.js.
 
+import { tk } from './i18n/tk';
+
 export const DEFAULT_ACCENT = 'blue';
 
 // The five colours every app offers, with the same scales, so they can all
@@ -28,7 +30,7 @@ const DARK_ON = '26 26 26';
 export const ACCENT_PRESETS = [
   {
     id: 'red',
-    label: 'Red',
+    label: tk('Red'),
     shades: {
       50: '254 242 242', 100: '254 226 226', 200: '254 202 202', 300: '252 165 165', 400: '248 113 113',
       500: '232 68 68', 600: '209 43 43', 700: '176 32 32', 800: '146 28 28', 900: '122 28 28', 950: '69 10 10',
@@ -36,7 +38,7 @@ export const ACCENT_PRESETS = [
   },
   {
     id: 'blue',
-    label: 'Blue',
+    label: tk('Blue'),
     shades: {
       50: '239 246 255', 100: '219 234 254', 200: '191 219 254', 300: '147 197 253', 400: '96 165 250',
       500: '59 130 246', 600: '37 99 235', 700: '29 78 216', 800: '30 64 175', 900: '30 58 138', 950: '23 37 84',
@@ -44,7 +46,7 @@ export const ACCENT_PRESETS = [
   },
   {
     id: 'amber',
-    label: 'Amber',
+    label: tk('Amber'),
     on: DARK_ON,
     swatch: 500,
     shades: {
@@ -54,7 +56,7 @@ export const ACCENT_PRESETS = [
   },
   {
     id: 'graphite',
-    label: 'Graphite',
+    label: tk('Graphite'),
     shades: {
       50: '248 250 252', 100: '241 245 249', 200: '226 232 240', 300: '203 213 225', 400: '148 163 184',
       500: '100 116 139', 600: '71 85 105', 700: '51 65 85', 800: '30 41 59', 900: '15 23 42', 950: '2 6 23',
@@ -64,7 +66,7 @@ export const ACCENT_PRESETS = [
   // so the light theme's 700 labels still read on white (5:1).
   {
     id: 'green',
-    label: 'Pastel Green',
+    label: tk('Pastel Green'),
     on: DARK_ON,
     shades: {
       50: '240 253 244', 100: '220 252 231', 200: '193 241 211', 300: '160 228 186', 400: '134 214 164',
@@ -140,9 +142,9 @@ export function applyGlass(on) {
 // data-menu on <html>; the rows have the same size in all three. An app that
 // never sets it keeps the look and the sizes it had.
 export const MENU_STYLES = [
-  { id: 'one', label: 'One UI' },
-  { id: 'corner', label: 'Corner' },
-  { id: 'simple', label: 'Simple' },
+  { id: 'one', label: tk('One UI') },
+  { id: 'corner', label: tk('Corner') },
+  { id: 'simple', label: tk('Simple') },
 ];
 export const DEFAULT_MENU = 'one';
 const menuOf = (id, fallback = DEFAULT_MENU) => (MENU_STYLES.some((m) => m.id === id) ? id : fallback);

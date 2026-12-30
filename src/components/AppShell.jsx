@@ -10,10 +10,11 @@ import MediaViewer from './MediaViewer';
 import MiniPlayer from './MiniPlayer';
 import Desktop from './desktop/Desktop';
 import { Icon } from '../icons';
+import { tk, words as inLang } from '../i18n';
 
 const WORDS = {
-  pages: 'Pages', openMenu: 'Open the menu', closeMenu: 'Close the menu',
-  sidebarNames: 'Sidebar with names', sidebarIcons: 'Sidebar with icons only',
+  pages: tk('Pages'), openMenu: tk('Open the menu'), closeMenu: tk('Close the menu'),
+  sidebarNames: tk('Sidebar with names'), sidebarIcons: tk('Sidebar with icons only'),
 };
 
 const WIDE = '(min-width: 768px)';
@@ -182,7 +183,7 @@ const AppShell = ({
   logo, title, subtitle, actions, theme, account, nav = [], active, onSelect, navMark = 'bar', navTones, credits = true, overlays = true, mediaText,
   wallpaper, layout, renderPage, desktop, text, children,
 }) => {
-  const words = { ...WORDS, ...text };
+  const words = { ...inLang(WORDS), ...text };
   const wide = useWide();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [menu, setMenu] = useState(false);

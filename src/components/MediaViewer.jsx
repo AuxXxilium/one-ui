@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { subscribeMedia, closeViewer, stepViewer } from '../media';
 import { Icon } from '../icons';
+import { t, tk, words as inLang } from '../i18n';
 
 // Pictures and videos one at a time over the whole screen (media.js): the
 // name and "3 of 12" above, the one before and after at the sides, Download
@@ -13,11 +14,11 @@ import { Icon } from '../icons';
 // previous, next }, where `of` is a function (i, n) => '3 of 12'; `className`
 // is for its layer in an app whose own are higher (z-[2400]!).
 const WORDS = {
-  of: (i, n) => `${i} of ${n}`,
-  download: 'Download',
-  close: 'Close',
-  previous: 'Previous',
-  next: 'Next',
+  of: (n, total) => t('{n} of {total}', { n, total }),
+  download: tk('Download'),
+  close: tk('Close'),
+  previous: tk('Previous'),
+  next: tk('Next'),
 };
 
 // Round white-on-dark buttons: the page's own colours are under the dark, so
@@ -25,7 +26,7 @@ const WORDS = {
 const ROUND = 'w-10 h-10 rounded-full flex items-center justify-center text-white bg-white/10 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white transition-colors';
 
 const MediaViewer = ({ text, className = '' }) => {
-  const w = { ...WORDS, ...text };
+  const w = { ...inLang(WORDS), ...text };
   const [viewer, setViewer] = useState(null);
   useEffect(() => subscribeMedia((s) => setViewer(s.viewer)), []);
 

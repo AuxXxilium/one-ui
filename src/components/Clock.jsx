@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { Icon } from '../icons';
 import Button from './Button';
 import { useDismiss } from './AccountMenu';
+import { ownLocale, tk, words as inLang } from '../i18n';
 
 // How far below its button a drop-down from the bar starts: under the bar's
 // bottom edge, not the button's.
@@ -40,7 +41,7 @@ const monthGrid = (month, first) => {
 };
 
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const CLOCK_TEXT = { today: 'Today', previousMonth: 'Previous month', nextMonth: 'Next month', clockSettings: 'Date and time settings' };
+const CLOCK_TEXT = { today: tk('Today'), previousMonth: tk('Previous month'), nextMonth: tk('Next month'), clockSettings: tk('Date and time settings') };
 
 // A month to page through. `month` is held here; `day` and `onDay` make its
 // days buttons with the chosen one ringed.
@@ -49,8 +50,8 @@ const CLOCK_TEXT = { today: 'Today', previousMonth: 'Previous month', nextMonth:
 //   marks(date)        true for a day with something on it: a dot
 //   onMonth(from, to)  the days shown (the grid's first and the day after its
 //                      last), on opening and for every month turned to
-export const MonthCalendar = ({ now, text: words, locale, firstDay, day, onDay, marks, onMonth }) => {
-  const text = { ...CLOCK_TEXT, ...words };
+export const MonthCalendar = ({ now, text: words, locale = ownLocale(), firstDay, day, onDay, marks, onMonth }) => {
+  const text = { ...inLang(CLOCK_TEXT), ...words };
   const [month, setMonth] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const weeks = monthGrid(month, firstDay === undefined ? firstWeekday() : firstDay);
   const dayNames = weeks[0].map((d) => d.toLocaleDateString(locale, { weekday: 'short' }));
@@ -125,8 +126,8 @@ export const MonthCalendar = ({ now, text: words, locale, firstDay, day, onDay, 
 //   calendar     more of MonthCalendar's props: day, onDay, marks, onMonth
 //   children     under the month: the chosen day's events. A function gets
 //                close()
-export const Clock = ({ text: words, onSettings, locale, time, firstDay, note, calendar, children, onOpen }) => {
-  const text = { ...CLOCK_TEXT, ...words };
+export const Clock = ({ text: words, onSettings, locale = ownLocale(), time, firstDay, note, calendar, children, onOpen }) => {
+  const text = { ...inLang(CLOCK_TEXT), ...words };
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState(false);
   const [gap, setGap] = useState(8);

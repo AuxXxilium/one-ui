@@ -1,12 +1,15 @@
 /* One UI plain theme script - by AuxXxilium, designed by Fulcrum. Built from plain/entry.js; do not edit. */
 (() => {
+  // src/i18n/tk.js
+  var tk = (text) => text;
+
   // src/theme.js
   var DEFAULT_ACCENT = "blue";
   var DARK_ON = "26 26 26";
   var ACCENT_PRESETS = [
     {
       id: "red",
-      label: "Red",
+      label: tk("Red"),
       shades: {
         50: "254 242 242",
         100: "254 226 226",
@@ -23,7 +26,7 @@
     },
     {
       id: "blue",
-      label: "Blue",
+      label: tk("Blue"),
       shades: {
         50: "239 246 255",
         100: "219 234 254",
@@ -40,7 +43,7 @@
     },
     {
       id: "amber",
-      label: "Amber",
+      label: tk("Amber"),
       on: DARK_ON,
       swatch: 500,
       shades: {
@@ -59,7 +62,7 @@
     },
     {
       id: "graphite",
-      label: "Graphite",
+      label: tk("Graphite"),
       shades: {
         50: "248 250 252",
         100: "241 245 249",
@@ -78,7 +81,7 @@
     // so the light theme's 700 labels still read on white (5:1).
     {
       id: "green",
-      label: "Pastel Green",
+      label: tk("Pastel Green"),
       on: DARK_ON,
       shades: {
         50: "240 253 244",
@@ -131,6 +134,11 @@
     if (typeof document === "undefined") return;
     document.documentElement.classList.toggle("glass", !!on);
   }
+  var MENU_STYLES = [
+    { id: "one", label: tk("One UI") },
+    { id: "corner", label: tk("Corner") },
+    { id: "simple", label: tk("Simple") }
+  ];
   function readStoredAccent(key = "accentColor", fallback = DEFAULT_ACCENT) {
     try {
       let saved = localStorage.getItem(key);

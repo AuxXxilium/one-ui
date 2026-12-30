@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { t, formatPercent } from '../i18n';
 
 // The threads of a CPU as upright bars, each filled by its load. They always
 // fill the width they have. One that is switched off is an empty dashed frame.
@@ -45,7 +46,7 @@ export const coreLayout = (counts, width, min = MIN) => {
 
 const Bar = ({ c, height, wide, small, figures, tone, onClick, pressed }) => {
   const Tag = onClick ? 'button' : 'span';
-  const says = c.title || `CPU ${c.id}: ${c.off ? 'off' : c.pct == null ? '–' : `${Math.round(c.pct)}%`}`;
+  const says = c.title || `CPU ${c.id}: ${c.off ? t('off') : c.pct == null ? '–' : formatPercent(Math.round(c.pct))}`;
   const bar = (
     <Tag type={onClick ? 'button' : undefined} onClick={onClick ? () => onClick(c) : undefined} aria-pressed={onClick && pressed ? !!pressed(c) : undefined}
       title={says} data-core={c.id} style={{ height: `${height}px` }}
@@ -59,7 +60,7 @@ const Bar = ({ c, height, wide, small, figures, tone, onClick, pressed }) => {
     <div className="min-w-0">
       {c.name != null && <span aria-hidden="true" className="block mb-0.5 text-center text-[10px] leading-tight whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400">{c.name}</span>}
       {bar}
-      {figures && <span aria-hidden="true" className={`oui-core-figure block mt-0.5 text-center leading-tight whitespace-nowrap tabular-nums text-gray-700 dark:text-gray-300 ${small ? 'text-[10px]' : 'text-xs'}`}>{c.off ? 'off' : (small && c.short) || c.value || '–'}</span>}
+      {figures && <span aria-hidden="true" className={`oui-core-figure block mt-0.5 text-center leading-tight whitespace-nowrap tabular-nums text-gray-700 dark:text-gray-300 ${small ? 'text-[10px]' : 'text-xs'}`}>{c.off ? t('off') : (small && c.short) || c.value || '–'}</span>}
       {c.sub != null && <span aria-hidden="true" className={`oui-core-figure block text-center leading-tight whitespace-nowrap tabular-nums text-gray-500 dark:text-gray-400 ${small ? 'text-[10px]' : 'text-xs'}`}>{(small && c.subShort) || c.sub}</span>}
     </div>
   );

@@ -2,6 +2,7 @@ import { h, Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import Button, { IconOnly } from './Button';
 import { Icon } from '../icons';
+import { t } from '../i18n';
 
 const SUCCESS_AUTO_CLOSE_MS = 2000;
 
@@ -76,9 +77,9 @@ const OWN_ESCAPE = 'canvas, .xterm, [contenteditable="true"], [data-own-escape]'
 // words (IconOnly).
 const Modal = ({
   isOpen, onClose, title, children, message, size = 'md',
-  footer, showFooter = true, saves = false, onConfirm, confirmLabel = 'Confirm', confirmVariant = 'primary', confirmIcon = 'check',
+  footer, showFooter = true, saves = false, onConfirm, confirmLabel = t('Confirm'), confirmVariant = 'primary', confirmIcon = 'check',
   confirmDisabled = false, headerExtra, headerBelow = false, hideClose = false, scrollBody = true, still = false, type,
-  iconSize, cancelLabel = 'Cancel', closeLabel = 'Close', successLabel = 'Success',
+  iconSize, cancelLabel = t('Cancel'), closeLabel = t('Close'), successLabel = t('Success'),
 }) => {
   const isSuccess = type === 'success';
   const inFlight = useRef(false);

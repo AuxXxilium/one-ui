@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { TILE } from './Card';
 import Ring from './Ring';
 import { Icon } from '../icons';
+import { t, unit, formatFixed } from '../i18n';
 
 // A small live reading pinned to the bottom-right corner, from Firevisor's host
 // widget: dials for shares of a whole (CPU, memory, storage), tiles of paired
@@ -24,21 +25,21 @@ import { Icon } from '../icons';
 // in one character. Below a kilobyte it stays in bytes rather than rounding to
 // a "0.4 KB/s" that looks like nothing.
 export const formatRate = (bytesPerSec) => {
-  if (!bytesPerSec || bytesPerSec < 1) return '0 B/s';
+  if (!bytesPerSec || bytesPerSec < 1) return `0 ${unit('B/s')}`;
   const units = ['B/s', 'KB/s', 'MB/s', 'GB/s'];
   let v = bytesPerSec;
   let i = 0;
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
-  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+  return `${v >= 10 || i === 0 ? Math.round(v) : formatFixed(v, 1)} ${unit(units[i])}`;
 };
 
 export const formatBytes = (bytes) => {
-  if (!bytes) return '0 B';
+  if (!bytes) return `0 ${unit('B')}`;
   const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
   let v = bytes;
   let i = 0;
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
-  return `${v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+  return `${v >= 10 || i === 0 ? Math.round(v) : formatFixed(v, 1)} ${unit(units[i])}`;
 };
 
 // Green below 70, amber to 90, red above, on every dial and bar. Status
@@ -101,7 +102,7 @@ const readStored = (key) => {
 };
 
 const StatsWidget = ({
-  title = 'Host',
+  title = t('Host'),
   badge,
   rings = [],
   rates = [],
@@ -145,8 +146,8 @@ const StatsWidget = ({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        title={`Show ${title} statistics`}
-        aria-label={`Show ${title} statistics`}
+        title={t('Show {title} statistics', { title })}
+        aria-label={t('Show {title} statistics', { title })}
         className={`${className} h-11 w-11 rounded-2xl shadow-lg ${surface} flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors`}
       >
         <Icon icon="trend" size={18} />
@@ -162,7 +163,7 @@ const StatsWidget = ({
   const showing = !loading && !error;
 
   return (
-    <div className={`${className} w-72 rounded-2xl shadow-xl ${surface}`} role="region" aria-label={`${title} statistics`}>
+    <div className={`${className} w-72 rounded-2xl shadow-xl ${surface}`} role="region" aria-label={t('{title} statistics', { title })}>
       <div className="flex items-center justify-between gap-2 px-3.5 pt-3 pb-1">
         <span className="text-sm font-semibold text-gray-800 dark:text-gray-100">{title}</span>
         <div className="flex items-center gap-2">
@@ -177,8 +178,8 @@ const StatsWidget = ({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            title="Hide"
-            aria-label={`Hide ${title} statistics`}
+            title={t('Hide')}
+            aria-label={t('Hide {title} statistics', { title })}
             className="p-0.5 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10"
           >
             <Icon icon="close" size={16} />
@@ -188,11 +189,11 @@ const StatsWidget = ({
 
       <div className="px-3.5 pb-3.5 pt-1">
         {loading && !error && (
-          <p className="text-[11px] text-gray-500 dark:text-gray-400">Reading…</p>
+          <p className="text-[11px] text-gray-500 dark:text-gray-400">{t('Reading…')}</p>
         )}
         {error && (
           <p className="text-[11px] text-red-600 dark:text-red-400">
-            {typeof error === 'string' ? error : 'No answer.'}
+            {typeof error === 'string' ? error : t('No answer.')}
           </p>
         )}
 

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import { Icon } from '../icons';
 import { inputClass } from '../styles';
+import { t as own, tk, words as inLang } from '../i18n';
 
 // A time field in the One UI look, in place of the browser's own: a button
 // styled as a field that opens a floating menu panel (panel panel-menu, so it
@@ -185,7 +186,7 @@ const Wheel = ({ count, step = 1, value, fallback, onPick, label }) => {
 const footBtn = 'px-2.5 py-1 rounded-lg text-sm font-medium text-blue-700 dark:text-blue-300 hover:bg-black/5 dark:hover:bg-white/10';
 
 // The words it shows, for an app in another language to replace.
-const TEXT = { hour: 'Hour', minute: 'Minute', now: 'Now', clear: 'Clear', done: 'Done', type: 'Type a time' };
+const TEXT = { hour: tk('Hour'), minute: tk('Minute'), now: tk('Now'), clear: tk('Clear'), done: tk('Done'), type: tk('Type a time') };
 
 // A time of day, 'HH:MM' (24 hours), or '' for none.
 //
@@ -199,8 +200,8 @@ const TEXT = { hour: 'Hour', minute: 'Minute', now: 'Now', clear: 'Clear', done:
 //                     done, type }), in English unless given
 //
 // Typing works too: 730, 7:30, 07.30 or 7 (07:00), then Enter.
-const TimePicker = ({ value, onChange, step = 5, start = '07:00', placeholder = '--:--', clearable = true, disabled, className = '', label = 'Time', text }) => {
-  const t = { ...TEXT, ...text };
+const TimePicker = ({ value, onChange, step = 5, start = '07:00', placeholder = '--:--', clearable = true, disabled, className = '', label = own('Time'), text }) => {
+  const t = { ...inLang(TEXT), ...text };
   const minuteStep = 60 % step === 0 && step > 0 ? step : 5;
   const anchor = useRef(null);
   const [open, setOpen] = useState(false);

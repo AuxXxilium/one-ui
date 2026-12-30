@@ -4,6 +4,7 @@ import Button from './Button';
 import ToggleSwitch from './ToggleSwitch';
 import StateCard from './StateCard';
 import { Icon } from '../icons';
+import { t } from '../i18n';
 
 // What pages made of pictures share: the page itself, its details behind one
 // button, a page still loading, one that could not be read, and a thing that
@@ -16,7 +17,7 @@ export const Page = ({ children, className = '', ...rest }) => <div className={`
 export const Pair = ({ children, className = '' }) => <div className={`grid gap-4 @2xl:grid-cols-2 ${className}`}>{children}</div>;
 
 // Exact values, in a dialog behind DetailsButton.
-export const Details = ({ title = 'All details', onClose, children, size = 'lg', closeLabel }) => (
+export const Details = ({ title = t('All details'), onClose, children, size = 'lg', closeLabel }) => (
   <Modal isOpen onClose={onClose} title={title} size={size} closeLabel={closeLabel}>
     <div className="@container space-y-5">{children}</div>
   </Modal>
@@ -38,10 +39,10 @@ export const GlyphButton = ({ icon, label, title, spin, more, className = '', ..
     {more && <span className="text-xs tabular-nums">{more}</span>}
   </Button>
 );
-export const DetailsButton = ({ onClick, label = 'All details', title }) => <GlyphButton icon="info" label={label} title={title} onClick={onClick} />;
+export const DetailsButton = ({ onClick, label = t('All details'), title }) => <GlyphButton icon="info" label={label} title={title} onClick={onClick} />;
 
 // The page while its first answer is on the way: the shape of what comes.
-export const Waiting = ({ rows = 2, label = 'Loading' }) => (
+export const Waiting = ({ rows = 2, label = t('Loading') }) => (
   <div role="status" aria-label={label} className="space-y-4">
     <div className="panel rounded-2xl h-[88px] animate-pulse" />
     {Array.from({ length: rows }, (_, i) => <div key={i} className="panel rounded-2xl h-52 animate-pulse" />)}
@@ -49,7 +50,7 @@ export const Waiting = ({ rows = 2, label = 'Loading' }) => (
 );
 
 // Nothing could be read.
-export const NotRead = ({ title, error, retry, busy, retryLabel = 'Retry' }) => (
+export const NotRead = ({ title, error, retry, busy, retryLabel = t('Retry') }) => (
   <StateCard state="unknown" title={title} note={error}
     actions={retry && <Button variant="secondary" keepLabel icon="refresh" spin={busy} onClick={retry} disabled={busy}>{retryLabel}</Button>} />
 );

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { AppearancePanel } from './AppearanceMenu';
 import { ACCENT_PRESETS, swatchOf } from '../theme';
 import { Icon } from '../icons';
+import { t as own } from '../i18n';
 
 // Closes a popup on a press outside `refs` or on Escape. Listeners only while
 // it is open.
@@ -56,7 +57,7 @@ const MenuItem = ({ icon, tone, onClick, children }) => (
 // account.badge is a number shown on the disc (what waits for this person,
 // such as open reports); an entry's `count` shows beside that entry, so the
 // menu says where it waits.
-const AccountMenu = ({ account, theme, t = (x) => x }) => {
+const AccountMenu = ({ account, theme, t = own }) => {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState('main'); // 'main', or 'look' for the appearance choices
   const wrap = useRef(null);
@@ -75,7 +76,7 @@ const AccountMenu = ({ account, theme, t = (x) => x }) => {
         onClick={() => { setView('main'); setOpen(!open); }}
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label={(account.label || 'Account') + (account.badge > 0 ? ` (${account.badge})` : '')}
+        aria-label={(account.label || t('Account')) + (account.badge > 0 ? ` (${account.badge})` : '')}
         className="flex items-center gap-2 pl-1 pr-1 sm:pr-2 py-1 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
       >
         <span className="relative shrink-0">

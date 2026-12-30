@@ -5,6 +5,7 @@ import {
 } from './wallpapers';
 import { storeValue } from './theme';
 import { toast } from './toast';
+import { t } from './i18n';
 
 // The wallpaper for a whole app, remembered: the one AppShell draws behind
 // the classic layout and the desktop, and the choices the Appearance panel
@@ -25,7 +26,7 @@ import { toast } from './toast';
 // Per browser, as the other appearance choices are. The keys are options for
 // an app that keeps one wallpaper per signed-in user: key: `wallpaper:${user}`.
 export function useWallpaper({
-  key = 'wallpaper', pictureKey = 'wallpaperPicture', label = 'Your picture',
+  key = 'wallpaper', pictureKey = 'wallpaperPicture', label = t('Your picture'),
 } = {}) {
   const [id, setId] = useState(() => readStoredWallpaper(key));
   const [custom, setCustom] = useState(() => readStoredPicture(pictureKey));
@@ -42,10 +43,10 @@ export function useWallpaper({
       setCustom(pic);
       set('custom');
       if (!storePicture(pictureKey, pic)) {
-        toast('This browser would not keep the picture, so it is the wallpaper until the page is reloaded.', 'info');
+        toast(t('This browser would not keep the picture, so it is the wallpaper until the page is reloaded.'), 'info');
       }
     } catch (e) {
-      toast((e && e.message) || 'The picture could not be used.', 'info');
+      toast((e && e.message) || t('The picture could not be used.'), 'info');
     }
   };
 
