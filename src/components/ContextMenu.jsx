@@ -299,7 +299,10 @@ const ContextMenu = ({ menu, onClose, label = 'Actions' }) => {
 //                          Nothing to offer: the browser's own menu
 //   onLongPress(items)     the same on a touch screen: spread on the row. The
 //                          finger lifting after the menu opened does not also
-//                          click the row
+//                          click the row. It comes at 420 ms: at half a
+//                          second an iPhone marks the text under the finger or
+//                          drags the row, and takes the touch away from the
+//                          page. data-hold (css/controls.css) keeps both off
 //   contextMenu            the menu, to be drawn once
 //   closeContextMenu()
 export const useContextMenu = ({ label } = {}) => {
@@ -307,10 +310,11 @@ export const useContextMenu = ({ label } = {}) => {
   const close = useCallback(() => setMenu(null), []);
   const onContextMenu = useCallback((itemsFor) => (e) => {
     const items = typeof itemsFor === 'function' ? itemsFor() : itemsFor;
-    if (!items || !items.filter(Boolean).length) return;
+    if (!items || !items.filter(Boolean).length) return false;
     e.preventDefault();
     e.stopPropagation();
     setMenu({ x: e.clientX, y: e.clientY, items });
+    return true;
   }, []);
 
   const press = useRef({ timer: null, x: 0, y: 0, fired: false });
@@ -318,6 +322,7 @@ export const useContextMenu = ({ label } = {}) => {
     const p = press.current;
     const cancel = () => { clearTimeout(p.timer); p.timer = null; };
     return {
+      'data-hold': '',
       onTouchStart: (e) => {
         cancel();
         p.fired = false;
@@ -326,15 +331,17 @@ export const useContextMenu = ({ label } = {}) => {
         p.y = e.touches[0].clientY;
         p.timer = setTimeout(() => {
           p.timer = null;
-          p.fired = true;
-          onContextMenu(itemsFor)({ clientX: p.x, clientY: p.y, preventDefault() {}, stopPropagation() {} });
+          p.fired = onContextMenu(itemsFor)({ clientX: p.x, clientY: p.y, preventDefault() {}, stopPropagation() {} });
+          if (!p.fired) return; // nothing to offer: the tap stays a tap
+          const marked = window.getSelection && window.getSelection();
+          if (marked) marked.removeAllRanges();
           if (navigator.vibrate) { try { navigator.vibrate(10); } catch (x) { /* none */ } }
-        }, 550);
+        }, 420);
       },
       onTouchMove: (e) => {
         if (p.timer && (Math.abs(e.touches[0].clientX - p.x) > 10 || Math.abs(e.touches[0].clientY - p.y) > 10)) cancel();
       },
-      onTouchEnd: (e) => { cancel(); if (p.fired) { p.fired = false; e.preventDefault(); } },
+      onTouchEnd: (e) => { cancel(); if (p.fired) { p.fired = false; if (e.cancelable) e.preventDefault(); } },
       onTouchCancel: cancel,
     };
   }, [onContextMenu]);

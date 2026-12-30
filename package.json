@@ -1,6 +1,6 @@
 {
   "name": "one-ui",
-  "version": "1.6.49",
+  "version": "1.6.50",
   "description": "A UI to rule them all: a Tailwind preset, Preact components and a plain-CSS version.",
   "type": "module",
   "main": "src/index.js",
@@ -33,7 +33,7 @@
   "scripts": {
     "build": "node demo/build.mjs",
     "render": "node demo/build.mjs && node demo/render.mjs",
-    "test": "node bin/check-icons.mjs src demo && node test/columns.test.mjs && node test/components.test.mjs && node test/builder.test.mjs && node test/parts.test.mjs"
+    "test": "node bin/check-icons.mjs src demo && node test/columns.test.mjs && node test/components.test.mjs && node test/builder.test.mjs && node test/parts.test.mjs && node test/hold.test.mjs"
   },
   "author": "AuxXxilium",
   "contributors": [
