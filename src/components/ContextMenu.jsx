@@ -199,7 +199,7 @@ const useCloseOutside = (open, ref, onClose, alsoOnMove) => {
       e.preventDefault();
       onClose();
     };
-    document.addEventListener('mousedown', onPointer, true);
+    document.addEventListener('pointerdown', onPointer, true);
     document.addEventListener('keydown', onKey);
     if (alsoOnMove) {
       document.addEventListener('scroll', close, true);
@@ -207,7 +207,7 @@ const useCloseOutside = (open, ref, onClose, alsoOnMove) => {
       window.addEventListener('blur', close);
     }
     return () => {
-      document.removeEventListener('mousedown', onPointer, true);
+      document.removeEventListener('pointerdown', onPointer, true);
       document.removeEventListener('keydown', onKey);
       if (alsoOnMove) {
         document.removeEventListener('scroll', close, true);
