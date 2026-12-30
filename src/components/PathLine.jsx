@@ -27,6 +27,13 @@ const DOT = {
 const BAR = { ok: 'bg-green-600', warning: 'bg-amber-500', error: 'bg-red-500', off: 'bg-gray-300 dark:bg-white/15', unknown: 'bg-gray-300 dark:bg-white/20' };
 const MARK = { ok: 'check', warning: 'warning', error: 'close' };
 
+// A long word under a picture is written smaller where there is little room,
+// not broken in two: "Uygulamalar", "Приложения".
+const wordSize = (label) => {
+  const n = typeof label === 'string' ? Math.max(0, ...label.split(/\s+/).map((w) => w.length)) : 0;
+  return n > 12 ? 'text-[10px] tracking-tight @sm:text-[11px]' : n > 9 ? 'text-[11px] tracking-tight @sm:text-xs' : 'text-xs';
+};
+
 const Large = ({ points, label, size, className }) => (
   <ol aria-label={label} className={`flex items-start justify-center w-full min-w-0 ${className}`}>
     {points.map((p, i) => {
@@ -46,7 +53,7 @@ const Large = ({ points, label, size, className }) => (
                 <Icon icon={p.icon} size={Math.round(size * 0.46)} />
                 {wrong && <span className={`absolute -top-1.5 -right-1.5 grid place-items-center w-[18px] h-[18px] rounded-full text-white ${BAR[p.state]}`}><Icon icon={MARK[p.state]} size={11} /></span>}
               </span>
-              <span className="mt-1.5 text-xs leading-tight font-semibold text-gray-900 dark:text-white max-w-full line-clamp-2 break-words">{p.label}</span>
+              <span className={`mt-1.5 ${wordSize(p.label)} leading-tight font-semibold text-gray-900 dark:text-white max-w-full line-clamp-2 break-words`}>{p.label}</span>
               {p.detail && <span className="text-[11px] leading-tight text-gray-500 dark:text-gray-400 max-w-full wrap-anywhere tabular-nums">{p.detail}</span>}
               {p.says && <span className="sr-only">{p.says}</span>}
             </Tag>

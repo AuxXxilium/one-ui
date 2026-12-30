@@ -38,6 +38,7 @@ You don't have to write the credit yourself:
 - [Two ways to use it](#two-ways-to-use-it)
 - [Light, dark, colour and glass](#light-dark-colour-and-glass)
 - [Wallpapers and the desktop](#wallpapers-and-the-desktop)
+- [Languages](#languages)
 - [App icons](#app-icons)
 - [The elements](#the-elements) (and [the columns layout](#columns))
 - [Plain HTML (no build step)](#plain-html-no-build-step)
@@ -252,6 +253,13 @@ Inside a window the title bar already shows the page's icon and name, so `PageHe
 `<Desktop apps={NAV} renderApp={…} />` also works on its own, without AppShell. Then put the [credit](#credits-required) in its `footer`.
 
 ---
+
+## Languages
+
+The elements speak English, German, French, Spanish, Russian and Turkish, and an app can do the same with
+`one-ui/i18n`: the English text is the key, the other languages are files loaded when one is used, the
+appearance menu offers the choice. Without `startLang()` everything is English. How to translate an app, step by step, with the
+tools that find, wrap and check its texts: [docs/I18N.md](docs/I18N.md).
 
 ## App icons
 
