@@ -4,7 +4,7 @@
 //   node test/hold.test.mjs        (CHROME_PATH to choose the browser)
 import * as esbuild from 'esbuild';
 import puppeteer from 'puppeteer-core';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -15,18 +15,30 @@ mkdirSync(dir, { recursive: true });
 await esbuild.build({
   stdin: { resolveDir: resolve('.'), loader: 'jsx', contents: `
     import { h, Fragment, render } from 'preact';
-    import { useContextMenu } from './src/components/ContextMenu.jsx';
+    import { useState } from 'preact/hooks';
+    import { holdProps, useContextMenu } from './src/components/ContextMenu.jsx';
+    import { ThingRow } from './src/components/Look.jsx';
+    import AppTile from './src/components/AppTile.jsx';
     window.clicks = [];
+    window.opened = [];
     const App = () => {
       const { onLongPress, contextMenu } = useContextMenu();
+      // A handler of its own, on a row that is drawn anew while it is held.
+      const [n, setN] = useState(0);
+      window.redraw = () => setN(n + 1);
+      const own = (e) => { window.opened.push([e.type, Math.round(e.clientX), e.currentTarget.id || e.currentTarget.dataset.t, n]); e.preventDefault(); e.stopPropagation(); };
       return <div>
+        <div id="own" onClick={() => window.clicks.push('own')} {...holdProps(own)}>Its own menu <div id="inner" {...holdProps(own)}>Inside it</div></div>
+        <div id="closed" onClick={() => window.clicks.push('closed')} {...holdProps(() => false)}>Opens nothing</div>
+        <ThingRow label="Row" onClick={() => window.clicks.push('thing')} data-t="thing" {...holdProps(own)} />
+        <AppTile label="App" onClick={() => window.clicks.push('app')} data-t="app" {...holdProps(own)} />
         <div id="row" onClick={() => window.clicks.push('row')} {...onLongPress([{ label: 'Rename', action: () => window.clicks.push('rename') }])}>A row with some text <input id="field" value="text" /></div>
         <div id="none" onClick={() => window.clicks.push('none')} {...onLongPress(() => [])}>Nothing to offer</div>{contextMenu}</div>;
     };
     render(<App />, document.body);` },
   bundle: true, outfile: join(dir, 'hold.js'), format: 'iife', jsxFactory: 'h', jsxFragment: 'Fragment', alias: { react: 'preact/compat', 'react-dom': 'preact/compat' },
 });
-await esbuild.build({ entryPoints: ['src/css/controls.css'], outfile: join(dir, 'hold.css'), logLevel: 'error' });
+await esbuild.build({ entryPoints: ['src/css/controls.css'], bundle: true, outfile: join(dir, 'hold.css'), logLevel: 'error' });
 writeFileSync(join(dir, 'hold.html'), '<!doctype html><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="hold.css"><body><script src="hold.js"></script>');
 
 let failed = 0;
@@ -51,6 +63,31 @@ try {
   ok(await style('[role="menu"]') === 'none', 'nor can the menu be marked');
   await page.keyboard.press('Escape'); await wait(80);
   ok(await press('#none', 480) === 0, 'nothing to offer: no menu');
+  const opened = () => page.evaluate(() => window.opened.splice(0).map((x) => x.join(' ')));
+  const clicked = () => page.evaluate(() => window.clicks.splice(0).join());
+  await clicked();
+  await press('#own', 480);
+  const [x] = await at('#own');
+  ok((await opened()).join() === `contextmenu ${Math.round(x)} own 0` && await clicked() === '', 'holdProps: the handler gets the place and the element, and there is no click');
+  await press('#inner', 480);
+  ok((await opened()).map((s) => s.split(' ')[2]).join() === 'inner', 'a thing inside another: its own menu alone');
+  await clicked();
+  const [ox, oy] = await at('#own');
+  await page.touchscreen.touchStart(ox, oy); await wait(100); await page.evaluate(() => window.redraw()); await wait(400); await page.touchscreen.touchEnd(); await wait(80);
+  ok((await opened()).length === 1 && await clicked() === '', 'a redraw during the press changes nothing');
+  await press('#own', 150);
+  ok((await opened()).length === 0 && await clicked() === 'own', 'holdProps: a short tap is a click');
+  await press('#closed', 480);
+  ok(await clicked() === 'closed', 'a handler that returns false: the tap stays a tap');
+  await press('#field', 480);
+  ok(await menus() === 0, 'a field has its own long press');
+  await clicked(); await opened();
+  for (const t of ['thing', 'app']) {
+    await press(`[data-t="${t}"]`, 480);
+    ok((await opened()).map((s) => s.split(' ')[2]).join() === t && await clicked() === '', `${t === 'app' ? 'AppTile' : 'ThingRow'} takes holdProps`);
+  }
+  await esbuild.build({ entryPoints: ['src/columns.css'], bundle: true, outfile: join(dir, 'hold-columns.css'), logLevel: 'error' });
+  ok(readFileSync(join(dir, 'hold-columns.css'), 'utf8').includes('[data-hold]'), 'columns.css brings the rule too');
 } finally { await browser.close(); }
 if (failed) { console.error(`${failed} failed`); process.exit(1); }
 console.log('all passed');

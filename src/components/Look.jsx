@@ -103,10 +103,10 @@ export const SwitchTile = ({ icon, label, note, title, checked, disabled, warnin
 //   note, tone    the line under the name; ok, warning, error
 //   chips, children   between the name and the actions; they go under it
 //                     where the row is narrow
-export const ThingRow = ({ icon, hue, tone, mark, spin, dim, label, note, noteTone, title, onClick, onContextMenu, actions, children, className = '' }) => {
+export const ThingRow = ({ icon, hue, tone, mark, spin, dim, label, note, noteTone, title, onClick, onContextMenu, actions, children, className = '', ...rest }) => {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <div className={`${BOX} min-w-0 px-3 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 ${className}`} title={title} onContextMenu={onContextMenu}>
+    <div className={`${BOX} min-w-0 px-3 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 ${className}`} title={title} onContextMenu={onContextMenu} {...rest}>
       <Tag type={onClick ? 'button' : undefined} onClick={onClick} className="min-w-0 flex-[1_1_12rem] flex items-center gap-3 text-left">
         <GlyphTile icon={icon} hue={hue} tone={tone} mark={mark} spin={spin} dim={dim} />
         <span className="min-w-0">

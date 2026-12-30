@@ -1,0 +1,8 @@
+/* A row with a menu on a long press (holdProps, useContextMenu's onLongPress), on a touch
+   screen: the finger marks no text in it, opens no Copy / Look Up and drags
+   nothing, all of which an iPhone does at half a second. Fields keep their
+   text. The menu comes up under the finger, so nothing in it can be marked. */
+@media (pointer: coarse) {
+  [data-hold], [data-hold] *, [role="menu"], [role="menu"] * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+  [data-hold] :is(input, textarea, [contenteditable="true"]) { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
+}

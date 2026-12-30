@@ -60,7 +60,7 @@ export { default as Drawing, DriveRow, DriveLegend, driveBlock, DRAWINGS } from 
 export { default as CopyField, copyText } from './components/CopyField';
 export { default as TimePicker } from './components/TimePicker';
 export { Loading, Empty, Notice, ProgressBar } from './components/Feedback';
-export { default as ContextMenu, MenuButton, useContextMenu, useNoBrowserMenu } from './components/ContextMenu';
+export { default as ContextMenu, MenuButton, holdProps, useContextMenu, useNoBrowserMenu } from './components/ContextMenu';
 export { default as Toaster, ToastProgress, useNotice } from './components/Toaster';
 export { toast, dismissToast, subscribeToasts, setToastTimes } from './toast';
 export { default as MediaViewer } from './components/MediaViewer';

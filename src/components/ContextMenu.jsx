@@ -291,18 +291,62 @@ const ContextMenu = ({ menu, onClose, label = 'Actions' }) => {
   );
 };
 
+// A long press on a touch screen, for whatever opens a menu of its own: spread
+// holdProps(open) on the element that has onContextMenu={open}. open is called
+// with what a right-click would have given it (clientX/Y, currentTarget,
+// target), and returns false when it opened nothing: the tap then stays a tap.
+// It comes at 420 ms: at half a second an iPhone marks the text under the
+// finger or drags the row, and takes the touch away from the page. data-hold
+// (css/hold.css) keeps both off. The finger lifting after the menu opened does
+// not also click.
+//
+// One finger presses one thing at a time, so there is one press: it lasts
+// across a re-render of the row, which makes these handlers anew.
+const press = { timer: null, x: 0, y: 0, fired: false };
+const cancelPress = () => { clearTimeout(press.timer); press.timer = null; };
+// Fields have their own long press, and a dialog or menu drawn inside the row
+// is not the row.
+const OWN_PRESS = 'textarea, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]), [role="menu"], [data-modal]';
+
+export const holdProps = (open) => ({
+  'data-hold': '',
+  onTouchStart: (e) => {
+    // A thing inside another with a menu: the inner one's press counts.
+    if (e.holdTaken) return;
+    e.holdTaken = true;
+    cancelPress();
+    press.fired = false;
+    if (e.touches.length !== 1) return;
+    const { currentTarget, target } = e;
+    const own = target.closest && target.closest(OWN_PRESS);
+    if (own && currentTarget.contains(own)) return;
+    press.x = e.touches[0].clientX;
+    press.y = e.touches[0].clientY;
+    press.timer = setTimeout(() => {
+      press.timer = null;
+      if (!currentTarget.isConnected) return;
+      press.fired = open({ type: 'contextmenu', clientX: press.x, clientY: press.y, currentTarget, target, preventDefault() {}, stopPropagation() {} }) !== false;
+      if (!press.fired) return; // nothing to offer: the tap stays a tap
+      const marked = window.getSelection && window.getSelection();
+      if (marked) marked.removeAllRanges();
+      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (x) { /* none */ } }
+    }, 420);
+  },
+  onTouchMove: (e) => {
+    if (press.timer && (Math.abs(e.touches[0].clientX - press.x) > 10 || Math.abs(e.touches[0].clientY - press.y) > 10)) cancelPress();
+  },
+  onTouchEnd: (e) => { cancelPress(); if (press.fired) { press.fired = false; if (e.cancelable) e.preventDefault(); } },
+  onTouchCancel: cancelPress,
+});
+
 // Right-click (and long press) for a list of rows: one menu for all of them.
 //
 //   onContextMenu(items)   a handler for a row; items an array, or a function
 //                          called at the click, so a row that changed since
 //                          the page was drawn offers what fits it now.
 //                          Nothing to offer: the browser's own menu
-//   onLongPress(items)     the same on a touch screen: spread on the row. The
-//                          finger lifting after the menu opened does not also
-//                          click the row. It comes at 420 ms: at half a
-//                          second an iPhone marks the text under the finger or
-//                          drags the row, and takes the touch away from the
-//                          page. data-hold (css/controls.css) keeps both off
+//   onLongPress(items)     the same on a touch screen (holdProps): spread on
+//                          the row
 //   contextMenu            the menu, to be drawn once
 //   closeContextMenu()
 export const useContextMenu = ({ label } = {}) => {
@@ -317,34 +361,7 @@ export const useContextMenu = ({ label } = {}) => {
     return true;
   }, []);
 
-  const press = useRef({ timer: null, x: 0, y: 0, fired: false });
-  const onLongPress = useCallback((itemsFor) => {
-    const p = press.current;
-    const cancel = () => { clearTimeout(p.timer); p.timer = null; };
-    return {
-      'data-hold': '',
-      onTouchStart: (e) => {
-        cancel();
-        p.fired = false;
-        if (e.touches.length !== 1) return;
-        p.x = e.touches[0].clientX;
-        p.y = e.touches[0].clientY;
-        p.timer = setTimeout(() => {
-          p.timer = null;
-          p.fired = onContextMenu(itemsFor)({ clientX: p.x, clientY: p.y, preventDefault() {}, stopPropagation() {} });
-          if (!p.fired) return; // nothing to offer: the tap stays a tap
-          const marked = window.getSelection && window.getSelection();
-          if (marked) marked.removeAllRanges();
-          if (navigator.vibrate) { try { navigator.vibrate(10); } catch (x) { /* none */ } }
-        }, 420);
-      },
-      onTouchMove: (e) => {
-        if (p.timer && (Math.abs(e.touches[0].clientX - p.x) > 10 || Math.abs(e.touches[0].clientY - p.y) > 10)) cancel();
-      },
-      onTouchEnd: (e) => { cancel(); if (p.fired) { p.fired = false; if (e.cancelable) e.preventDefault(); } },
-      onTouchCancel: cancel,
-    };
-  }, [onContextMenu]);
+  const onLongPress = useCallback((itemsFor) => holdProps(onContextMenu(itemsFor)), [onContextMenu]);
 
   return {
     onContextMenu,

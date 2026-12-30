@@ -15,12 +15,12 @@ import { Icon } from '../icons';
 const MARK = { ok: ['bg-green-600', 'check'], warning: ['bg-amber-500', 'warning'], error: ['bg-red-500', 'close'], off: ['bg-gray-400 dark:bg-gray-500', null] };
 const NOTE = { warning: 'text-amber-700 dark:text-amber-400', accent: 'text-blue-600 dark:text-blue-400' };
 
-const AppTile = ({ image, icon = 'package', hue, label, state, note, noteTone, says, title, dashed, small, onClick, onContextMenu, className = '' }) => {
+const AppTile = ({ image, icon = 'package', hue, label, state, note, noteTone, says, title, dashed, small, onClick, onContextMenu, className = '', ...rest }) => {
   const Tag = onClick ? 'button' : 'div';
   const mark = MARK[state];
   const off = state === 'off';
   return (
-    <Tag type={onClick ? 'button' : undefined} onClick={onClick} onContextMenu={onContextMenu} title={title || says} data-state={state}
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick} onContextMenu={onContextMenu} title={title || says} data-state={state} {...rest}
       className={`min-w-0 flex flex-col items-center rounded-2xl px-1 text-center ${small ? 'gap-1 py-1' : 'gap-1.5 py-2'} ${onClick ? 'transition-colors hover:bg-black/[0.04] dark:hover:bg-white/[0.06]' : ''} ${className}`}>
       <span className={`relative ${small ? 'w-10 h-10' : 'w-14 h-14'}`}>
         <span className={`w-full h-full ${small ? 'rounded-xl' : 'rounded-2xl'} grid place-items-center overflow-hidden ${off ? 'opacity-50 grayscale' : ''} ${
