@@ -2,6 +2,7 @@ import { h, Fragment, createContext } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon, ICONS } from './icons';
 import { cornerIn } from './corners';
+import { dotWord } from './components/StateDot';
 import { toneClass } from './theme';
 import { t, formatPercent } from './i18n';
 
@@ -470,7 +471,7 @@ export const NavRow = ({
         <span className="oui-col-label">{label}</span>
         {sub && <span className="oui-col-sub">{sub}</span>}
       </span>
-      {cornerIn(state) && !dot && <Dot state={cornerIn(state) === 'warn' ? 'pause' : 'error'} title={cornerIn(state) === 'warn' ? t('Warning') : t('Error')} />}
+      {cornerIn(state) && !dot && <Dot state={cornerIn(state) === 'warn' ? 'pause' : 'error'} title={dotWord(cornerIn(state))} />}
       {status != null && status !== '' && <span className="oui-col-status">{status}</span>}
       {end}
       {external ? <Icon icon={ICONS.external} size={13} className="oui-col-ext" /> : <Icon icon={ICONS.chevronRight} size={14} className="oui-col-chev" />}
