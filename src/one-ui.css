@@ -346,7 +346,7 @@ main select { max-width: 100%; }
   :is([data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']):has([data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --oui-tint: none; }
   :is(.glass .panel, .panel.panel-glass):is([data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { background-image: none; }
   :is(.glass .panel, .panel.panel-glass):is([data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error'])::before { background-image: var(--oui-tint); }
-  :root:not(.dark) :is([data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --color-red-600: #b91c1c; --color-amber-700: #92400e; --color-gray-500: var(--color-gray-600, #4b5563); }
+  :is([data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']):not(.dark *) { --color-red-600: #b91c1c; --color-amber-700: #92400e; --color-gray-500: var(--color-gray-600, #4b5563); }
   .dark :is([data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --color-red-400: #fc8b8b; }
 
   /* <Sidebar mark="corner">: the current page marked by a line round its

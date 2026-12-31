@@ -244,7 +244,7 @@
 :is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']):has(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --oui-tint: none; }
 :is(.glass .panel, .panel.panel-glass):is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { background-image: none; }
 :is(.glass .panel, .panel.panel-glass):is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error'])::before { background-image: var(--oui-tint); }
-:root:not(.dark) :is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --color-red-600: #b91c1c; --color-amber-700: #92400e; --color-gray-500: var(--color-gray-600, #4b5563); }
+:is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']):not(.dark *) { --color-red-600: #b91c1c; --color-amber-700: #92400e; --color-gray-500: var(--color-gray-600, #4b5563); }
 .dark :is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --color-red-400: #fc8b8b; }
 
 /* A page's list inside a window (WindowColumns, columns.jsx; the rows are
