@@ -57,7 +57,7 @@ const SectionCard = ({ title, note, tone, chips, actions, fill, state, dot, chil
   return (
     <section aria-label={typeof title === 'string' ? title : undefined} className={`@container min-w-0 rounded-2xl panel p-4 ${fill ? 'flex flex-col ' : ''}${className}`} data-oui-state={wrong} {...rest}>
       <div ref={head} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-h-8">
-        <h3 className="min-w-0 text-base font-semibold text-gray-900 dark:text-white">{title}{(wrong || dot) && <StateDot state={wrong || dot} className="ml-2 align-middle" />}</h3>
+        <h3 className={`min-w-0 text-base font-semibold text-gray-900 dark:text-white ${wrong || dot ? 'flex items-center gap-2' : ''}`}>{wrong || dot ? <span className="min-w-0">{title}</span> : title}{(wrong || dot) && <StateDot state={wrong || dot} />}</h3>
         {(note || actions || beside) && (
           <div className="ml-auto min-w-0 flex flex-wrap items-center justify-end gap-2">
             {beside && <span data-chips="row" className="min-w-0 inline-flex">{chips}</span>}

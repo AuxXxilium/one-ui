@@ -447,7 +447,7 @@ The words on the card always say what it is; the colour never stands alone. A `S
 
 **A card that holds a group of like things** (drives, arrays, volumes, network ports) speaks for all of them: `state={cornerOf(states)}` is the worst of them. The things in it take `cornerIn(state)`, their own, so one sees which it is. One thing is tinted for one fault: a card holding a tinted thing keeps its own ground and has the dot alone.
 
-**Runs, off, busy** have no tint. The thing says so itself: its picture, a word, its switch, its Start and Stop. Only where nothing else does, and only for something that runs or protects and can be off, a `StateDot` stands beside the name: `run` green, `stop` grey, `busy` blue and breathing, with an accessible name (`says` for your own words). `SectionCard` takes it as `dot`; `SwitchTile` and `ThingRow` as `state`, with `warn` and `error` too.
+**Runs, off, busy** have no tint. The thing says so itself: its picture, a word, its switch, its Start and Stop. Only where nothing else does, and only for something that runs or protects and can be off, a `StateDot` stands beside the name: `run` green, `stop` grey, `busy` blue and breathing, with an accessible name (`says` for your own words). `SectionCard`, `SwitchTile` and `ThingRow` take it as `dot`, and `warn` and `error` as `state`.
 
 ```jsx
 <SectionCard title="immich" dot={running ? 'run' : 'stop'}>…</SectionCard>
