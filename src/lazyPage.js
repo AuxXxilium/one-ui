@@ -8,7 +8,8 @@ import { useState, useEffect } from 'preact/hooks';
 //   preloadPages([DisksTab, ...]);
 //
 // Used like the component itself. While its file is on the way it shows
-// `waiting`; once loaded it draws at once, on every later visit in the first
+// `waiting` (with words in it a function, () => <Loading message={t('...')} />:
+// this is called while the app loads, before there is a language); once loaded it draws at once, on every later visit in the first
 // render. `failed` is called when the file cannot be had: after an update of
 // the app its old files are gone, and a reload is the way on. Where nothing
 // reloads, it is asked for again every five seconds: a NAS out of reach for a
@@ -36,7 +37,8 @@ export const lazyPage = (load, { waiting = null, failed } = {}) => {
       get();
       return () => { on = false; clearTimeout(again); };
     }, []);
-    return Page ? h(Page, props) : waiting;
+    if (Page) return h(Page, props);
+    return typeof waiting === 'function' ? waiting() : waiting;
   };
   Lazy.preload = preload;
   return Lazy;

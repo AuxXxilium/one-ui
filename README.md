@@ -1479,7 +1479,7 @@ src/                  The preset (Preact + Tailwind)
   media.js              openMedia(): what the lightbox and the player show
   styles.js             inputClass, labelClass, hintClass
   icons.jsx             the icons, Icon, IconTile, IconLabel
-  components/           AppShell, Sidebar, AppearanceMenu, PageHeader, PageTabs, SideTabs, Card,
+  components/           AppShell, Sidebar, AppearanceMenu (and SettingsMenu, the gear), PageHeader, PageTabs, SideTabs, Card,
                         TabbedCard, Button, StatusBadge, Chips, Fold, Ring, ToggleSwitch,
                         AutoRefresh, Segmented, Modal, Toaster, CopyField, TimePicker,
                         Feedback (Loading, Empty, Notice, ProgressBar), ContextMenu

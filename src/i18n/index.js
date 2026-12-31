@@ -27,6 +27,8 @@ const subscribers = new Set();
 // come with the page that needs them (withPart).
 const wanted = new Set(['base']);
 const loaded = {};
+// Those of them that are in `catalog`.
+let there = new Set();
 
 export const getLang = () => current;
 // What was picked: a language's code, or '' for automatic.
@@ -40,24 +42,35 @@ export const onLangChange = (fn) => { subscribers.add(fn); return () => subscrib
 const read = (key) => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } };
 const plain = (m) => (m && m.default) || m || {};
 
+// A file that did not come is asked for again: on a busy NAS one request that
+// fails is no reason for a page in English.
+const AGAIN = [500, 1500, 4000];
+const ask = async (fn, lang, part) => {
+  for (let i = 0; ; i += 1) {
+    try { return plain(fn ? await fn(lang, part) : {}); } catch (e) { // eslint-disable-line no-await-in-loop
+      if (i >= AGAIN.length) throw e;
+      await new Promise((r) => { setTimeout(r, AGAIN[i]); }); // eslint-disable-line no-await-in-loop
+    }
+  }
+};
+
 // One part in one language: the app's file, and with 'base' One UI's own
-// words. A file that does not load leaves its texts in English.
+// words. One that cannot be had at all leaves its texts in English.
 const load = (lang, part) => {
   const key = `${lang}/${part}`;
   if (!loaded[key]) {
-    const get = (fn) => Promise.resolve().then(() => (fn ? fn(lang, part) : {})).then(plain);
-    loaded[key] = Promise.all(part === 'base' ? [get(conf.own), get(conf.load)] : [get(conf.load)])
+    loaded[key] = Promise.all((part === 'base' ? [conf.own, conf.load] : [conf.load]).map((fn) => ask(fn, lang, part)))
       .then((parts) => Object.assign({}, ...parts))
       .catch(() => { delete loaded[key]; return {}; });
   }
   return loaded[key];
 };
 const gather = async (lang) => {
-  if (lang === 'en') return {};
+  if (lang === 'en') return { texts: {}, names: [...wanted] };
   let names; let parts;
   // Once more where a page asked for its part meanwhile.
   do { names = [...wanted]; parts = await Promise.all(names.map((p) => load(lang, p))); } while (names.length < wanted.size); // eslint-disable-line no-await-in-loop
-  return Object.assign({}, ...parts.reverse());
+  return { texts: Object.assign({}, ...parts.reverse()), names };
 };
 
 let turn = 0;
@@ -65,11 +78,12 @@ const show = async (lang) => {
   const l = isLang(lang) ? lang : 'en';
   turn += 1;
   const mine = turn;
-  const texts = await gather(l);
+  const { texts, names } = await gather(l);
   // Another one was chosen while this one loaded.
   if (mine !== turn) return current;
   current = l;
   catalog = texts;
+  there = new Set(names);
   try { document.documentElement.lang = l; } catch (e) { /* no document */ }
   emit();
   return l;
@@ -99,9 +113,10 @@ export const browserLang = () => {
 //            where not (then the browser's): 'one-ui/i18n/dsm' has DSM's
 //   key      where this browser keeps what was picked
 //
-// Resolves with the language once its texts are there; after `wait` ms in any
-// case, and the texts follow when they come.
-export function startLang({ load: get, own, detect, key = 'arcLang', wait = 4000 } = {}) {
+// Resolves with the language once its texts are there: the first picture is in
+// the right language, however slow the NAS is. Only after `wait` ms it goes on
+// without them (a request that never ends), and the texts follow when they come.
+export function startLang({ load: get, own, detect, key = 'arcLang', wait = 60000 } = {}) {
   conf = { load: get, own, detect, key };
   const kept = read(key);
   choice = isLang(kept) ? kept : '';
@@ -125,12 +140,13 @@ export function chooseLang(code) {
 
 // A page with a part of the catalogs of its own (a long help), loaded with it:
 //   lazyPage(withPart('help', () => import('./Help')))
+// Pages may share a part: each waits for it, also where another one asked for
+// it first and it is still on its way.
 export const withPart = (part, get) => () => {
-  const first = !wanted.has(part);
   wanted.add(part);
   const l = current;
-  const texts = first && l !== 'en'
-    ? load(l, part).then((x) => { if (current === l) { catalog = { ...x, ...catalog }; } }) : null;
+  const texts = l !== 'en' && !there.has(part)
+    ? load(l, part).then((x) => { if (current === l && !there.has(part)) { catalog = { ...x, ...catalog }; there.add(part); } }) : null;
   return Promise.all([get(), texts]).then(([m]) => m);
 };
 

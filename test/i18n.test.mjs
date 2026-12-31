@@ -71,24 +71,28 @@ mkdirSync(dir, { recursive: true });
 await esbuild.build({
   stdin: { resolveDir: resolve('.'), loader: 'jsx', contents: `
     import { h, Fragment, render } from 'preact';
-    import { AppearanceMenu, Button, IconOnly, MenuButton, Modal, NoticeBell, TimePicker, isPlainAction, useTheme } from './src/index.js';
+    import { AppearanceMenu, SettingsMenu, Button, IconOnly, MenuButton, Modal, NoticeBell, TimePicker, isPlainAction, useTheme } from './src/index.js';
     import { startLang, useLang, withPart, t, tn, formatWhen, formatNumber, formatPercent, locale, serverTexts } from './src/i18n/index.js';
     import { own } from './src/i18n/own.js';
     import { dsmLang } from './src/i18n/dsm.js';
+    import { lazyPage } from './src/lazyPage.js';
     const app = { de: { Hello: 'Hallo', 'No {x}.': 'Kein {x}.' }, tr: { Hello: 'Merhaba' } };
     window.asked = [];
-    const load = async (lang, part) => { window.asked.push(lang + '/' + part); return part === 'help' ? { Long: 'Lang' } : app[lang] || {}; };
+    const load = async (lang, part) => { window.asked.push(lang + '/' + part); if (window.slow) await new Promise((r) => setTimeout(r, window.slow)); if (window.fails > 0) { window.fails -= 1; throw new Error('no answer'); } return part === 'help' ? { Long: 'Lang' } : app[lang] || {}; };
     window.i = { t, tn, formatWhen, formatNumber, formatPercent, locale, withPart, said: serverTexts(['No {x}.', 'Second.']) };
     const App = () => {
       window.drawn = (window.drawn || 0) + 1;
       const lang = useLang();
       const theme = useTheme({});
       return <IconOnly.Provider value={isPlainAction}><div>
-        <h1>{t('Hello')}</h1><AppearanceMenu {...theme} /><NoticeBell items={[]} /><MenuButton items={[{ label: 'x' }]} />
+        <h1>{t('Hello')}</h1>{location.search.includes('gear') ? <div style="position:absolute;right:4px;top:4px"><SettingsMenu {...theme} onMore={() => { window.more = (window.more || 0) + 1; }} /></div> : <AppearanceMenu {...theme} />}{window.Late && <window.Late />}<NoticeBell items={[]} /><MenuButton items={[{ label: 'x' }]} />
         <Button icon="trash" id="del">{t('Delete')}</Button><Button icon="search" id="find">{t('Search')}</Button><TimePicker value="" onChange={() => {}} />
         {location.search.includes('modal') && <Modal isOpen onClose={() => {}} title="x" onConfirm={() => {}}>{lang}</Modal>}
       </div></IconOnly.Provider>;
     };
+    if (location.search.includes('slow')) window.slow = 700;
+    if (location.search.includes('fails')) window.fails = 2;
+    if (location.search.includes('late')) window.Late = lazyPage(() => new Promise((r) => { window.come = () => r(() => <i>{t('Hello')}</i>); }), { waiting: () => <i>{t('Hello')}</i> });
     window.ready = (location.search.includes('plain') ? Promise.resolve('none') : startLang({ load, own, detect: dsmLang })).then((l) => { window.first = l; render(<App />, document.getElementById('app')); });` },
   bundle: true, splitting: true, outdir: dir, entryNames: 'app', format: 'esm', jsxFactory: 'h', jsxFragment: 'Fragment', alias: { react: 'preact/compat', 'react-dom': 'preact/compat' },
 });
@@ -155,6 +159,35 @@ try {
   await pick('');
   same([await a.frame.evaluate(() => [document.documentElement.lang, localStorage.arcLang === undefined]), await other.evaluate(() => document.documentElement.lang)], [['de', true], 'de'], 'Automatic again, in the other window as well');
   same(await a.frame.evaluate(async () => { const before = window.i.t('Long'); await window.i.withPart('help', async () => 1)(); return [before, window.i.t('Long')]; }), ['Long', 'Lang'], 'a part of the catalogs comes with its page');
+  await a.ctx.close();
+  // Slow, or a request that fails: the first picture waits for its language.
+  for (const q of ['slow=1', 'fails=1']) {
+    a = await open(`app.html?late=1&${q}`, 'de-DE');
+    same(await a.frame.evaluate(() => [window.first, document.querySelector('h1').textContent, document.querySelector('i').textContent]), ['de', 'Hallo', 'Hallo'], `${q}: German from the first picture, "loading" too`);
+    // Two pages share a part, the second one asked for while it is on its way.
+    if (q === 'slow=1') same(await a.frame.evaluate(async () => { const p = () => window.i.withPart('help', async () => 1)().then(() => window.i.t('Long')); return Promise.all([p(), p()]); }), ['Lang', 'Lang'], 'both pages of a shared part wait for it');
+    await a.ctx.close();
+  }
+  // The gear.
+  a = await open('app.html?gear=1', 'de-DE');
+  for (const [w, h] of [[900, 700], [390, 420], [320, 300]]) {
+    await a.page.setViewport({ width: w, height: h });
+    await a.page.focus('[title="Einstellungen"]');
+    await a.page.keyboard.press('Enter');
+    await a.frame.waitForSelector('[role="dialog"]');
+    const s = await a.frame.evaluate(() => { const b = document.querySelector('[role="dialog"]'), r = b.getBoundingClientRect(); return { in: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight, first: b.querySelector('select, button').tagName, last: [...b.querySelectorAll('button')].pop().textContent }; });
+    same(s, { in: true, first: 'SELECT', last: 'Weitere Einstellungen…' }, `the gear at ${w} x ${h}: inside the window, the language first, the app's own last`);
+    await a.page.keyboard.press('Escape');
+    same(await a.frame.evaluate(() => [document.querySelectorAll('[role="dialog"]').length, document.activeElement.title]), [0, 'Einstellungen'], 'Escape closes it, the focus is on the gear');
+  }
+  await a.page.click('[title="Einstellungen"]');
+  await a.frame.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].pop().click());
+  await new Promise((r) => { setTimeout(r, 60); });
+  same(await a.frame.evaluate(() => [window.more, document.querySelectorAll('[role="dialog"]').length]), [1, 0], 'More settings: closes the menu and calls the app');
+  await a.page.click('[title="Einstellungen"]');
+  await a.page.mouse.click(5, 280);
+  await new Promise((r) => { setTimeout(r, 60); });
+  same(await a.frame.evaluate(() => document.querySelectorAll('[role="dialog"]').length), 0, 'a press outside closes it');
   await a.ctx.close();
   // Every language draws every word of the components.
   for (const l of LANG_CODES) {

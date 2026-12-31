@@ -11,7 +11,7 @@ export { default as TopBar } from './components/TopBar';
 export { InWindow } from './components/desktop/context';
 export { default as RestartScreen } from './components/RestartScreen';
 export { default as Sidebar, NavBadges, badgesOf } from './components/Sidebar';
-export { default as AppearanceMenu, AppearancePanel } from './components/AppearanceMenu';
+export { default as AppearanceMenu, AppearancePanel, SettingsMenu } from './components/AppearanceMenu';
 export { default as PageHeader } from './components/PageHeader';
 export { default as PageTabs } from './components/PageTabs';
 export { default as SideTabs } from './components/SideTabs';

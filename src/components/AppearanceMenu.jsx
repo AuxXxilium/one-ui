@@ -1,5 +1,5 @@
 import { h, Fragment } from 'preact';
-import { useState, useEffect, useRef } from 'preact/hooks';
+import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { ACCENT_PRESETS, MENU_STYLES, swatchOf } from '../theme';
 import { wallpapers } from '../wallpapers';
 import { Icon } from '../icons';
@@ -65,7 +65,8 @@ const ChoiceButton = ({ active, onClick, label }) => (
   </button>
 );
 
-// The choices themselves: Mode as two buttons, Surface (solid or glass) only
+// The choices themselves: the language first, where the app has languages
+// (startLang), so it is found without looking for it; Mode as two buttons, Surface (solid or glass) only
 // when setGlass is passed, Menu (the navigation's look) only with setMenu,
 // Layout with a `layout` (useLayout), Color as a row
 // of dots with the one in use ringed, and Wallpaper with a `wallpaper`
@@ -73,12 +74,20 @@ const ChoiceButton = ({ active, onClick, label }) => (
 // account menu. `onDone` closes whatever holds them when a choice hands over
 // to something else - choosing a picture opens the file dialog. `t`
 // translates its words where the app has an i18n of its own; without one it is
-// One UI's (../i18n), and an app that started that (startLang) gets the choice
-// of the language here too.
+// One UI's (../i18n).
 export const AppearancePanel = ({
   dark, setDark, accent, setAccent, glass, setGlass, menu, setMenu, presets = ACCENT_PRESETS, layout, wallpaper, onDone, t = own,
 }) => (
   <Fragment>
+    {hasLangs() && (
+      <label className="grid gap-1.5">
+        <Heading>{t('Language')}</Heading>
+        <select className={inputClass} value={getLangChoice()} onChange={(e) => chooseLang(e.currentTarget.value)}>
+          <option value="">{t('Automatic')}</option>
+          {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
+        </select>
+      </label>
+    )}
     <div className="px-0.5 pt-0.5 text-xs font-semibold text-gray-500 dark:text-gray-400">{t('Mode')}</div>
     <div className="grid grid-cols-2 gap-1">
       <ModeButton active={!dark} onClick={() => setDark(false)} icon="sun" label={t('Light')} />
@@ -183,68 +192,132 @@ export const AppearancePanel = ({
         )}
       </Fragment>
     )}
-    {hasLangs() && (
-      <label className="grid gap-1.5">
-        <Heading>{t('Language')}</Heading>
-        <select className={inputClass} value={getLangChoice()} onChange={(e) => chooseLang(e.currentTarget.value)}>
-          <option value="">{t('Automatic')}</option>
-          {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}
-        </select>
-      </label>
-    )}
   </Fragment>
 );
 
-// Light/dark and the accent behind one sun/moon button. Takes what useTheme
-// returns: <AppearanceMenu {...theme} />.
+// The button and its box, for both menus below. The box hangs under the button
+// and always fits into the window: moved to the side where it would run out,
+// and scrolling inside where the window is low.
+//
+// It closes on a press outside, on Escape (the focus goes back to the button)
+// and when Tab leaves it.
+const EDGE = 8;
+const Popup = ({ label, button, className = '', children }) => {
+  const [open, setOpen] = useState(false);
+  const [fit, setFit] = useState({ max: undefined, shift: 0 });
+  const wrapRef = useRef(null);
+  const btnRef = useRef(null);
+  const boxRef = useRef(null);
+
+  // Listeners only while open.
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (el) => wrapRef.current && !wrapRef.current.contains(el);
+    // composedPath: in an app inside a shadow root the target is its host.
+    const onDown = (e) => { if (outside(e.composedPath ? e.composedPath()[0] : e.target)) setOpen(false); };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      if (btnRef.current) btnRef.current.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  // Before the browser paints, so it is never seen in the wrong place.
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const place = () => {
+      const box = boxRef.current, wrap = wrapRef.current;
+      if (!box || !wrap) return;
+      const w = wrap.getBoundingClientRect();
+      const right = Math.min(w.right, window.innerWidth - EDGE);
+      const left = Math.max(EDGE, right - box.offsetWidth);
+      setFit({ max: Math.max(120, window.innerHeight - w.bottom - 8 - EDGE), shift: Math.round(w.right - left - box.offsetWidth) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open]);
+
+  return (
+    <div className="relative" ref={wrapRef}
+      onFocusOut={(e) => { if (open && e.relatedTarget && !wrapRef.current.contains(e.relatedTarget)) setOpen(false); }}>
+      <button
+        ref={btnRef}
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
+        aria-label={label}
+        aria-haspopup="true"
+        aria-expanded={open}
+        title={label}
+      >
+        {button}
+      </button>
+
+      {open && (
+        <div
+          ref={boxRef}
+          className={`absolute mt-2 max-w-[calc(100vw-1rem)] grid gap-1.5 rounded-xl panel panel-menu shadow-xl p-2 z-50 overflow-y-auto overscroll-contain scrollbar-thin ${className}`}
+          style={{ right: `${fit.shift}px`, maxHeight: fit.max ? `${fit.max}px` : undefined }}
+          role="dialog"
+          aria-label={label}
+        >
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// An app's settings behind one gear, the last icon at the right end of the
+// head: bell, "?", gear. In it the choices every app has (AppearancePanel, the
+// language first), and with `onMore` a last row that leads to the app's own:
+//
+//   <SettingsMenu {...theme} onMore={() => setSettingsOpen(true)} />
+//
+// It takes what AppearancePanel takes. The row closes the menu and calls
+// onMore: a dialog, or the page of the navigation the settings are on.
+export const SettingsMenu = ({ onMore, t = own, ...theme }) => (
+  <Popup label={t('Settings')} button={<Icon icon="gear" size={20} />} className="w-64">
+    {(close) => (
+      <Fragment>
+        <AppearancePanel {...theme} t={t} onDone={close} />
+        {onMore && (
+          <button
+            type="button"
+            onClick={() => { close(); onMore(); }}
+            className="mt-0.5 flex items-center gap-2 px-2.5 py-2 rounded-lg text-[13px] text-left bg-black/5 dark:bg-white/10 text-gray-900 dark:text-white hover:bg-black/10 dark:hover:bg-white/15 transition-colors"
+          >
+            <Icon icon="settings" size={16} className="shrink-0" />
+            <span className="flex-1 min-w-0">{t('More settings…')}</span>
+            <Icon icon="chevronRight" size={14} className="shrink-0 opacity-60" />
+          </button>
+        )}
+      </Fragment>
+    )}
+  </Popup>
+);
+
+// The same choices behind a sun or moon, for an app without settings of its
+// own that has not moved to SettingsMenu. Takes what useTheme returns:
+// <AppearanceMenu {...theme} />.
 //
 // Surface - solid or glass boxes - shows only when setGlass is passed, so an
 // app that does not offer glass does not get the row.
 const AppearanceMenu = (theme) => {
   const { dark } = theme;
   const tr = theme.t || own;
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef(null);
-
-  // Close on an outside click or Escape. Listeners only while open.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDown = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
-    };
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
   return (
-    <div className="relative" ref={wrapRef}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="p-2 rounded-lg hover:bg-white/70 dark:hover:bg-white/10 transition-colors"
-        aria-label={tr('Appearance')}
-        aria-haspopup="true"
-        aria-expanded={open}
-        title={tr('Appearance')}
-      >
-        <Icon icon={dark ? 'sun' : 'moon'} size={20} className={dark ? 'text-yellow-500' : 'text-gray-600'} />
-      </button>
-
-      {open && (
-        <div
-          className={`absolute right-0 mt-2 min-w-[200px] ${theme.wallpaper ? 'w-64' : ''} max-w-[calc(100vw-2rem)] grid gap-1.5 rounded-xl panel panel-menu shadow-xl p-2 z-50`}
-          role="dialog"
-          aria-label={tr('Appearance')}
-        >
-          <AppearancePanel {...theme} onDone={() => setOpen(false)} />
-        </div>
-      )}
-    </div>
+    <Popup label={tr('Appearance')} button={<Icon icon={dark ? 'sun' : 'moon'} size={20} className={dark ? 'text-yellow-500' : 'text-gray-600'} />}
+      className={theme.wallpaper ? 'w-64' : 'min-w-[200px]'}>
+      {(close) => <AppearancePanel {...theme} onDone={close} />}
+    </Popup>
   );
 };
 
