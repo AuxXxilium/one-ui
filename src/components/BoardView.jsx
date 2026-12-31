@@ -20,6 +20,11 @@ import { t } from '../i18n';
 const MIN_WIDTH = 440;
 // With `large`: from this width on the drawing and the names are bigger.
 const LARGE_WIDTH = 620;
+// A width once enough stays enough until it is this much less, more than a
+// scroll bar takes. The bigger drawing made the page higher, its scroll bar took
+// the width back, the smaller one let the bar go again: without end, inside one
+// frame, and the browser's tab stood still.
+const KEEP = 24;
 // The share of the width the large drawing takes, and the most it takes in a
 // box that is higher than it needs, instead of standing small in an empty one.
 const SHARE = 0.42;
@@ -247,11 +252,14 @@ const BoardView = ({ onWide, drawing, at, lineClass = 'text-blue-500 dark:text-b
   const [lines, setLines] = useState([]);
   useEffect(() => { if (onWide) onWide(wide); }, [wide]);
 
+  const had = useRef({});
   const measure = () => {
     const el = box.current;
     if (!el) return;
-    const w = el.clientWidth >= MIN_WIDTH;
-    const l = !!large && el.clientWidth >= LARGE_WIDTH;
+    const enough = (width, was) => el.clientWidth >= width - (was ? KEEP : 0);
+    const w = enough(MIN_WIDTH, had.current.w);
+    const l = !!large && enough(LARGE_WIDTH, had.current.l);
+    had.current = { w, l };
     setWide(w);
     setBig(l);
     if (l) setShare(Math.round(Math.min(TALL_SHARE, Math.max(SHARE, (el.clientHeight - (board ? NAME_HEIGHT : 0)) / el.clientWidth)) * 200) / 200);
