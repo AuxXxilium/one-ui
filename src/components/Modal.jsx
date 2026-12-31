@@ -1,5 +1,6 @@
 import { h, Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
 import Button, { IconOnly } from './Button';
 import { Icon } from '../icons';
 import { t } from '../i18n';
@@ -29,6 +30,14 @@ let lockPage = () => {
   return () => { document.body.style.overflow = before; };
 };
 export const setPageLock = (fn) => { lockPage = fn; };
+
+// Where dialogs are drawn: in <body>, whatever opened them. A card is a
+// stacking context of its own (.panel under glass), and so is anything with a
+// blur or a transform: a dialog drawn inside one lay under the next card. Only
+// an app that lives in a shadow root, whose styles end there, hands in another
+// place (setDialogHome), or null for where the dialog is written.
+let home = () => document.body;
+export const setDialogHome = (fn) => { home = fn; };
 let locks = 0;
 let release = null;
 const holdPage = () => {
@@ -203,7 +212,7 @@ const Modal = ({
     </div>
   );
 
-  return (
+  const dialog = (
     // data-modal lets a page's right-click menu tell a click inside a dialog
     // from one on the page behind it.
     <IconOnly.Provider value={false}>
@@ -224,6 +233,8 @@ const Modal = ({
       </div>
     </IconOnly.Provider>
   );
+  const at = home && home();
+  return at ? createPortal(dialog, at) : dialog;
 };
 
 export default Modal;
