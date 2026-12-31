@@ -285,7 +285,7 @@ const HelpDialog = ({ open, onClose }) => (
           <li>a table takes a list of objects, <Code>{'[{ "id": "ORD-1", "status": "Paid" }]'}</Code>, each column by its field; a badge column colours words like Paid, Pending and Failed</li>
           <li>a progress bar takes 0 to 1, or a percent</li>
           <li>a <b>State</b> takes the whole head of a page, <Code>{'{ "state": "warning", "title": "One drive needs a look", "finding": "Disk 4 is warm" }'}</Code>, and each ring the field named on its line; figures, facts and a volume read their fields the same way</li>
-          <li>a status corner (on a card, figure or fact, <b>Status corner</b> set to From the server) takes a word: <Code>{'{ "state": "running" }'}</Code> turns it green; paused amber, failed red, starting blue, stopped grey, anything else shows none</li>
+          <li>a state (on a card, figure or fact, <b>State</b> set to From the server) takes a word: <Code>{'{ "state": "running" }'}</Code> puts a green dot after a card’s title, starting a blue one, stopped a grey one; paused has an amber tint and dot, failed a red one, anything else shows none</li>
         </ul>
       </div>
       <div>

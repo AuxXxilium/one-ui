@@ -62,16 +62,15 @@ export const NavBadges = ({ item }) => {
 //
 // The current page is a white pill lifted off the wash, its icon on a tile
 // filled in the accent, the glyph in the accent's contrast colour; its label
-// keeps the colour every row has. No bar and no edge: edges belong to the
-// status corner alone (the owner's navigation mark, 2026-12-22, "filled
-// tile"). Everything else is transparent until hovered, so the sidebar reads
+// keeps the colour every row has. No bar and no edge (the owner's
+// navigation mark, 2026-12-22, "filled tile"). Everything else is transparent until hovered, so the sidebar reads
 // as part of the ground, not a second panel. The pill is a .panel, so it
 // turns glass with the cards.
 //
 // mark="raised" makes the pill a translucent step deeper than the ground
 // instead of card-coloured, as the columns layout's selected row;
-// mark="corner" marks the current page with the status corner's shape in the
-// accent (one-ui.css .nav-corner) instead of the filled tile.
+// mark="corner" marks the current page with a line round its upper left corner in
+// the accent (one-ui.css .nav-corner) instead of the filled tile.
 //
 // All that is the Simple look and an app's that offers no choice of menus;
 // One UI and Corner draw the rows as the columns layout does (columns.css), in

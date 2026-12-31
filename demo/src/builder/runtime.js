@@ -56,8 +56,8 @@
     //                page's data again, data-confirm asks first, data-then
     //                goes to an address once data-action has answered
     //   the user     data-source on the user menu says who is signed in
-    //   a corner     data-state-source (with data-state-field and
-    //                data-state-refresh) colours a box's status corner,
+    //   a state      data-state-source (with data-state-field and
+    //                data-state-refresh) says how a box is, in
     //                data-oui-state, from the word the server answers with
     //   a ring       data-ring with data-source: a share, 0 to 1 or a percent
     //   page tabs    switched by one-ui-plain.js; every tab's panel is read
@@ -85,9 +85,10 @@
     };
     const toneOf = (word) => Object.keys(TONES).find((t) => TONES[t].includes(String(word).trim().toLowerCase()));
 
-    // The colour of a status corner (data-state-source): green runs, amber
-    // needs a look, red failed, blue is busy, grey stopped. A word that is
-    // not here, or a reading that is fine, shows no corner. Add the words
+    // The state of a box (data-state-source): a tint, amber
+    // needs a look, red failed, and a dot after a card's title, green runs,
+    // blue is busy, grey stopped. A word that is not here shows
+    // nothing. Add the words
     // your server uses; it may also send ok, warn, error, busy or stop.
     const STATES = {
         ok: ['ok', 'run', 'running', 'active', 'online', 'up', 'enabled', 'on', 'protected', 'healthy'],
@@ -207,8 +208,8 @@
         }
     }
 
-    // A status corner from the server: the word in its field picks the
-    // colour. When it cannot be read, the corner goes red.
+    // A state from the server: the word in its field picks the colour.
+    // When it cannot be read, it says failed.
     async function loadState(el) {
         try {
             const v = pick(await api(el.dataset.stateSource), el.dataset.stateField);

@@ -424,7 +424,7 @@ const DEFS = {
     },
     fields: [
       text('label', 'What they hang on'), text('note', 'A word beside it', { placeholder: 'None' }), icon(),
-      area('items', 'Tiles', { rows: 6, mono: true, hint: 'One a line: Name | hdd, ssd or an icon | state | facts. The state is ok, warn, error, busy or off: the tile’s corner.' }),
+      area('items', 'Tiles', { rows: 6, mono: true, hint: 'One a line: Name | hdd, ssd or an icon | state | facts. The state is ok, warn, error, busy or off.' }),
     ],
     view: (p) => <Wired p={p} />,
   },
@@ -432,7 +432,7 @@ const DEFS = {
     label: 'Volume', icon: 'database', group: 'Cards',
     hint: 'How full it is, what it is made of, and whether a drive may fail',
     props: {
-      title: 'data', chips: 'RAID 6; btrfs', state: 'ok', used: '56', free: '7 TB free', of: 'of 16 TB', safe: '2 drives may fail.', guarded: true, cacheWord: 'SSD cache',
+      title: 'data', chips: 'RAID 6; btrfs', state: '', used: '56', free: '7 TB free', of: 'of 16 TB', safe: '2 drives may fail.', guarded: true, cacheWord: 'SSD cache',
       drives: 'Disk 1 | hdd | ok | 8 TB, 31 °C\nDisk 2 | hdd | ok | 8 TB, 32 °C\nDisk 3 | hdd | ok | 8 TB, 31 °C\nDisk 4 | hdd | ok | 8 TB, 33 °C\nSSD 1 | ssd | ok | 1 TB | cache',
       source: '', field: '', refresh: '', stateSource: '', stateField: '', stateRefresh: '',
     },

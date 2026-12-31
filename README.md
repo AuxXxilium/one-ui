@@ -373,7 +373,7 @@ Add `badge` to show **notification bubbles** after a page's name, in the sidebar
 
 The tones are the accent colour (no tone), `danger` (red, for something that needs attention), `success` (green) and `quiet` (grey, for something that is just busy). A count of 0 shows nothing. When the sidebar is narrowed to icons, a page with bubbles gets a dot on its icon instead: red, or the accent colour if all its bubbles are quiet. A folded section shows the dot next to its heading. On a phone, the round menu button adds up the bubbles: only the red ones while there are any (then it is red and pulses), otherwise all but the quiet ones.
 
-The current page is a white pill with its icon on a tile filled in the accent, the glyph in the accent's contrast colour; no bar and no edge, since edges and corners belong to the [status corner](#status-corner) alone. Its label keeps the colour every row has. With `mark="raised"` the pill is a translucent step deeper than the ground instead, as the columns layout's selected row; with `mark="corner"` (on `AppShell`: `navMark="corner"`) it is marked by the [status corner](#status-corner)'s shape in the accent colour instead. The ☰ button shrinks the sidebar to icons only. The sidebar ends after its last entry; only one longer than the window reaches its foot and scrolls.
+The current page is a white pill with its icon on a tile filled in the accent, the glyph in the accent's contrast colour; no bar and no edge, since an edge means [something is wrong](#state). Its label keeps the colour every row has. With `mark="raised"` the pill is a translucent step deeper than the ground instead, as the columns layout's selected row; with `mark="corner"` (on `AppShell`: `navMark="corner"`) it is marked by a line round its upper left corner in the accent colour instead. The ☰ button shrinks the sidebar to icons only. The sidebar ends after its last entry; only one longer than the window reaches its foot and scrolls.
 
 ### PageHeader
 
@@ -425,30 +425,34 @@ The current page is a white pill with its icon on a tile filled in the accent, t
 | `fill` | As tall as the box around it, for cards side by side of the same height. |
 | `iconTone` | Colours the icon to show a state, e.g. `"text-red-500"` for failed. `iconSpin` makes it turn. |
 | `glass` | Makes only this card see-through. |
-| `state` | The [status corner](#status-corner): `"ok"`, `"warn"`, `"error"`, `"busy"` or `"stop"`. |
+| `state` | Something is [wrong](#state): `"warn"` or `"error"`. |
 | `overflow="visible"` | Lets a drop-down menu stick out of the card instead of being cut off. Under glass the card is lifted above the cards after it while the menu is open, so they do not cover it - when the menu is a `<details>`, or its button carries `aria-expanded="true"`. |
 
-#### Status corner
+#### State
 
-**A thing's state at a glance:** a short coloured line along the card's upper-left corner that follows its rounding and fades out, with a soft glow in the corner. Set `state` on a `Card` or an `InfoTile`, or `data-oui-state` on any box with rounded corners.
+**What is wrong with a thing, at a glance:** an even, gentle tint over its card, amber or red, and a dot of that colour beside the title. Set `state` on a `Card`, an `InfoTile` or a `SectionCard`, or `data-oui-state` on any box with rounded corners (the tint alone; put a `StateDot` beside its name).
 
 | `state` | Colour | For |
 |---|---|---|
-| `ok` (or `run`) | green | something that runs or protects: a running machine, a service, a firewall that is on |
 | `warn` (or `pause`) | amber | paused, or needs a look |
 | `error` | red | failed, or found something |
-| `busy` (or `start`) | blue, breathing | starting, stopping, working |
-| `stop` | grey | stopped, switched off |
-| none, or `""` | nothing | |
+| any other, or none | nothing | |
 
 ```jsx
-<Card title="web-01" subtitle="2 vCPU · 4 GB" icon="monitor" state={vm.running ? 'ok' : 'stop'}>…</Card>
+<Card title="web-01" subtitle="2 vCPU · 4 GB" icon="monitor" state={vm.failed ? 'error' : ''}>…</Card>
 <InfoTile label="Free memory" value="1.2 GB" state={free < 0.1 ? 'warn' : ''} />
 ```
 
-**A card that holds a group of like things** (drives, arrays, volumes, network ports) speaks for all of them: `state={cornerOf(states)}` is the worst of them, green when all that is in use is fine, grey when nothing is, none while one is `'unknown'`. The things in it take `cornerIn(state)`: none while fine, their own when they are not, so one sees which it is.
+The words on the card always say what it is; the colour never stands alone. A `StateCard` has the tint and its coloured glyph, no dot. Rows of a list or a menu have the dot alone.
 
-Use green and grey only for things that run or protect. A reading with a plain "fine" (free memory, a temperature, a disk's health) sets no state while it is fine, so it only ever shows amber or red: a page full of green corners says nothing. Leave the corner off where the state is already plain to see, say a list row whose own switch or Start and Stop buttons tell it.
+**A card that holds a group of like things** (drives, arrays, volumes, network ports) speaks for all of them: `state={cornerOf(states)}` is the worst of them. The things in it take `cornerIn(state)`, their own, so one sees which it is. One thing is tinted for one fault: a card holding a tinted thing keeps its own ground and has the dot alone.
+
+**Runs, off, busy** have no tint. The thing says so itself: its picture, a word, its switch, its Start and Stop. Only where nothing else does, and only for something that runs or protects and can be off, a `StateDot` stands beside the name: `run` green, `stop` grey, `busy` blue and breathing, with an accessible name (`says` for your own words). `SectionCard` takes it as `dot`; `SwitchTile` and `ThingRow` as `state`, with `warn` and `error` too.
+
+```jsx
+<SectionCard title="immich" dot={running ? 'run' : 'stop'}>…</SectionCard>
+<h3>web-01 <StateDot state="busy" says="Starting" /></h3>
+```
 
 ### TabbedCard
 
@@ -1289,8 +1293,8 @@ import 'one-ui/columns.css';
 - `GlyphTile`, `HUES` - a glyph on a neutral tile in one of six muted hues (`blue green red amber violet gray`); the selected row's tile is filled in the row's hue (the accent where the row has none), the glyph in a contrasting colour.
 - `ColumnContent` - for a page that knows its list itself: it hands the list out from inside, and whoever holds the page puts it where the list goes. In a window of the [desktop](#desktop) it stands on the left inside the window without any more to do (names, glyphs alone or one level at a time, by the window's width). An app with a frame of its own holds it with `createColumnSlot()`, `<ColumnHost.Provider value={{ slot }}>` and `<ColumnSlot slot={slot} />`.
 - `DetailTop` (a thing's views as tabs first, the page's controls at the end), `ActionRow` (its actions in one row that never wraps; show the glyphs alone when `useColumns().narrow`).
-- The selected row (the navigation mark, the same in the sections, the lists, the tablet rail and the phone's drill-down): a step deeper than the ground and its glyph tile filled; no bar and no edge, so edges and corners always mean a status. A row without a glyph gets the step alone.
-- `stateEdge(state)` - the status corner of a card. Only for the state of things that run or matter, and for attention (`warn`, `error`, `busy`) anywhere; never green or grey on a plain on/off setting.
+- The selected row (the navigation mark, the same in the sections, the lists, the tablet rail and the phone's drill-down): a step deeper than the ground and its glyph tile filled; no bar and no edge, since an edge means something is wrong. A row without a glyph gets the step alone.
+- `stateEdge(state)` - the classes of a card's [tint](#state) for `warn` and `error`, nothing for any other. A row (`NavRow`, a `GroupedList` item) with such a `state` has a dot after its name.
 
 `npm test` checks the layout in headless Chrome (`test/columns.test.mjs`), the controls and the desktop (`test/components.test.mjs`), and the page builder's column elements, from the palette to the file it writes at 1700, 900 and 393 px (`test/builder.test.mjs`, after `npm run build`). `test/parts.test.mjs` does the same for its cards, pictures, figures and dialogs, and checks that a design made before them opens and is written exactly as it was.
 
@@ -1359,11 +1363,11 @@ Headings, paragraphs, links, `code`, form fields, checkboxes and radio buttons a
 | `oui-card` › `oui-card-header`, `oui-card-body` | A card with a title bar. Add `oui-glass` for a see-through card. |
 | `oui-tile` › `oui-tile-label`, `oui-tile-value` | One fact in a grey box. |
 | `oui-stat` › `oui-stat-label`, `oui-stat-value` | A big number in a grey box. |
-| `data-oui-state="ok"` / `"warn"` / `"error"` / `"busy"` / `"stop"` | The [status corner](#status-corner) on a card, tile or figure. |
+| `data-oui-state="ok"` / `"warn"` / `"error"` / `"busy"` / `"stop"` | Its [state](#state): `warn` and `error` a gentle tint; on a card with a title bar each a dot after the title. |
 | `oui-btn` + `oui-btn-primary` / `-outline` / `-success` / `-warning` / `-danger` / `-ghost` | Buttons. A plain `oui-btn` is the grey one, `-ghost` has no fill until hovered. Add `oui-btn-icon` for a square button with only an icon. |
 | `oui-badge` + `oui-badge-success` / `-warning` / `-error` / `-info` | Status words. |
 | `oui-chips` | Badges inside it join into one pill, for the figures of one thing. |
-| `oui-dot` + `oui-dot-success` / `-warning` / `-error` | A small status dot. |
+| `oui-dot` + `oui-dot-success` / `-warning` / `-error` / `-busy` | A small status dot. |
 | `oui-notice` + `oui-notice-success` / `-warning` / `-error` | Message boxes. |
 | `oui-segmented` | A row of `<button>`s; give the chosen one `aria-selected="true"`. |
 | `oui-tabs` · `oui-tab-panel` | [PageTabs](#pagetabs): a row of `<button role="tab" aria-controls="…">`, sharing the width and going on in a second row where they do not fit; `oui-tab-count` is a number beside a name. The script shows the panel a tab names and hides the others. |
@@ -1446,10 +1450,10 @@ A drag-and-drop designer for One UI, in the demo. Make your pages from One UI's 
 - **Take it away:** **Download** saves the app as one file with One UI written into it, so it works wherever it is opened. **Code** shows the same file to copy, or only one page's markup to paste into a page of your own; **Preview** opens it in a new tab. The builder keeps your project in the browser.
 - **Import:** brings a design back to change it: a file the builder wrote (from any version of it, brought up to date as it opens), the project as JSON (**Code** ▸ The project), or One UI markup without a project in it, such as one page's markup from **Code**, which is rebuilt into elements from its `oui-` classes; what is no element of the builder's is kept as your own HTML, and the builder says which parts those are. Pick a file, drop it on the box, or paste the text. Pages alone are added to the app; a whole app takes the place of the one open (Ctrl+Z brings that back).
 - **More of One UI:** page tabs (the views of a page across the top, each tab with its own elements), rings, chips, the user menu's badge on the disc and a count beside an entry, a question asked first in a One UI dialog, and the app's own words (the appearance choices, the user menu's button, the dialog's buttons) in English, German, French, Spanish or Russian.
-- **Status corner:** a card, a figure or a fact can carry a [status corner](#status-corner), set by hand or read from the server: the word it answers with (running, paused, failed, starting, stopped, or ok, warn, error, busy, stop) picks the colour. In **The app**, the page list can mark the current page with a corner instead of a bar.
+- **State:** a card, a figure or a fact can carry a [state](#state), set by hand or read from the server: the word it answers with (running, paused, failed, starting, stopped, or ok, warn, error, busy, stop) picks the colour: a tint where something is wrong, a dot after a card's title. In **The app**, the page list can mark the current page with a corner instead of a bar.
 - **Cards, pictures and figures:** the parts a page made of pictures is built from, drawn by One UI's own components, so they look in the builder as they do in an app. **Cards:** a **State** (how it is in one sentence, what is wrong and what puts it right, with rings beside it), a **Section**, a **Volume** with its drives and the SSD cache beside them, **Wired tiles** (a controller and what hangs on it, in two columns), **Things**, a **Tabbed card**, **Side tabs**, a **Fold** and an **Empty page**. **Pictures:** drives, a drive layout, a mainboard, a way map, a path, app tiles, a machine, a graphics card, fans, thermometers and the small drawings. **Data:** figures, facts, usage, shares, a capacity bar, core bars, a trend line, speed marks, a timeline, a file list, a value to copy and one that stays covered until asked for. **Forms** and **Actions** have choice cards, a switch tile, a "…" menu and a bell. Lists are typed one a line, the values split by `|`; the field says in which order. A file with any of these also carries their stylesheet and script, a file without them does not.
 - **Dialogs:** a **Dialog** holds fields and one button at its bottom; a **Step dialog** goes through two to four steps to an overview whose pencils lead back. On the canvas they stand open in the page so you can fill them; in the file a button set to **Open a dialog** opens the one with that name. With **Send to** set, its fields go to the server and it closes once they are taken.
-- **Columns:** the [columns layout](#columns) as elements of its own (the **Columns** group): a **Column shell** (sections | list | content, the sections as glyphs alone on a tablet, one column at a time on a phone with a back button naming the level before, Back and a swipe from the left edge going up one), a **Grouped list** (rows with a glyph tile and a short status on the right), a **Machine list** (an "All" row with the count, each machine with its state dot, a line of what it has and CPU and RAM rings while it runs, a filter from four machines), an **Icon tile** in one of the six muted hues, a **Detail view** (the views as tabs first, the card with its status corner, the actions in one row under it that never wraps) and a **Status card**, whose corner is only for something that runs or needs attention. A row's **opens** names a **Column view**: picking the row shows that view and hides the ones beside it, so sections open their lists and rows their content. The picked row carries the navigation mark: a step deeper than the ground with its glyph tile filled in the row's hue (no bar, no edge), which the page list carries too. **The app** ▸ Selected page and row marked by picks the mark for both: **Filled tile** (the default for new projects), **Raised** (a step deeper with a bar in the row's hue down its left edge), **Left bar** (a card-coloured row with the bar, the loaders' old mark) or **A corner**; the file carries it as `oui-mark-…` on `<body>` and `oui-nav-tile` / `oui-nav-raised` / `oui-nav-corner` on the page list, and projects saved before keep their mark. The canvas lays the shell out for the width it is seen at; on the phone a row or a back button on the canvas goes where it would go in the file. The templates **Settings in three columns** and **Machine list** start a page with them. A file with a column element carries `columns.css` and the script that switches the columns.
+- **Columns:** the [columns layout](#columns) as elements of its own (the **Columns** group): a **Column shell** (sections | list | content, the sections as glyphs alone on a tablet, one column at a time on a phone with a back button naming the level before, Back and a swipe from the left edge going up one), a **Grouped list** (rows with a glyph tile and a short status on the right), a **Machine list** (an "All" row with the count, each machine with its state dot, a line of what it has and CPU and RAM rings while it runs, a filter from four machines), an **Icon tile** in one of the six muted hues, a **Detail view** (the views as tabs first, the card with its state, the actions in one row under it that never wraps) and a **Status card** for something that runs. A row's **opens** names a **Column view**: picking the row shows that view and hides the ones beside it, so sections open their lists and rows their content. The picked row carries the navigation mark: a step deeper than the ground with its glyph tile filled in the row's hue (no bar, no edge), which the page list carries too. **The app** ▸ Selected page and row marked by picks the mark for both: **Filled tile** (the default for new projects), **Raised** (a step deeper with a bar in the row's hue down its left edge), **Left bar** (a card-coloured row with the bar, the loaders' old mark) or **A corner**; the file carries it as `oui-mark-…` on `<body>` and `oui-nav-tile` / `oui-nav-raised` / `oui-nav-corner` on the page list, and projects saved before keep their mark. The canvas lays the shell out for the width it is seen at; on the phone a row or a back button on the canvas goes where it would go in the file. The templates **Settings in three columns** and **Machine list** start a page with them. A file with a column element carries `columns.css` and the script that switches the columns.
 - **Link your backend:** set the server's address once (it is `API_BASE` in the file), then pick what reads from it or sends to it. A table, a figure, a progress bar, a state, facts or a volume reads JSON from its address when its page is shown, and again every few seconds if you ask; a form sends its fields as JSON and can fill them first; a button can call the server. Each address is an ordinary `data-` attribute on its element, and the file's script says what it does, so changing it later by hand is easy too. The **?** in the builder explains it with examples.
 
 | The file it makes | On a phone |

@@ -8,7 +8,7 @@ import { applyAccent, applyDark, applyMenu } from '../src/theme';
 // The columns layout with made-up machines, for test/columns.test.mjs:
 // ?side=1 adds the sections column, ?named=1 says the app's header names
 // the list, ?dark=1 the dark look, ?menu=one|corner|simple the menu's look,
-// ?state=1 a status corner on a section.
+// ?state=1 a section that needs a look.
 const q = new URLSearchParams(location.search);
 applyAccent('blue');
 applyDark(q.get('dark') === '1');

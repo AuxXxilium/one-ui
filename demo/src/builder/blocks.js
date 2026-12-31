@@ -113,14 +113,14 @@ const usageRings = (cpu, ram) => (known(cpu) || known(ram)) && el('span', { clas
   known(cpu) && miniRing(cpu, Number(cpu) > 85 ? '#ef4444' : '#3b82f6', 'CPU'),
   known(ram) && miniRing(ram, Number(ram) > 90 ? '#ef4444' : '#a855f7', 'RAM'));
 
-// The status corner of a thing that runs: only running and attention, never
-// green or grey on a plain setting (its switch says it).
+// The state of a thing that runs: a dot after its title, and a tint where
+// something is wrong.
 const runStateFields = () => {
   const [, ...rest] = stateFields();
-  return [choose('state', 'Status corner', [
-    ['', 'None'], ['run', 'Green: running'], ['pause', 'Amber: paused, needs a look'], ['error', 'Red: failed'],
-    ['busy', 'Blue, breathing: starting, working'], ['server', 'From the server'],
-  ], { hint: 'Only for the state of something that runs, and for attention. A plain setting gets none: its switch says it.' }), ...rest];
+  return [choose('state', 'State', [
+    ['', 'None'], ['run', 'Running (green dot)'], ['stop', 'Off (grey dot)'], ['busy', 'Starting, working (blue dot)'],
+    ['pause', 'Paused, needs a look (amber tint)'], ['error', 'Failed (red tint)'], ['server', 'From the server'],
+  ], { hint: 'A dot after the title for something that runs and can be off, a tint too where something is wrong. A plain setting gets none: its switch says it.' }), ...rest];
 };
 
 const TONES = [['info', 'Accent (information)'], ['success', 'Green (done, fine)'], ['warning', 'Amber (needs a look)'], ['error', 'Red (failed)']];
@@ -394,7 +394,7 @@ export const BLOCKS = {
   },
   detail: {
     label: 'Detail view', icon: 'monitor', group: 'Columns',
-    hint: 'A thing’s views as tabs first, its card with the status corner, its actions in one row below',
+    hint: 'A thing’s views as tabs first, its card with its state, its actions in one row below',
     props: {
       tabs: 'Overview\nHardware\nSnapshots\nLogs', title: 'web-01', subtitle: 'Debian 13 · 4 vCPU · 8 GB', state: 'run',
       actions: 'Console | terminal | primary | The console opens.\nRestart | refresh | | Restarting.\nStop | stop | | Stopping.\nDelete | trash | danger | Deleted.',
@@ -430,7 +430,7 @@ export const BLOCKS = {
   },
   statuscard: {
     label: 'Status card', icon: 'activity', group: 'Columns',
-    hint: 'A card for something that runs: the status corner says running, paused, failed or starting',
+    hint: 'A card for something that runs: a dot after its title says running, off or starting, a tint paused or failed',
     props: { title: 'Backup', subtitle: 'Every night at 2:00', state: 'busy', stateSource: '', stateField: '', stateRefresh: '' },
     slots: { body: { optional: true, empty: 'Drop what the card shows' } },
     fields: [text('title', 'Title'), text('subtitle', 'Line under it'), ...runStateFields()],

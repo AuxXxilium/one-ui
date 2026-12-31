@@ -19,3 +19,9 @@ dialog.oui-dialog-box { margin: auto; }
 .oui-more > .oui-menu-panel > * + * { margin-top: 0; }
 .oui-bell > .oui-menu-panel { width: min(24rem, calc(100vw - 2rem)); }
 .oui-part .oui-tabs-panels > * { margin-top: 0; }
+
+/* A Section's state: the dot after its title, as on a card (one-ui-plain.css). */
+.oui-part[data-oui-state]:not([data-oui-state=""]) > div:first-child > h3::after {
+  content: ''; display: inline-block; width: .5rem; height: .5rem; margin-left: .5rem; border-radius: 9999px;
+  vertical-align: middle; background: var(--oui-state, transparent);
+}

@@ -215,7 +215,7 @@ try {
   await app.$eval(`${M} [data-col-filter]`, (e) => { e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); });
   await app.click(`${M} [data-opens="db-01"]`);
   ok(await shown(`${M} [data-pane="db-01"]`), '1700: a machine opens its detail');
-  ok(await app.$eval(`${M} [data-pane="db-01"] .oui-card`, (e) => e.dataset.ouiState === 'run' && getComputedStyle(e, '::after').borderTopWidth === '3px'), '1700: its card has the status corner');
+  ok(await app.$eval(`${M} [data-pane="db-01"] .oui-card`, (e) => e.dataset.ouiState === 'run' && getComputedStyle(e).backgroundImage === 'none' && getComputedStyle(e.querySelector('h3'), '::after').backgroundColor === 'rgb(34, 197, 94)'), '1700: its card has a green dot after the title and no tint');
   ok(await app.$eval(`${M} [data-pane="db-01"] .oui-action-row`, (e) => getComputedStyle(e).flexWrap === 'nowrap'), '1700: the actions in a row that never wraps');
   ok(await app.$eval(`${M} [data-pane="db-01"] .oui-detail-top + .oui-card`, () => true).catch(() => false), '1700: the tabs come first');
   if (shots) await app.screenshot({ path: join(shots, 'file-1700-machines.png') });

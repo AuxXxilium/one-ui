@@ -1,6 +1,7 @@
 import { h, Fragment, createContext } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon, ICONS } from './icons';
+import { cornerIn } from './corners';
 import { toneClass } from './theme';
 import { t, formatPercent } from './i18n';
 
@@ -330,7 +331,7 @@ export const GlyphTile = ({ icon, hue, size = 'md', html, children }) => (
 // A thing's state as a dot: run (green), pause (amber), error (red), busy
 // (blue), stop (grey).
 export const Dot = ({ state = 'stop', title }) => (
-  <span className={`oui-dot oui-dot-${state}`} title={title} aria-hidden={title ? undefined : 'true'} />
+  <span className={`oui-dot oui-dot-${state}`} title={title} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} />
 );
 
 // CPU or memory as a ring, its name and figure in the tooltip. A value not
@@ -407,12 +408,9 @@ export const UsageRings = ({
   );
 };
 
-// The status corner of a card: only for the state of things that run or
-// matter (machines, containers, services, tasks), and for attention
-// (warn/error/busy) anywhere; never green or grey on a plain on/off setting.
-// run|ok green, pause|warn amber, error red, busy|start blue (breathing),
-// stop grey. '' for none.
-export const stateEdge = (state) => (state ? `oui-state-edge oui-state-${state}` : '');
+// The tint of a card with something wrong (corners.js): pause|warn amber,
+// error red, '' for any other state.
+export const stateEdge = (state) => (cornerIn(state) ? `oui-state-edge oui-state-${cornerIn(state)}` : '');
 
 // ---- rows and lists
 
@@ -450,7 +448,8 @@ export const ColumnHead = ({ title, children }) => (
 // nowhere (null). `size` 'lg' the larger glyph tile (an app's sections);
 // `external` a link that opens in a new tab, with its mark. `tone` the colour
 // of the group it belongs to where the group or the list does not say
-// (theme.js TONES); without any the accent. `state` a status corner.
+// (theme.js TONES); without any the accent. `state` warn or error: a dot
+// after the name.
 export const NavRow = ({
   href, selected, onPick, icon, glyph, html, hue, label, sub, status, title, end, dot, dotTitle, next = 'main',
   size, external = false, tone, state,
@@ -471,6 +470,7 @@ export const NavRow = ({
         <span className="oui-col-label">{label}</span>
         {sub && <span className="oui-col-sub">{sub}</span>}
       </span>
+      {cornerIn(state) && !dot && <Dot state={cornerIn(state) === 'warn' ? 'pause' : 'error'} title={cornerIn(state) === 'warn' ? t('Warning') : t('Error')} />}
       {status != null && status !== '' && <span className="oui-col-status">{status}</span>}
       {end}
       {external ? <Icon icon={ICONS.external} size={13} className="oui-col-ext" /> : <Icon icon={ICONS.chevronRight} size={14} className="oui-col-chev" />}
@@ -481,7 +481,7 @@ export const NavRow = ({
     'aria-current': selected ? 'page' : undefined,
     title: title || undefined,
     // The row's hue for its selected mark (the corner's line).
-    className: `oui-col-row${selected ? ' is-selected' : ''}${hue ? ` ${hueClass(hue)}` : ''}${tone ? ` ${toneClass(tone)}` : ''}${state ? ` ${stateEdge(state)}` : ''}`,
+    className: `oui-col-row${selected ? ' is-selected' : ''}${hue ? ` ${hueClass(hue)}` : ''}${tone ? ` ${toneClass(tone)}` : ''}`,
     onClick: pick,
   };
   return href ? <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} {...common}>{inner}</a> : <button type="button" {...common}>{inner}</button>;

@@ -1,6 +1,7 @@
 import { h } from 'preact';
 import Ring from './Ring';
 import { Icon } from '../icons';
+import { cornerIn } from '../corners';
 
 // The head of a page: how it is, in one plain sentence, with the worst finding,
 // the button that puts it right, and up to four rings.
@@ -9,9 +10,9 @@ import { Icon } from '../icons';
 //             not be read), quiet (nobody looks)
 //   title     the sentence ("Your NAS is running")
 //   finding   { text, so, tone, title }: what is wrong and what it means; tone
-//             error or warning. The card's edge carries it even where the
-//             title stays calm. Without one it shows the state: green, blue
-//             while busy, grey when quiet.
+//             error or warning. The card's tint carries it even where the
+//             title stays calm. A card with nothing wrong has none: its
+//             glyph's colour and its title say how it is.
 //   note      a line in place of a finding
 //   actions   the buttons
 //   rings     [{ key, label, pct, value, tone, title, onClick }]; pct null: no
@@ -19,12 +20,12 @@ import { Icon } from '../icons';
 //             onClick is a button
 //   children  under all of it, over the whole width: more readings (Figures)
 const LOOK = {
-  ok: ['shieldCheck', 'bg-green-600/15 text-green-600 dark:text-green-400', 'ok'],
+  ok: ['shieldCheck', 'bg-green-600/15 text-green-600 dark:text-green-400'],
   warning: ['warning', 'bg-amber-500/15 text-amber-600 dark:text-amber-400', 'warn'],
   error: ['warning', 'bg-red-500/15 text-red-600 dark:text-red-400', 'error'],
   unknown: ['help', 'bg-amber-500/15 text-amber-600 dark:text-amber-400', 'warn'],
-  busy: ['refresh', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', 'busy'],
-  quiet: ['shield', 'bg-gray-500/10 text-gray-500 dark:text-gray-400', 'stop'],
+  busy: ['refresh', 'bg-gray-500/10 text-gray-500 dark:text-gray-400'],
+  quiet: ['shield', 'bg-gray-500/10 text-gray-500 dark:text-gray-400'],
 };
 
 // The figure in a ring: the caller's, or its share; a dash where nobody knows.
@@ -35,7 +36,7 @@ const figure = ({ value, pct }) => {
 
 const StateCard = ({ state, title, finding, note, icon, actions, rings, label, children, className = '' }) => {
   const [glyph, tile, own] = LOOK[state] || LOOK.quiet;
-  const edge = finding && !['warn', 'error'].includes(own) ? (finding.tone === 'error' ? 'error' : 'warn') : own;
+  const edge = own || (finding && (cornerIn(finding.tone) || 'warn'));
   return (
     <section aria-label={label} data-state={state} className={`@container rounded-2xl panel ${edge ? `oui-state-edge oui-state-${edge}` : ''} ${className}`}>
       <div className="p-4 flex flex-wrap items-center gap-x-4 gap-y-4">

@@ -67,7 +67,7 @@
 
 /* One UI and Corner: the rows on the ground, the glyphs in their colour. */
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-col-group { background: transparent; overflow: visible; }
-:root:not(#_):is([data-menu="one"], [data-menu="corner"]) :is(.oui-col-row:not(.oui-state-edge), .oui-side-row) { border-radius: .75rem; }
+:root:not(#_):is([data-menu="one"], [data-menu="corner"]) :is(.oui-col-row, .oui-side-row) { border-radius: .75rem; }
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-col-row .oui-glyph-tile { background: transparent; color: var(--row-tone); }
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-side-row .oui-side-glyph { background: transparent; color: var(--row-tone); }
 :root:not(#_):is([data-menu="one"], [data-menu="corner"]) .oui-col-row .oui-col-label { font-weight: 500; }
@@ -91,9 +91,9 @@
 }
 
 /* Corner: a line round the upper left corner in the group's colour, fading
-   out along both edges. A row with a status corner has that one alone. */
+   out along both edges. */
 :root:not(#_)[data-menu="corner"] :is(.oui-col-row, .oui-side-row).is-selected { position: relative; box-shadow: none; }
-:root:not(#_)[data-menu="corner"] :is(.oui-col-row:not(.oui-state-edge), .oui-side-row).is-selected::before {
+:root:not(#_)[data-menu="corner"] :is(.oui-col-row, .oui-side-row).is-selected::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   border-top: 2px solid var(--row-tone); border-left: 2px solid var(--row-tone);
   -webkit-mask: radial-gradient(circle at 0 0, #000 1.5rem, transparent 7.5rem), linear-gradient(#000 25%, transparent 90%); -webkit-mask-composite: source-in;

@@ -388,48 +388,43 @@
     color: var(--oui-text);
 }
 
-/* The status corner: a thing's state on its card, figure or fact. A line
-   along the box's upper-left corner that follows its rounding and fades out
-   along both edges, with a soft glow of the same colour in the corner.
+/* How a thing is, on its card, figure or fact. Something wrong gives the whole
+   box an even, gentle tint:
 
-     data-oui-state="ok"     green: runs, or protects (also "run")
      data-oui-state="warn"   amber: paused, or needs a look (also "pause")
      data-oui-state="error"  red: failed, or found something
+
+   A box holding a tinted one keeps its own ground. No other state has a tint. A
+   card with a title bar also has a dot after its title, in that colour, or, for
+   a thing that runs and can be off:
+
+     data-oui-state="ok"     green: runs, or protects (also "run")
      data-oui-state="busy"   blue, breathing: starting, working (also "start")
      data-oui-state="stop"   grey: stopped, switched off
-     data-oui-state=""       nothing
-
-   Green and grey are for what runs or protects (a machine, a service, a
-   firewall). A reading with a plain "fine" (free memory, a temperature, a
-   disk's health) sets nothing while it is fine, so it only ever shows amber
-   or red: a page full of green says nothing. On a short box the line ends
-   halfway down its left side instead of running round its corner. */
-[data-oui-state] { position: relative; }
-[data-oui-state]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    border-top: 3px solid var(--oui-state, #9ca3af);
-    border-left: 3px solid var(--oui-state, #9ca3af);
-    background: radial-gradient(16rem 8rem at 0 0, color-mix(in srgb, var(--oui-state, #9ca3af) 18%, transparent), transparent 75%);
-    -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
-    -webkit-mask-composite: source-in;
-    mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
-    mask-composite: intersect;
-}
+     data-oui-state=""       nothing */
 [data-oui-state="ok"], [data-oui-state="run"] { --oui-state: #22c55e; }
-[data-oui-state="warn"], [data-oui-state="pause"] { --oui-state: #f59e0b; }
-[data-oui-state="error"] { --oui-state: #ef4444; }
 [data-oui-state="busy"], [data-oui-state="start"] { --oui-state: #3b82f6; }
-[data-oui-state="busy"]::after, [data-oui-state="start"]::after { animation: oui-state-breathe 1.8s ease-in-out infinite; }
-[data-oui-state="stop"] { --oui-state: #9ca3af; }
-.dark [data-oui-state="stop"] { --oui-state: #52525b; }
-[data-oui-state=""]::after { content: none; }
-@keyframes oui-state-breathe { 50% { opacity: 0.4; } }
+[data-oui-state="stop"] { --oui-state: #a1a1aa; }
+:is([data-oui-state="warn"], [data-oui-state="pause"]) { --oui-state: #f59e0b; }
+:is([data-oui-state="error"]) { --oui-state: #ef4444; }
+:is([data-oui-state="warn"], [data-oui-state="pause"], [data-oui-state="error"]) {
+    --oui-tint: linear-gradient(color-mix(in srgb, var(--oui-state) 9%, transparent) 0 0);
+    background-image: var(--oui-tint);
+}
+:is([data-oui-state="warn"], [data-oui-state="pause"], [data-oui-state="error"]):has([data-oui-state="warn"], [data-oui-state="pause"], [data-oui-state="error"]) { --oui-tint: none; }
+.oui-card[data-oui-state]:not([data-oui-state=""]) > .oui-card-header h3::after {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: 0.5rem;
+    border-radius: 9999px;
+    vertical-align: middle;
+    background: var(--oui-state, transparent);
+}
+:is([data-oui-state="busy"], [data-oui-state="start"]) h3::after { animation: oui-dot-breathe 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-    [data-oui-state="busy"]::after, [data-oui-state="start"]::after { animation: none; }
+    [data-oui-state] h3::after { animation: none !important; }
 }
 
 /* ---------------------------------------------------------------- buttons
@@ -845,6 +840,9 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 .oui-dot-success { background: #22c55e; }
 .oui-dot-warning { background: #f59e0b; }
 .oui-dot-error   { background: #ef4444; }
+.oui-dot-busy    { background: #3b82f6; animation: oui-dot-breathe 1.8s ease-in-out infinite; }
+@keyframes oui-dot-breathe { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .oui-dot-busy { animation: none; } }
 
 /* ---------------------------------------------------------------- notices */
 
@@ -1377,8 +1375,8 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
 }
 .oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-600)); }
 .dark .oui-nav a[aria-current="page"] svg { color: rgb(var(--accent-400)); }
-/* <nav class="oui-nav oui-nav-corner">: the current page marked by the
-   status corner's shape in the accent instead of the bar. */
+/* <nav class="oui-nav oui-nav-corner">: the current page marked by a
+   line round its upper left corner in the accent instead of the bar. */
 .oui-nav-corner a { position: relative; }
 .oui-nav-corner a[aria-current="page"] { box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
 .dark .oui-nav-corner a[aria-current="page"] { box-shadow: none; }
@@ -1391,7 +1389,6 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
     pointer-events: none;
     border-top: 3px solid var(--oui-mark);
     border-left: 3px solid var(--oui-mark);
-    background: radial-gradient(10rem 5rem at 0 0, color-mix(in srgb, var(--oui-mark) 22%, transparent), transparent 75%);
     -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
     -webkit-mask-composite: source-in;
     mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%);
@@ -1416,7 +1413,7 @@ input.oui-steps-input::-moz-range-thumb { width: 20px; height: 20px; border: 0; 
    layout, the loaders and Ignis (owner, 2026-12-22, "filled tile"): the
    current page a step deeper than the ground, its icon on a tile filled in
    the accent, the glyph in the accent's contrast colour; no card fill, no
-   bar, no edge (edges belong to the status corner). The tile reaches out
+   bar, no edge. The tile reaches out
    around the icon without moving it. The page builder's default. */
 .oui-nav-tile a[aria-current="page"] {
     background: rgb(0 0 0 / 0.06);

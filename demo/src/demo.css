@@ -5,5 +5,5 @@
 @source './random.js';
 @source './builder/*.jsx';
 @import '../../src/one-ui.css';
-/* The columns, and the status corner of StateCard and WiredTiles' tiles. */
+/* The columns, and the tint of StateCard. */
 @import '../../src/columns.css';

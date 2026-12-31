@@ -146,7 +146,7 @@ const Fields = ({ fields, values, onChange, pages }) => fields
 export const BlockPanel = ({ block, pages, onProp, onParent, onUp, onDown, onCopy, onDelete }) => {
   const def = BLOCKS[block.type];
   const own = def.fields.filter((f) => f.group !== 'backend');
-  // A Backend heading only over fields it shows: a card's status corner
+  // A Backend heading only over fields it shows: a card's state
   // asks for an address only when it comes from the server.
   const backend = def.fields.filter((f) => f.group === 'backend' && (!f.show || f.show(block.props)));
   return (

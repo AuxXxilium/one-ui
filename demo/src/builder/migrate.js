@@ -12,7 +12,7 @@ import { menuEntry, newUserMenu, VERSION } from './templates';
 //
 //   v1 (2026-12-05)   the first builder: pages, blocks, name, logo, accent,
 //                     nav, api. Later in v1: top (user menu or appearance
-//                     button), colours, mark, user, status corners, sliders.
+//                     button), colours, mark, user, states, sliders.
 //   v2 (2026-12-14)   page tabs, rings, chips; lang; the user menu's badge
 //                     and the entries' counts. Later in v2 (2026-12-21): the
 //                     columns layout's elements (colshell, colpane, colgroup,

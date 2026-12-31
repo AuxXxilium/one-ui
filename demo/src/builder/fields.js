@@ -34,22 +34,22 @@ export const readAttrs = (p) => ({
   'data-refresh': (p.source && p.refresh) || null,
 });
 
-// The status corner on a card, a figure or a fact (data-oui-state): fixed, or
+// The state of a card, a figure or a fact (data-oui-state): fixed, or
 // a word the server answers with, which the file's script turns into a
 // colour (STATES in runtime.js).
 export const STATE_CHOICES = [
-  ['', 'None'], ['ok', 'Green (runs, protects)'], ['warn', 'Amber (needs a look)'], ['error', 'Red (failed)'],
-  ['busy', 'Blue, breathing (busy)'], ['stop', 'Grey (stopped)'], ['server', 'From the server'],
+  ['', 'None'], ['warn', 'Needs a look (amber tint)'], ['error', 'Failed (red tint)'],
+  ['ok', 'Runs (green dot on a card)'], ['busy', 'Busy (blue dot on a card)'], ['stop', 'Off (grey dot on a card)'], ['server', 'From the server'],
 ];
 export const stateFields = (sourcePlaceholder = '/api/status') => [
-  choose('state', 'Status corner', STATE_CHOICES, {
-    hint: 'A coloured line in the upper-left corner. Green and grey are for something that runs or protects; a reading that is fine gets none, so it only ever turns amber or red.',
+  choose('state', 'State', STATE_CHOICES, {
+    hint: 'A gentle tint where something is wrong. A card also has a dot after its title, for that or for running, busy or off; a reading that is fine needs none.',
   }),
   text('stateSource', 'Status from', {
     group: 'backend',
     placeholder: sourcePlaceholder,
     show: (p) => p.state === 'server',
-    hint: 'An address that answers with JSON. Words like running, paused, failed, starting or stopped colour the corner; anything else shows none.',
+    hint: 'An address that answers with JSON. Words like running, paused, failed, starting or stopped set the state; anything else shows none.',
   }),
   text('stateField', 'Field of the status', { group: 'backend', placeholder: 'state', show: (p) => p.state === 'server' && p.stateSource }),
   choose('stateRefresh', 'Read the status again', [

@@ -1,5 +1,7 @@
 import { h, cloneElement } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import StateDot from './StateDot';
+import { cornerIn } from '../corners';
 
 // A card of a page made of pictures: a short title and, right of it, how it is
 // in one or two words or a button. No band and no glyph beside the title: the
@@ -14,12 +16,12 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 //            grey text in the card (Chips' plain; a component of its own takes
 //            the prop on)
 //   actions  buttons in place of the note, or after it
-//   state    the status corner (ok, run, warn, error, busy, stop). Without it a
-//            note in warning or error has its corner by itself; one in ok has
-//            none: green is for what runs or protects, not for a good reading
+//   state    warn or error: the tint and the dot beside the title
+//            (corners.js), nothing for any other. Without it a note in warning
+//            or error has them by itself
+//   dot      run, stop or busy: the dot alone, for a thing that can be off where
+//            nothing else on the card says it
 const TONE = { ok: 'text-green-700 dark:text-green-400', warning: 'text-amber-700 dark:text-amber-400', error: 'text-red-600 dark:text-red-400' };
-
-const CORNER = { warning: 'warn', error: 'error' };
 
 // Whether the title's row holds the chips too: they are tried in it, and where
 // anything wraps they go into the card until it gets wider than it was then.
@@ -48,13 +50,14 @@ const useRoom = (has, about) => {
   return [head, !tight];
 };
 
-const SectionCard = ({ title, note, tone, chips, actions, fill, state, children, className = '', ...rest }) => {
+const SectionCard = ({ title, note, tone, chips, actions, fill, state, dot, children, className = '', ...rest }) => {
   const [head, room] = useRoom(!!chips, typeof title === 'string' ? title : '');
   const beside = chips && room;
+  const wrong = cornerIn(state ?? (note ? tone : ''));
   return (
-    <section aria-label={typeof title === 'string' ? title : undefined} className={`@container min-w-0 rounded-2xl panel p-4 ${fill ? 'flex flex-col ' : ''}${className}`} data-oui-state={(state ?? (note ? CORNER[tone] : '')) || undefined} {...rest}>
+    <section aria-label={typeof title === 'string' ? title : undefined} className={`@container min-w-0 rounded-2xl panel p-4 ${fill ? 'flex flex-col ' : ''}${className}`} data-oui-state={wrong} {...rest}>
       <div ref={head} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-h-8">
-        <h3 className="min-w-0 text-base font-semibold text-gray-900 dark:text-white">{title}</h3>
+        <h3 className="min-w-0 text-base font-semibold text-gray-900 dark:text-white">{title}{(wrong || dot) && <StateDot state={wrong || dot} className="ml-2 align-middle" />}</h3>
         {(note || actions || beside) && (
           <div className="ml-auto min-w-0 flex flex-wrap items-center justify-end gap-2">
             {beside && <span data-chips="row" className="min-w-0 inline-flex">{chips}</span>}

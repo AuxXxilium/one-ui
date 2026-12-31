@@ -2,7 +2,7 @@ import { h, Fragment, render } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import {
   AppShell, PageHeader, PageTabs, Card, TabbedCard, InfoTile, TILE, Button, StatusBadge, ToggleSwitch, Slider, StepSlider,
-  StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DriveLegend, DriveTile, DriveTiles,
+  StateDot, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DriveLegend, DriveTile, DriveTiles,
   Segmented, Modal, CopyField, Loading, Empty, Notice, ProgressBar, Credits, Icon, IconTile, ICONS,
   ContextMenu, MenuButton, StatsWidget, formatBytes, useNoBrowserMenu, useVisiblePoll, TimePicker,
   Chips, Ring, BoardView, PathLine, DrivePicture, AutoRefresh, useAutoRefresh, toast, useNotice, openMedia,
@@ -1099,14 +1099,14 @@ const Dialogs = ({ initial }) => {
           {!notes.length && <Button variant="secondary" size="xs" icon="refresh" onClick={() => setNotes(['info', 'success', 'warning', 'error'])}>Show them again</Button>}
         </div>
       </Card>
-      <Card title="Status corner" subtitle="A thing's state in the upper-left corner of its card or tile" icon="info" state="ok">
+      <Card title="State" subtitle="Something is wrong with this card or tile" icon="info" state="warn">
         <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
-          <InfoTile label='state="ok"' value="Running" mono={false} state="ok" />
           <InfoTile label='state="warn"' value="Paused" mono={false} state="warn" />
           <InfoTile label='state="error"' value="Failed" mono={false} state="error" />
-          <InfoTile label='state="busy"' value="Starting" mono={false} state="busy" />
-          <InfoTile label='state="stop"' value="Stopped" mono={false} state="stop" />
-          <InfoTile label="no state" value="A reading that is fine" mono={false} />
+          <InfoTile label="no state" value="Fine" mono={false} />
+          <InfoTile label={<Fragment>web-01<StateDot state="run" className="ml-1.5" /></Fragment>} value="StateDot run" mono={false} />
+          <InfoTile label={<Fragment>web-02<StateDot state="stop" className="ml-1.5" /></Fragment>} value="StateDot stop" mono={false} />
+          <InfoTile label={<Fragment>web-03<StateDot state="busy" className="ml-1.5" /></Fragment>} value="StateDot busy" mono={false} />
         </div>
       </Card>
 

@@ -45,12 +45,14 @@ export const copyOf = (view) => {
 export const drawn = (view, c, extra = {}, after = null) => {
   const root = copyOf(view);
   if (after) after(root);
-  // StateCard's edge is the status corner of the plain stylesheet.
+  // StateCard's tint is the plain stylesheet's, and so is the dot after a
+  // section's title.
   const edge = /\boui-state-edge oui-state-(\w+)\b/.exec(root.className);
   if (edge) {
     root.className = root.className.replace(edge[0], '').trim();
     root.setAttribute('data-oui-state', edge[1]);
   }
+  for (const dot of root.querySelectorAll(':scope > div:first-child > h3 > [data-dot]')) dot.remove();
   for (const n of [...(root.matches(RESET) ? [root] : []), ...root.querySelectorAll(RESET)]) n.classList.add('oui-r');
   const { class: cls, ...own } = attrsOf(root);
   const attrs = c.attrs({ class: `oui-part ${cls || ''}`.trim(), ...own, ...extra });

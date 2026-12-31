@@ -61,7 +61,7 @@ try {
   ok(await page.$$eval('.oui-ring.is-empty', (e) => e.length === 1 && e[0].getAttribute('title') === 'CPU: measuring …'), 'a CPU value not measured yet: an empty ring saying so');
   ok(await page.$eval('.oui-col-row.is-selected .oui-col-label', (e) => e.textContent) === 'All machines', '"All" selected first');
   await page.click('.oui-col-group:nth-of-type(2) .oui-col-row');
-  ok(await page.$eval('#card', (e) => e.className.includes('oui-state-run')), 'a picked machine: its card has the state corner');
+  ok(await page.$eval('#card', (e) => !e.className.includes('oui-state')), 'a picked machine that runs: its card has no tint');
   ok(await page.$eval('.oui-action-row', (e) => getComputedStyle(e).flexWrap === 'nowrap'), 'actions in one row that never wraps');
   if (shots) await page.screenshot({ path: join(shots, 'wide-light.png') });
 
@@ -114,11 +114,11 @@ try {
   const css = (sel, prop, pseudo) => page.$eval(sel, (e, p, ps) => getComputedStyle(e, ps || null)[p], prop, pseudo);
   const SEL = '.oui-cols-list .oui-col-row.is-selected';
   const NOT = '.oui-cols-list .oui-col-row:not(.is-selected)';
-  const CORNER = '.oui-cols-side .oui-state-edge';
+  const DOT = '.oui-cols-side .oui-col-row > .oui-dot-pause';
   await page.setViewport({ width: 1400, height: 900 });
   await page.goto(url('side=1&state=1'));
   ok(await css(NOT + ' .oui-glyph-tile', 'width') === '26px' && await css(SEL, 'boxShadow') === 'none', 'menu: an app that never sets it keeps its look and sizes');
-  const statusWas = await page.$eval(CORNER, (e) => { const s = getComputedStyle(e, '::after'); return [s.borderTop, s.borderLeft, s.inset, s.maskImage].join('|'); });
+  ok(await page.$eval(DOT, (e) => e.getAttribute('aria-label') === 'Warning' && getComputedStyle(e.parentNode, '::after').content === 'none'), 'a row that needs a look: a dot with a name, no tint');
   for (const [size, w, h] of [['wide', 1400, 40], ['rail', 960, 40], ['narrow', 390, 50]]) {
     await page.setViewport({ width: w, height: 900 });
     await page.goto(url(`side=1&state=1&menu=simple`));
@@ -145,11 +145,6 @@ try {
   await page.evaluate(() => window.applyMenu('corner'));
   ok(await css(SEL, 'borderTopColor', '::before') === RED && await css(SEL, 'borderTopWidth', '::before') === '2px', "menu, Corner: the line in the group's colour");
   ok(await css(SEL + ' .oui-col-label', 'color') === 'rgb(24, 24, 27)' && await css(SEL + ' .oui-glyph-tile', 'color') === RED, 'menu, Corner: the name stays dark, the glyph in the colour');
-  await page.click(CORNER);
-  for (const m of ['one', 'corner', 'simple']) {
-    await page.evaluate((x) => window.applyMenu(x), m);
-    ok(await page.$eval(CORNER, (e) => { const s = getComputedStyle(e, '::after'); return [s.borderTop, s.borderLeft, s.inset, s.maskImage].join('|'); }) === statusWas && await css(CORNER, 'content', '::before') === 'none', `menu, ${m}: a selected row's status corner as ever, alone`);
-  }
   ok(errors.length === 0, `no page errors${errors.length ? `: ${errors.join('; ')}` : ''}`);
 } finally {
   await browser.close();

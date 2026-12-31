@@ -1,6 +1,8 @@
 import { h, Fragment } from 'preact';
 import { Icon, IconTile } from '../icons';
 import Chips from './Chips';
+import StateDot from './StateDot';
+import { cornerIn } from '../corners';
 
 // White on the app's wash, rounded-2xl, with neither a hairline nor a shadow:
 // the fill against the wash is the edge. The title band is a neutral grey,
@@ -17,10 +19,8 @@ import Chips from './Chips';
 // at once when the Glass surface is picked; `glass` makes just this card
 // see-through.
 //
-// state draws the status corner (one-ui.css, data-oui-state): 'ok' green,
-// 'warn' amber, 'error' red, 'busy' blue and breathing, 'stop' grey; empty
-// or left out draws nothing. Green and grey are for what runs or protects;
-// a reading that is fine sets none, so it only ever shows amber or red.
+// state: 'warn' amber or 'error' red, the tint and the dot beside the title
+// (corners.js, data-oui-state); any other draws nothing.
 //
 //   pills     the card's state - <Chips>, a <StatusBadge> - at the right of
 //             the band, before `actions` in the same row. A subtitle that is
@@ -47,7 +47,7 @@ const Card = ({
   return (
     <div
       {...props}
-      data-oui-state={state || undefined}
+      data-oui-state={cornerIn(state)}
       className={`panel ${glass ? 'panel-glass' : ''} rounded-2xl ${overflow === 'visible' ? 'overflow-visible' : 'overflow-hidden'} ${fill ? 'h-full flex flex-col' : ''} ${className}`}
     >
       {(title || actions || pills) && (
@@ -57,7 +57,7 @@ const Card = ({
           <div className="flex items-center space-x-3 min-w-0 flex-1 basis-40">
             {icon && <IconTile icon={icon} tone={iconTone} spin={iconSpin} />}
             <div className="min-w-0">
-              {title && <h3 className="text-sm font-semibold text-gray-800 dark:text-white">{title}</h3>}
+              {title && <h3 className="text-sm font-semibold text-gray-800 dark:text-white">{title}{cornerIn(state) && <StateDot state={state} className="ml-2 align-middle" />}</h3>}
               {subtitle && <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{subtitle}</p>}
             </div>
           </div>
@@ -79,16 +79,16 @@ const Card = ({
 export const TILE = 'bg-gray-100/60 dark:bg-gray-900/40 rounded-xl';
 
 // One fact in a TILE: a small label above the value. mono for values that
-// are codes, addresses or numbers; off for ordinary words. state: the status
-// corner, as on Card.
+// are codes, addresses or numbers; off for ordinary words. state: warn or
+// error, as on Card.
 //
 //   tone       a text colour for a value coloured by what it says (a load, a
 //              temperature)
 //   extra      a quieter note after the value ("CPU 2")
 //   truncate   one line each, cut with "..." rather than wrapped
 export const InfoTile = ({ label, value, mono = true, tone, extra, truncate = false, className = '', state }) => (
-  <div className={`${TILE} px-3 py-2 ${truncate ? 'min-w-0' : ''} ${className}`} data-oui-state={state || undefined}>
-    <div className={`text-xs text-gray-500 dark:text-gray-400 ${truncate ? 'truncate' : ''}`}>{label}</div>
+  <div className={`${TILE} px-3 py-2 ${truncate ? 'min-w-0' : ''} ${className}`} data-oui-state={cornerIn(state)}>
+    <div className={`text-xs text-gray-500 dark:text-gray-400 ${truncate ? 'truncate' : ''}`}>{label}{cornerIn(state) && <StateDot state={state} className="ml-1.5" />}</div>
     <div className={`text-sm ${mono ? 'font-mono' : 'font-medium'} ${truncate ? 'truncate' : 'wrap-break-word'} ${tone || 'text-gray-900 dark:text-white'}`}>
       {truncate ? <span className="font-semibold">{value}</span> : value}
       {extra && <span className="ml-1.5 text-xs text-gray-500 dark:text-gray-400">{extra}</span>}

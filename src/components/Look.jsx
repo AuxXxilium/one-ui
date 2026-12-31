@@ -3,6 +3,8 @@ import Modal from './Modal';
 import Button from './Button';
 import ToggleSwitch from './ToggleSwitch';
 import StateCard from './StateCard';
+import StateDot from './StateDot';
+import { cornerIn } from '../corners';
 import { Icon } from '../icons';
 import { t } from '../i18n';
 
@@ -81,14 +83,15 @@ export const GlyphTile = ({ icon, tone = 'plain', hue, mark, spin, size = 40, di
 );
 
 // A thing that is on or off: its picture, its name, what is there to say about
-// it now, and the switch. children: what it needs while it is on. clamp cuts a
+// it now, and the switch. children: what it needs while it is on. state: as
+// ThingRow's. clamp cuts a
 // long note after two lines (the whole of it in the title).
-export const SwitchTile = ({ icon, label, note, title, checked, disabled, warning, onChange, actions, busy, clamp, children, className = '' }) => (
-  <div className={`${BOX} p-3 min-w-0 ${className}`} title={title}>
+export const SwitchTile = ({ icon, label, note, title, checked, disabled, warning, onChange, actions, busy, clamp, state, children, className = '' }) => (
+  <div className={`${BOX} p-3 min-w-0 ${className}`} title={title} data-oui-state={cornerIn(state)}>
     <div className="flex items-center gap-3">
       <GlyphTile icon={icon} spin={busy} tone={warning ? 'warning' : checked ? 'on' : 'off'} />
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold leading-tight text-gray-900 dark:text-white">{label}</div>
+        <div className="text-sm font-semibold leading-tight text-gray-900 dark:text-white">{label}{state && <StateDot state={state} className="ml-2 align-middle" />}</div>
         {note && <div className={`mt-0.5 text-xs ${clamp ? 'line-clamp-2' : ''} ${warning ? 'text-amber-700 dark:text-amber-400' : 'text-gray-600 dark:text-gray-400'}`}>{note}</div>}
       </div>
       {actions}
@@ -102,16 +105,18 @@ export const SwitchTile = ({ icon, label, note, title, checked, disabled, warnin
 // at the right. onClick makes picture and name the button.
 //
 //   note, tone    the line under the name; ok, warning, error
+//   state         warn or error: tinted, with the dot beside the name; run, stop
+//                 or busy: the dot alone (StateDot)
 //   chips, children   between the name and the actions; they go under it
 //                     where the row is narrow
-export const ThingRow = ({ icon, hue, tone, mark, spin, dim, label, note, noteTone, title, onClick, onContextMenu, actions, children, className = '', ...rest }) => {
+export const ThingRow = ({ icon, hue, tone, mark, spin, dim, state, label, note, noteTone, title, onClick, onContextMenu, actions, children, className = '', ...rest }) => {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <div className={`${BOX} min-w-0 px-3 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 ${className}`} title={title} onContextMenu={onContextMenu} {...rest}>
+    <div className={`${BOX} min-w-0 px-3 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 ${className}`} title={title} onContextMenu={onContextMenu} data-oui-state={cornerIn(state)} {...rest}>
       <Tag type={onClick ? 'button' : undefined} onClick={onClick} className="min-w-0 flex-[1_1_12rem] flex items-center gap-3 text-left">
         <GlyphTile icon={icon} hue={hue} tone={tone} mark={mark} spin={spin} dim={dim} />
         <span className="min-w-0">
-          <span className="block text-sm font-semibold leading-tight text-gray-900 dark:text-white wrap-anywhere">{label}</span>
+          <span className="block text-sm font-semibold leading-tight text-gray-900 dark:text-white wrap-anywhere">{label}{state && <StateDot state={state} className="ml-2 align-middle" />}</span>
           {note && <span className={`mt-0.5 block text-xs wrap-anywhere ${noteTone === 'error' ? 'text-red-600 dark:text-red-400' : noteTone === 'warning' ? 'text-amber-700 dark:text-amber-400' : noteTone === 'ok' ? 'text-green-700 dark:text-green-400' : 'text-gray-600 dark:text-gray-400'}`}>{note}</span>}
         </span>
       </Tag>

@@ -120,7 +120,7 @@
 /* The selected row, in the sections and in the lists alike (owner,
    2026-12-22, variant F "filled tile": one navigation mark everywhere, the
    loaders included): a step deeper than the ground, no bar and no edge (edges
-   and corners belong to the status corner alone), and the row's glyph tile
+   and corners are left to the menu's look), and the row's glyph tile
    filled in the row's hue (the accent where a row has none, as machine rows),
    the glyph in a contrasting colour. A row without a glyph gets the step
    alone; on a tablet rail the filled tile alone shows it. Translucent, so
@@ -157,11 +157,6 @@
 .oui-col-group + .oui-col-group, .oui-col-group + .oui-col-caption { margin-top: .75rem; }
 .oui-col-group > .oui-col-row { border-radius: 0; padding: .5rem .65rem; }
 .oui-col-group > .oui-col-row.is-selected { border-radius: .6rem; }
-/* A row with a status corner keeps its rounding, selected or not and on a
-   phone too, so the corner line follows it (the ::after inherits it). */
-.oui-col-group > .oui-col-row.oui-state-edge,
-.oui-cols[data-narrow="1"] .oui-col-group > .oui-col-row.oui-state-edge,
-.oui-cols[data-narrow="1"] .oui-cols-side .oui-col-group > .oui-col-row.oui-state-edge { border-radius: .6rem; }
 .oui-col-group > .oui-col-row + .oui-col-row { border-top: 1px solid rgb(0 0 0 / .06); }
 .dark .oui-col-group > .oui-col-row + .oui-col-row { border-top-color: rgb(255 255 255 / .06); }
 .oui-col-caption { padding: .25rem .6rem .3rem; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #71717a; }
@@ -233,34 +228,24 @@
 .oui-action-row::-webkit-scrollbar { display: none; }
 .oui-action-row > * { flex-shrink: 0; }
 
-/* The status corner: a line along a card's upper-left corner, following its
-   rounding and fading out along both edges. Green runs, amber pauses or
-   warns, red failed, blue is busy (and breathes), grey is stopped. Only for
-   the state of things that run or matter, and for attention anywhere; never
-   green or grey on a plain on/off setting (its switch says it). On ::after,
-   so no overflow: hidden (the card's menus open inside it). */
-/* By class, or by data-oui-state as <Card>, <InfoTile> and <SectionCard> set
-   it, for apps that have this file and not one-ui.css. Its position stands in
-   a layer: a box placed absolutely by a class keeps its place. */
-.oui-state-edge { position: relative; }
-@layer components { [data-oui-state] { position: relative; } }
-.oui-state-edge::after, [data-oui-state]:not([data-oui-state=''])::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  border-top: 3px solid var(--oui-state, #9ca3af); border-left: 3px solid var(--oui-state, #9ca3af);
-  -webkit-mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); -webkit-mask-composite: source-in;
-  mask: radial-gradient(circle at 0 0, #000 2rem, transparent 6.5rem), linear-gradient(#000 25%, transparent 70%); mask-composite: intersect;
+/* What is wrong with a card: an even, gentle tint over the whole of it, amber
+   or red; no line, no glow, and no other state has one (corners.js). One thing
+   is tinted for one fault: a card holding a tinted thing keeps the dot beside
+   its title alone. With glass the tint lies on the layer that is the glass.
+   Words on it are a step stronger, for a contrast of 4.5:1. By class,
+   or by data-oui-state as <Card>, <InfoTile> and <SectionCard> set it, for apps
+   that have this file and not one-ui.css, where the same stands. */
+:is(.oui-state-warn, .oui-state-pause, [data-oui-state='warn'], [data-oui-state='pause']) { --oui-state: #f59e0b; }
+:is(.oui-state-error, [data-oui-state='error']) { --oui-state: #ef4444; }
+:is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) {
+  --oui-tint: linear-gradient(color-mix(in srgb, var(--oui-state) 9%, transparent) 0 0);
+  background-image: var(--oui-tint);
 }
-.oui-state-run, .oui-state-ok, [data-oui-state='run'], [data-oui-state='ok'] { --oui-state: #22c55e; }
-.oui-state-pause, .oui-state-warn, [data-oui-state='pause'], [data-oui-state='warn'] { --oui-state: #f59e0b; }
-.oui-state-error, [data-oui-state='error'] { --oui-state: #ef4444; }
-.oui-state-start, .oui-state-busy, [data-oui-state='start'], [data-oui-state='busy'] { --oui-state: #3b82f6; }
-[data-oui-state='start']::after, [data-oui-state='busy']::after, .oui-state-start::after, .oui-state-busy::after { animation: oui-state-breathe 1.8s ease-in-out infinite; }
-[data-oui-state='stop'], .oui-state-stop { --oui-state: #9ca3af; }
-.dark [data-oui-state='stop'], .dark .oui-state-stop { --oui-state: #52525b; }
-@keyframes oui-state-breathe { 50% { opacity: .4; } }
-@media (prefers-reduced-motion: reduce) {
-  [data-oui-state='start']::after, [data-oui-state='busy']::after, .oui-state-start::after, .oui-state-busy::after { animation: none; }
-}
+:is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']):has(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --oui-tint: none; }
+:is(.glass .panel, .panel.panel-glass):is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { background-image: none; }
+:is(.glass .panel, .panel.panel-glass):is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error'])::before { background-image: var(--oui-tint); }
+:root:not(.dark) :is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --color-red-600: #b91c1c; --color-amber-700: #92400e; --color-gray-500: var(--color-gray-600, #4b5563); }
+.dark :is(.oui-state-warn, .oui-state-pause, .oui-state-error, [data-oui-state='warn'], [data-oui-state='pause'], [data-oui-state='error']) { --color-red-400: #fc8b8b; }
 
 /* A page's list inside a window (WindowColumns, columns.jsx; the rows are
    columns.css): on the left, as an app's sections sit in its own frame. By the
@@ -279,7 +264,8 @@
 .oui-wcols[data-size="rail"] .oui-wcol :is(.oui-col-search, .oui-col-caption) { display: none; }
 .oui-wcols[data-size="rail"] .oui-wcol .oui-col-row { position: relative; justify-content: center; padding: .45rem; }
 .oui-wcols[data-size="rail"] .oui-wcol .oui-col-row > :not(.oui-glyph-tile):not(.oui-dot) { display: none; }
-.oui-wcols[data-size="rail"] .oui-wcol .oui-col-row > .oui-dot { position: absolute; top: .3rem; left: .3rem; width: .5rem; height: .5rem; }
+.oui-cols-side.is-rail .oui-col-row { position: relative; }
+:is(.oui-cols-side.is-rail, .oui-wcols[data-size="rail"] .oui-wcol) .oui-col-row > .oui-dot { position: absolute; top: .3rem; left: .3rem; width: .5rem; height: .5rem; }
 /* One level at a time. */
 .oui-wcols[data-view="list"] > .oui-wcol { width: 100%; padding-right: .75rem; }
 .oui-wcols[data-view="list"] > .oui-win-page { display: none; }

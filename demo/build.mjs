@@ -58,7 +58,7 @@ const own = read('src/one-ui.css');
 // .panel, without its layer.
 const panel = cut(read('src/css/surfaces.css'), '  /* Every box on the page', '\n  /* Glass needs').replace(/\n  \/\* Glass needs$/, '');
 const PARTS_OF = ['AppTile', 'BoardView', 'Button', 'CapacityBar', 'Card', 'Chips', 'CopyField', 'CoreBars', 'Drawings', 'Drive', 'Facts', 'Fan', 'Feedback', 'Figures', 'FileView',
-  'Levels', 'Look', 'Machine', 'PathLine', 'Ring', 'Secret', 'SectionCard', 'Shares', 'Spark', 'StateCard', 'StatusBadge', 'StepDialog', 'Thermo', 'Timeline', 'UsageFigures', 'WayMap'];
+  'Levels', 'Look', 'Machine', 'PathLine', 'Ring', 'Secret', 'SectionCard', 'Shares', 'Spark', 'StateCard', 'StateDot', 'StatusBadge', 'StepDialog', 'Thermo', 'Timeline', 'UsageFigures', 'WayMap'];
 writeFileSync(`${B}/parts-in.css`, [
   "@import 'tailwindcss/theme.css' theme(default);",
   `@source './parts.jsx';\n@source './parts-runtime.js';\n@source '../../../src/icons.jsx';`,

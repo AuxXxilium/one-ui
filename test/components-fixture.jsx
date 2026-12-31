@@ -2,7 +2,7 @@ import { h, render } from 'preact';
 import { useState } from 'preact/hooks';
 import {
   Button, IconOnly, isPlainAction, Modal, ToggleSwitch, Toggle, Card, Segmented, StepSlider, MenuButton, useContextMenu,
-  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, WiredTiles, NoticeBell, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, SectionCard, Timeline, AppTile, AppGrid, WayMap, Secret, SecretText, SecretInput, Shares, UsageFigures, MachinePicture, CardPicture, ChipPicture, Page as LookPage, SwitchTile, ThingRow, CanList, NotRead, FileView, PathBar, PlaceList,
+  Fold, Toaster, ToastProgress, toast, Desktop, Clock, PageTabs, lazyPage, TileRows, WiredTiles, NoticeBell, Chips, DeviceName, FactTile, deviceNames, StepDialog, ReviewList, ChoiceCard, ChoiceGroup, CapacityBar, Levels, LevelLegend, Drawing, DriveRow, DRAWINGS, DriveTile, DriveTiles, PathLine, FillList, FillBox, FillPick, Empty, BoardView, shortCpu, shortGpu, shortNic, Facts, Figures, Spark, CoreBars, FanPicture, ThermoPicture, DrivePicture, StateCard, StateDot, SectionCard, Timeline, AppTile, AppGrid, WayMap, Secret, SecretText, SecretInput, Shares, UsageFigures, MachinePicture, CardPicture, ChipPicture, Page as LookPage, SwitchTile, ThingRow, CanList, NotRead, FileView, PathBar, PlaceList,
 } from '../src/index';
 import { ColumnContent, GroupedList, useColumnHost } from '../src/columns';
 import { applyAccent, applyDark } from '../src/theme';
@@ -146,6 +146,7 @@ const Boards = () => (
     <div id="phone" style="width:300px"><BoardView list {...few} nvme={nv(2)} /></div>
     <div id="state" style="width:860px"><StateCard state="ok" title="Runs" finding={{ text: 'No driver', so: 'Not usable', tone: 'warning' }} actions={<button>Show</button>} rings={[{ key: 'cpu', label: 'CPU', pct: 6, value: '6 %' }, { key: 'disk', label: 'Storage', pct: null, value: '–', onClick: () => log('ring') }]} /></div>
     <div id="section" style="width:340px"><SectionCard title="Network" note="Connected" tone="ok">x</SectionCard></div>
+    <div id="dots" style="width:340px">{['run', 'stop'].map((x) => <StateDot key={x} state={x} />)}<StateDot state="busy" says="Starting" /><StateDot state="warn" /><StateDot state="error" /><StateDot state="unknown" /><SectionCard title="Disk" note="Warm" tone="warning">x</SectionCard><SectionCard title="App" dot="run">x</SectionCard></div>
     <div id="statephone" style="width:340px"><StateCard state="unknown" title="Not everything could be read" rings={[1, 2, 3, 4].map((k) => ({ key: k, label: 'Memory', pct: 20, value: '20 %' }))} /></div>
     <div id="statering" style="width:860px"><StateCard state="ok" title="Runs" rings={[{ key: 'a', label: 'Battery', pct: 71.6 }, { key: 'b', label: 'Load', pct: null }, { key: 'c', label: 'Idle', pct: 0 }]} /></div>
     <div id="facts" style="width:560px"><Facts title="Link" items={[['Speed', '2.5 Gb/s'], ['Duplex', 'half', { tone: 'warn' }], ['MTU', ''], ['Fan', false], false]} /></div>

@@ -4,7 +4,7 @@ import { Icon } from '../icons';
 // A drive as a picture with how it is: a spinning disk and an SSD drawn
 // differently, the state as colour and as a mark in the corner. For a page of
 // real drives; DriveRow is the small one that explains a layout. A drive that is
-// fine has no mark: the green corner of its card says it.
+// fine has no mark.
 //
 //   kind    hdd or ssd (also NVMe)
 //   state   ok, warning, error, busy (being filled or checked), off (switched
