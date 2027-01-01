@@ -1,5 +1,5 @@
-import { h, Fragment } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { h, Fragment, createContext } from 'preact';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import Button, { IconOnly } from './Button';
 import { Icon } from '../icons';
@@ -38,6 +38,11 @@ export const setPageLock = (fn) => { lockPage = fn; };
 // place (setDialogHome), or null for where the dialog is written.
 let home = () => document.body;
 export const setDialogHome = (fn) => { home = fn; };
+// The place for the dialogs inside one part of the app, before setDialogHome's:
+// an element, or null for where they are written. For a dialog drawn in the
+// browser's top layer (<dialog>, showModal()): in <body> it would lie under
+// that layer and take no click.
+export const DialogPlace = createContext(undefined);
 let locks = 0;
 let release = null;
 const holdPage = () => {
@@ -90,6 +95,7 @@ const Modal = ({
   confirmDisabled = false, headerExtra, headerBelow = false, hideClose = false, scrollBody = true, still = false, type,
   iconSize, cancelLabel = t('Cancel'), closeLabel = t('Close'), successLabel = t('Success'),
 }) => {
+  const place = useContext(DialogPlace);
   const isSuccess = type === 'success';
   const inFlight = useRef(false);
   const [pending, setPending] = useState(false);
@@ -233,7 +239,7 @@ const Modal = ({
       </div>
     </IconOnly.Provider>
   );
-  const at = home && home();
+  const at = place !== undefined ? place : home && home();
   return at ? createPortal(dialog, at) : dialog;
 };
 

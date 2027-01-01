@@ -388,6 +388,16 @@ main select { max-width: 100%; }
   }
 }
 
+/* Tailwind (4.3) has a scrollbar-thin of its own, scrollbar-width: thin: with it
+   Chrome and Edge drop the rules below and draw the system's bar, white in the
+   dark and with arrows. Twice the class, so that it wins wherever it stands. */
+@supports selector(::-webkit-scrollbar) {
+  .scrollbar-thin.scrollbar-thin {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -401,6 +411,11 @@ main select { max-width: 100%; }
 
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* A window's bar ends above its round corner; one over the whole screen has none. */
+.oui-win.rounded-2xl .oui-win-page::-webkit-scrollbar-track {
+  margin-block: 2px 14px;
 }
 
 ::-webkit-scrollbar-thumb {

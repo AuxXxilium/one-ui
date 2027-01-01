@@ -52,7 +52,7 @@ export { Page, Pair, Details, DetailsButton, GlyphButton, GlyphTile, Waiting, No
 export { default as PathLine } from './components/PathLine';
 export { DrivePicture, DriveTile, DriveTiles } from './components/Drive';
 export { default as Segmented } from './components/Segmented';
-export { default as Modal, setPageLock, setDialogHome } from './components/Modal';
+export { default as Modal, setPageLock, setDialogHome, DialogPlace } from './components/Modal';
 export { default as StepDialog, StepLine, ReviewList } from './components/StepDialog';
 export { default as ChoiceCard, ChoiceGroup, ProsCons } from './components/ChoiceCard';
 export { default as CapacityBar } from './components/CapacityBar';
